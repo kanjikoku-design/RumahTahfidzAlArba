@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input &amp; Cetak Rapor Santri - Rumah Tahfidz Al Arba</title>
+
+    <!-- Tailwind CSS, FontAwesome & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Konfigurasi Tema Warna Logo Al Arba -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        arba: {
+                            50: '#f4f7fb',
+                            100: '#e5ecf5',
+                            200: '#cddceb',
+                            300: '#a3bed8',
+                            400: '#7c9cc0',
+                            500: '#6b93c4',
+                            600: '#5278a9',
+                            700: '#41618c',
+                            800: '#2d4669',
+                            900: '#1e304b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Pengaturan Khusus Cetak & Simpan PDF Ukuran A4 -->
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #area-pratinjau-a4 {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-arba-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- ======================================================================== -->
+    <!-- 1. HEADER NAVIGASI (DISEMBUNYIKAN SAAT CETAK / PRINT)                    -->
+    <!-- ======================================================================== -->
+    <header class="no-print bg-arba-900 text-white sticky top-0 z-40 shadow-md border-b border-arba-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="kembaliKePortalAsal()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-amber-300 transition" title="Kembali ke Portal">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">EVALUASI &amp; CETAK RAPOR SANTRI</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/30 text-amber-300 text-[10px] font-extrabold">FORMAT A4</span>
+                    </div>
+                    <p id="header-pengajar-info" class="text-[11px] text-arba-200 font-medium mt-0.5">Memuat identitas pengajar...</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="isiContohFormatJadi()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-amber-300 text-xs font-extrabold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Contoh Format Jadi</span>
+                </button>
+                <button type="button" onclick="cetakAtauPdfRapor()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Cetak / Unduh PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================== -->
+    <!-- 2. FORMULIR PENGISIAN RAPOR (DISEMBUNYIKAN SAAT CETAK / PRINT)           -->
+    <!-- ======================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow space-y-6">
+        <div class="no-print bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-extrabold text-arba-900">Formulir Penilaian Semester Santri</h2>
+                    <p class="text-[11px] text-slate-500">Pilih nama santri dan semester; nilai yang sudah pernah disimpan akan dimuat otomatis.</p>
+                </div>
+                <span id="badge-status-rapor" class="px-3 py-1 rounded-full bg-arba-100 text-arba-800 text-[11px] font-extrabold">
+                    Siap Input Nilai
+                </span>
+            </div>
+
+            <form id="form-input-rapor" onsubmit="simpanRaporKeServer(event)" class="p-5 sm:p-6 space-y-6">
+                <!-- A. Identitas Santri & Periode Akademik -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="lg:col-span-2">
+                        <label for="rapor-pilih-santri" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Pilih Santri</label>
+                        <select id="rapor-pilih-santri" required onchange="onSantriAtauSemesterBerubah()" class="w-full px-3.5 py-2.5 text-xs font-extrabold text-arba-900 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="">Memuat daftar santri...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="rapor-semester" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Semester</label>
+                        <select id="rapor-semester" onchange="onSantriAtauSemesterBerubah()" class="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="Ganjil">Ganjil (1)</option>
+                            <option value="Genap">Genap (2)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="rapor-tahun" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Tahun Ajaran</label>
+                        <input type="text" id="rapor-tahun" value="2026/2027" oninput="perbaruiPratinjauA4()" class="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- B. Capaian Hafalan & Bacaan Akhir -->
+                <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="rapor-juz" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Total Juz / Jilid Dikuasai</label>
+                        <input type="text" id="rapor-juz" placeholder="Contoh: Juz 30 & Juz 29 / Tuntas Iqro 6" oninput="perbaruiPratinjauA4()" class="w-full px-3.5 py-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="rapor-surah" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Surah / Halaman Terakhir Disetorkan</label>
+                        <input type="text" id="rapor-surah" placeholder="Contoh: QS. Al-Mulk Ayat 1–30" oninput="perbaruiPratinjauA4()" class="w-full px-3.5 py-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- C. Penilaian 5 Komponen Evaluasi (Skala 0 - 100) -->
+                <div class="pt-4 border-t border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-arba-900">Komponen Penilaian Akademik &amp; Karakter (0–100)</h3>
+                        <span class="text-[11px] font-bold text-slate-500">Predikat otomatis dihitung dari angka nilai</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                        <div class="p-3.5 rounded-2xl bg-arba-50/70 border border-arba-200/80">
+                            <label for="nilai-tahfizh" class="block text-[11px] font-extrabold text-arba-900 mb-1">1. Nilai Tahfizh</label>
+                            <input type="number" id="nilai-tahfizh" min="0" max="100" value="90" oninput="perbaruiPratinjauA4()" class="w-full px-3 py-2 text-sm font-extrabold text-arba-900 bg-white border border-slate-300 rounded-xl">
+                            <p id="predikat-tahfizh-label" class="text-[10px] font-bold text-emerald-700 mt-1">Predikat: Mumtaz</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                            <label for="nilai-tajwid" class="block text-[11px] font-extrabold text-slate-800 mb-1">2. Nilai Tajwid</label>
+                            <input type="number" id="nilai-tajwid" min="0" max="100" value="88" oninput="perbaruiPratinjauA4()" class="w-full px-3 py-2 text-sm font-extrabold text-slate-800 bg-white border border-slate-300 rounded-xl">
+                            <p id="predikat-tajwid-label" class="text-[10px] font-bold text-sky-700 mt-1">Predikat: Jayyid Jiddan</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                            <label for="nilai-fashahah" class="block text-[11px] font-extrabold text-slate-800 mb-1">3. Nilai Fashahah</label>
+                            <input type="number" id="nilai-fashahah" min="0" max="100" value="87" oninput="perbaruiPratinjauA4()" class="w-full px-3 py-2 text-sm font-extrabold text-slate-800 bg-white border border-slate-300 rounded-xl">
+                            <p id="predikat-fashahah-label" class="text-[10px] font-bold text-sky-700 mt-1">Predikat: Jayyid Jiddan</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                            <label for="nilai-adab" class="block text-[11px] font-extrabold text-slate-800 mb-1">4. Adab &amp; Akhlak</label>
+                            <input type="number" id="nilai-adab" min="0" max="100" value="92" oninput="perbaruiPratinjauA4()" class="w-full px-3 py-2 text-sm font-extrabold text-slate-800 bg-white border border-slate-300 rounded-xl">
+                            <p id="predikat-adab-label" class="text-[10px] font-bold text-emerald-700 mt-1">Predikat: Mumtaz</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                            <label for="nilai-kehadiran" class="block text-[11px] font-extrabold text-slate-800 mb-1">5. Kedisiplinan</label>
+                            <input type="number" id="nilai-kehadiran" min="0" max="100" value="95" oninput="perbaruiPratinjauA4()" class="w-full px-3 py-2 text-sm font-extrabold text-slate-800 bg-white border border-slate-300 rounded-xl">
+                            <p id="predikat-kehadiran-label" class="text-[10px] font-bold text-emerald-700 mt-1">Predikat: Mumtaz</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- D. Rekap Kehadiran & Catatan Wali Kelas -->
+                <div class="pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 space-y-2">
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Rekap Kehadiran Semester (Hari)</label>
+                        <div class="grid grid-cols-4 gap-2.5">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                                <label for="rekap-hadir" class="block text-[10px] font-extrabold text-emerald-700 mb-1">Hadir</label>
+                                <input type="number" id="rekap-hadir" min="0" value="44" oninput="perbaruiPratinjauA4()" class="w-full text-center text-xs font-extrabold text-emerald-900 bg-white border border-emerald-300 rounded-lg py-1.5">
+                            </div>
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-center">
+                                <label for="rekap-izin" class="block text-[10px] font-extrabold text-sky-700 mb-1">Izin</label>
+                                <input type="number" id="rekap-izin" min="0" value="2" oninput="perbaruiPratinjauA4()" class="w-full text-center text-xs font-extrabold text-sky-900 bg-white border border-sky-300 rounded-lg py-1.5">
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">
+                                <label for="rekap-sakit" class="block text-[10px] font-extrabold text-amber-700 mb-1">Sakit</label>
+                                <input type="number" id="rekap-sakit" min="0" value="1" oninput="perbaruiPratinjauA4()" class="w-full text-center text-xs font-extrabold text-amber-900 bg-white border border-amber-300 rounded-lg py-1.5">
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center">
+                                <label for="rekap-alpa" class="block text-[10px] font-extrabold text-rose-700 mb-1">Alpa</label>
+                                <input type="number" id="rekap-alpa" min="0" value="0" oninput="perbaruiPratinjauA4()" class="w-full text-center text-xs font-extrabold text-rose-900 bg-white border border-rose-300 rounded-lg py-1.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 space-y-2">
+                        <label for="rapor-catatan" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Catatan Evaluasi &amp; Motivasi Wali Kelas</label>
+                        <textarea id="rapor-catatan" rows="3" oninput="perbaruiPratinjauA4()" placeholder="Tuliskan catatan perkembangan hafalan, tajwid, dan pesan untuk orang tua..." class="w-full px-3.5 py-2.5 text-xs font-medium bg-white border border-slate-300 rounded-2xl focus:ring-2 focus:ring-arba-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Simpan & Cetak -->
+                <div class="pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-[11px] text-slate-500">
+                        <i class="fa-solid fa-circle-info text-arba-600 mr-1"></i>
+                        Simpan nilai terlebih dahulu agar dapat langsung dilihat oleh orang tua di Portal Wali Santri.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="cetakAtauPdfRapor()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-arba-900 border border-slate-300 text-xs font-extrabold transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                            <span>Cetak / Simpan PDF A4</span>
+                        </button>
+                        <button type="submit" id="btn-simpan-rapor" class="px-6 py-2.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-md transition flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk text-amber-300"></i>
+                            <span>Simpan Nilai Rapor</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!-- ==================================================================== -->
+        <!-- 3. LEMBAR PRATINJAU RAPOR RESMI UKURAN A4 (SIAP CETAK / PDF)          -->
+        <!-- ==================================================================== -->
+        <div class="space-y-2">
+            <div class="no-print flex items-center justify-between px-1">
+                <span class="text-xs font-extrabold text-arba-900 uppercase tracking-wider">
+                    <i class="fa-solid fa-eye text-arba-600 mr-1.5"></i> Pratinjau Dokumen Rapor Resmi (Ukuran Kertas A4)
+                </span>
+                <span class="text-[11px] text-slate-500 font-medium">Tampilan ini otomatis menyesuaikan saat formulir di atas diisi</span>
+            </div>
+
+            <section id="area-pratinjau-a4" class="bg-white border border-slate-300 rounded-2xl shadow-sm p-6 sm:p-10 mx-auto max-w-[210mm] text-slate-900">
+                <!-- KOP LEMBAGA RESMI -->
+                <div class="border-b-4 border-double border-arba-900 pb-4 mb-5 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-arba-900 text-amber-300 flex items-center justify-center shrink-0 border border-arba-700">
+                            <i class="fa-solid fa-mosque text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-arba-900 uppercase leading-tight">
+                                RUMAH TAHFIDZ AL ARBA
+                            </h2>
+                            <p class="text-[11px] font-bold text-arba-700">
+                                Lembaga Pendidikan Al-Qur'an, Tahsin, Tajwid &amp; Tahfidz Al-Qur'an
+                            </p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">
+                                Khairunnas Anfa'uhum Linnas • Laporan Evaluasi Hasil Belajar Santri
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-arba-900 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                            RAPOR SANTRI
+                        </span>
+                        <p id="prev-nomor-rapor" class="text-[10px] font-mono font-bold text-slate-600 mt-1">No: RAP-2026-001</p>
+                    </div>
+                </div>
+
+                <!-- IDENTITAS SANTRI & PERIODE -->
+                <div class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5">
+                    <div class="flex justify-between border-b border-slate-200/70 pb-1">
+                        <span class="text-slate-500 font-semibold">Nama Santri</span>
+                        <span id="prev-nama-santri" class="font-extrabold text-arba-900 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/70 pb-1">
+                        <span class="text-slate-500 font-semibold">Semester</span>
+                        <span id="prev-semester" class="font-extrabold text-slate-800 text-right">Ganjil (1)</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/70 pb-1">
+                        <span class="text-slate-500 font-semibold">Nomor Induk (NIS)</span>
+                        <span id="prev-nis-santri" class="font-mono font-bold text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/70 pb-1">
+                        <span class="text-slate-500 font-semibold">Tahun Ajaran</span>
+                        <span id="prev-tahun" class="font-bold text-slate-800 text-right">2026/2027</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/70 pb-1">
+                        <span class="text-slate-500 font-semibold">Kelas / Halaqah</span>
+                        <span id="prev-kelas-santri" class="font-bold text-arba-800 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/70 pb-1">
+                        <span class="text-slate-500 font-semibold">Wali Kelas</span>
+                        <span id="prev-wali-kelas" class="font-bold text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between col-span-2 pt-0.5">
+                        <span class="text-slate-500 font-semibold">Nama Orang Tua / Wali</span>
+                        <span id="prev-ortu-santri" class="font-bold text-slate-800 text-right">-</span>
+                    </div>
+                </div>
+
+                <!-- A. CAPAIAN HAFALAN & BACAAN AKHIR -->
+                <div class="mb-5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-arba-900 mb-2">
+                        A. Capaian Hafalan &amp; Bacaan Semester
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="border border-slate-300 rounded-xl p-3">
+                            <span class="block text-[10px] font-bold uppercase text-slate-500">Total Juz / Jilid Dikuasai</span>
+                            <p id="prev-juz" class="font-extrabold text-arba-900 mt-0.5">-</p>
+                        </div>
+                        <div class="border border-slate-300 rounded-xl p-3">
+                            <span class="block text-[10px] font-bold uppercase text-slate-500">Surah / Halaman Terakhir</span>
+                            <p id="prev-surah" class="font-extrabold text-arba-900 mt-0.5">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B. TABEL PENILAIAN AKADEMIK & KARAKTER -->
+                <div class="mb-5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-arba-900 mb-2">
+                        B. Penilaian Evaluasi Pembelajaran &amp; Adab
+                    </h3>
+                    <table class="w-full border-collapse border border-slate-300 text-xs">
+                        <thead>
+                            <tr class="bg-arba-900 text-white text-[11px]">
+                                <th class="border border-slate-300 py-2 px-3 w-10 text-center">No</th>
+                                <th class="border border-slate-300 py-2 px-3 text-left">Komponen Evaluasi</th>
+                                <th class="border border-slate-300 py-2 px-3 w-20 text-center">Angka</th>
+                                <th class="border border-slate-300 py-2 px-3 w-44 text-center">Predikat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="border border-slate-300 py-2 px-3 text-center font-bold">1</td>
+                                <td class="border border-slate-300 py-2 px-3 font-semibold">Tahfizh Al-Qur'an (Kelancaran &amp; Kekuatan Hafalan)</td>
+                                <td id="prev-angka-tahfizh" class="border border-slate-300 py-2 px-3 text-center font-extrabold">90</td>
+                                <td id="prev-pred-tahfizh" class="border border-slate-300 py-2 px-3 text-center font-bold">Mumtaz</td>
+                            </tr>
+                            <tr class="bg-slate-50/70">
+                                <td class="border border-slate-300 py-2 px-3 text-center font-bold">2</td>
+                                <td class="border border-slate-300 py-2 px-3 font-semibold">Tajwid (Ketepatan Hukum Bacaan &amp; Mad)</td>
+                                <td id="prev-angka-tajwid" class="border border-slate-300 py-2 px-3 text-center font-extrabold">88</td>
+                                <td id="prev-pred-tajwid" class="border border-slate-300 py-2 px-3 text-center font-bold">Jayyid Jiddan</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-slate-300 py-2 px-3 text-center font-bold">3</td>
+                                <td class="border border-slate-300 py-2 px-3 font-semibold">Fashahah (Kejelasan Makharijul Huruf &amp; Sifatul Huruf)</td>
+                                <td id="prev-angka-fashahah" class="border border-slate-300 py-2 px-3 text-center font-extrabold">87</td>
+                                <td id="prev-pred-fashahah" class="border border-slate-300 py-2 px-3 text-center font-bold">Jayyid Jiddan</td>
+                            </tr>
+                            <tr class="bg-slate-50/70">
+                                <td class="border border-slate-300 py-2 px-3 text-center font-bold">4</td>
+                                <td class="border border-slate-300 py-2 px-3 font-semibold">Adab &amp; Akhlak Halaqah</td>
+                                <td id="prev-angka-adab" class="border border-slate-300 py-2 px-3 text-center font-extrabold">92</td>
+                                <td id="prev-pred-adab" class="border border-slate-300 py-2 px-3 text-center font-bold">Mumtaz</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-slate-300 py-2 px-3 text-center font-bold">5</td>
+                                <td class="border border-slate-300 py-2 px-3 font-semibold">Kedisiplinan &amp; Semangat Muraja'ah</td>
+                                <td id="prev-angka-kehadiran" class="border border-slate-300 py-2 px-3 text-center font-extrabold">95</td>
+                                <td id="prev-pred-kehadiran" class="border border-slate-300 py-2 px-3 text-center font-bold">Mumtaz</td>
+                            </tr>
+                            <tr class="bg-arba-50 font-extrabold text-arba-900">
+                                <td colspan="2" class="border border-slate-300 py-2 px-3 text-right uppercase text-[11px]">Rata-Rata Nilai Evaluasi</td>
+                                <td id="prev-rata-rata" class="border border-slate-300 py-2 px-3 text-center text-sm">90.4</td>
+                                <td id="prev-pred-umum" class="border border-slate-300 py-2 px-3 text-center">Mumtaz</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- C. REKAPITULASI KEHADIRAN & CATATAN WALI KELAS -->
+                <div class="grid grid-cols-12 gap-4 mb-6 text-xs">
+                    <div class="col-span-5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-arba-900 mb-2">
+                            C. Rekap Kehadiran
+                        </h3>
+                        <table class="w-full border-collapse border border-slate-300 text-xs">
+                            <tbody>
+                                <tr>
+                                    <td class="border border-slate-300 py-1.5 px-3 font-semibold">Hadir</td>
+                                    <td id="prev-rekap-hadir" class="border border-slate-300 py-1.5 px-3 text-right font-extrabold">44 Hari</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="border border-slate-300 py-1.5 px-3 font-semibold">Izin</td>
+                                    <td id="prev-rekap-izin" class="border border-slate-300 py-1.5 px-3 text-right font-bold">2 Hari</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 py-1.5 px-3 font-semibold">Sakit</td>
+                                    <td id="prev-rekap-sakit" class="border border-slate-300 py-1.5 px-3 text-right font-bold">1 Hari</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="border border-slate-300 py-1.5 px-3 font-semibold">Tanpa Keterangan (Alpa)</td>
+                                    <td id="prev-rekap-alpa" class="border border-slate-300 py-1.5 px-3 text-right font-bold">0 Hari</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="col-span-7 flex flex-col">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-arba-900 mb-2">
+                            D. Catatan &amp; Motivasi Wali Kelas
+                        </h3>
+                        <div class="border border-slate-300 rounded-xl p-3.5 flex-grow bg-slate-50/50 italic text-slate-700 leading-relaxed">
+                            "<span id="prev-catatan">Alhamdulillah, ananda menunjukkan perkembangan yang baik. Terus istiqamah dalam muraja'ah harian di rumah.</span>"
+                        </div>
+                    </div>
+                </div>
+
+                <!-- E. KOLOM PENGESAHAN 3 PIHAK -->
+                <div class="pt-3 border-t border-slate-200 text-xs">
+                    <p id="prev-tanggal-cetak" class="text-right text-[11px] text-slate-600 mb-4">Ditetapkan pada: -</p>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <p class="text-slate-600">Mengetahui,</p>
+                            <p class="font-bold text-slate-800">Orang Tua / Wali Santri</p>
+                            <div class="h-16"></div>
+                            <p id="prev-ttd-ortu" class="font-extrabold text-slate-900 underline">( ........................................ )</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-600">&nbsp;</p>
+                            <p class="font-bold text-slate-800">Wali Kelas / Pengajar</p>
+                            <div class="h-16"></div>
+                            <p id="prev-ttd-guru" class="font-extrabold text-slate-900 underline">Ustaz / Ustazah</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-600">Mengetahui,</p>
+                            <p class="font-bold text-slate-800">Mudir Rumah Tahfidz</p>
+                            <div class="h-16"></div>
+                            <p class="font-extrabold text-slate-900 underline">Eko Budi Aji Pangestu, S.Sos.</p>
+                            <p class="text-[10px] text-slate-500 font-semibold">NIY. 01 0622 001</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ======================================================================== -->
+    <!-- FOOTER (DISEMBUNYIKAN SAAT CETAK / PRINT)                                 -->
+    <!-- ======================================================================== -->
+    <footer class="no-print bg-white border-t border-slate-200 py-4 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 font-medium">
+            <p>&copy; 2026 Rumah Tahfidz Al Arba — Modul Evaluasi &amp; Cetak Rapor A4.</p>
+            <p class="text-arba-700 font-bold">Mode Koneksi: Vercel Cloud API</p>
+        </div>
+    </footer>
+
+    <!-- ======================================================================== -->
+    <!-- NOTIFIKASI TOAST MENGAMBANG                                              -->
+    <!-- ======================================================================== -->
+    <div id="toast-notifikasi" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-md bg-arba-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-white/15 flex items-center gap-3 text-xs font-bold">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-pesan" class="leading-relaxed">Notifikasi sistem</span>
+        <button type="button" onclick="tutupToast()" class="ml-2 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- SCRIPT OPERASIONAL RAPOR (100% JALUR VERCEL -> GOOGLE APPS SCRIPT)       -->
+    <!-- ======================================================================== -->
+    <script>
+        // WAJIB: Ganti teks di dalam tanda kutip dengan URL Web App (/exec) terbaru dari Google Apps Script Anda
+        const SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec";
+
+        let currentUser = {
+            username: "",
+            nama: "Ustaz / Ustazah",
+            role: "Guru/Pengajar",
+            relasiId: ""
+        };
+
+        let daftarSantri = [];
+        let preselectedSantriId = "";
+        let toastTimer = null;
+
+        // --------------------------------------------------------------------
+        // 1. JEMBATAN KOMUNIKASI API VERCEL -> GOOGLE APPS SCRIPT
+        // --------------------------------------------------------------------
+        function apiGasGet(action, paramsObj) {
+            const query = new URLSearchParams({ action: action, ...paramsObj }).toString();
+            const url = SCRIPT_WEBAPP_URL + "?" + query;
+
+            return fetch(url, { method: "GET", redirect: "follow", cache: "no-store" })
+                .then((res) => {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .catch(() => {
+                    return new Promise((resolve, reject) => {
+                        const cbName = "__gasRaporCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                        const script = document.createElement("script");
+                        window[cbName] = (data) => {
+                            delete window[cbName];
+                            script.remove();
+                            resolve(data);
+                        };
+                        script.onerror = () => {
+                            delete window[cbName];
+                            script.remove();
+                            reject(new Error("Gagal terhubung ke server Google Apps Script."));
+                        };
+                        script.src = url + "&callback=" + cbName;
+                        document.body.appendChild(script);
+                    });
+                });
+        }
+
+        function apiGasPost(action, bodyObj) {
+            return fetch(SCRIPT_WEBAPP_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: action, ...bodyObj }),
+                redirect: "follow"
+            })
+                .then((res) => {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .catch(() => {
+                    const fallbackParams = {};
+                    Object.keys(bodyObj).forEach((k) => {
+                        fallbackParams[k] = (typeof bodyObj[k] === "object")
+                            ? JSON.stringify(bodyObj[k])
+                            : bodyObj[k];
+                    });
+                    return apiGasGet(action, fallbackParams);
+                });
+        }
+
+        // --------------------------------------------------------------------
+        // 2. UTILITAS TOAST, PREDIKAT & TANGGAL INDONESIA
+        // --------------------------------------------------------------------
+        function tampilkanToast(pesan, tipe) {
+            const box = document.getElementById("toast-notifikasi");
+            const icon = document.getElementById("toast-icon");
+            const textEl = document.getElementById("toast-pesan");
+
+            if (toastTimer) clearTimeout(toastTimer);
+            textEl.textContent = pesan;
+
+            if (tipe === "error") {
+                box.className = "no-print fixed bottom-5 right-5 z-50 max-w-md bg-rose-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-rose-500/40 flex items-center gap-3 text-xs font-bold";
+                icon.className = "fa-solid fa-circle-exclamation text-rose-300 text-base";
+            } else if (tipe === "warning") {
+                box.className = "no-print fixed bottom-5 right-5 z-50 max-w-md bg-amber-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-amber-500/40 flex items-center gap-3 text-xs font-bold";
+                icon.className = "fa-solid fa-triangle-exclamation text-amber-300 text-base";
+            } else {
+                box.className = "no-print fixed bottom-5 right-5 z-50 max-w-md bg-arba-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-emerald-400/30 flex items-center gap-3 text-xs font-bold";
+                icon.className = "fa-solid fa-circle-check text-emerald-400 text-base";
+            }
+
+            box.classList.remove("hidden");
+            toastTimer = setTimeout(() => {
+                box.classList.add("hidden");
+            }, 5000);
+        }
+
+        function tutupToast() {
+            document.getElementById("toast-notifikasi").classList.add("hidden");
+        }
+
+        function hitungPredikat(nilai) {
+            const n = parseFloat(nilai) || 0;
+            if (n >= 90) return { label: "Mumtaz (Istimewa)", singkat: "Mumtaz", warna: "text-emerald-700" };
+            if (n >= 80) return { label: "Jayyid Jiddan (Sangat Baik)", singkat: "Jayyid Jiddan", warna: "text-sky-700" };
+            if (n >= 70) return { label: "Jayyid (Baik)", singkat: "Jayyid", warna: "text-amber-700" };
+            return { label: "Maqbul (Perlu Bimbingan)", singkat: "Maqbul", warna: "text-rose-700" };
+        }
+
+        function getTanggalIndonesiaHariIni() {
+            const bulan = [
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            const now = new Date();
+            const wib = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+            return wib.getUTCDate() + " " + bulan[wib.getUTCMonth()] + " " + wib.getUTCFullYear();
+        }
+
+        // --------------------------------------------------------------------
+        // 3. INISIALISASI SESI & MUAT DAFTAR SANTRI
+        // --------------------------------------------------------------------
+        function inisialisasiSesiPengajar() {
+            try {
+                const raw = sessionStorage.getItem("userSession");
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && (parsed.relasiId || parsed.username)) {
+                        currentUser = parsed;
+                    }
+                }
+            } catch (e) {}
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const uParam = urlParams.get("u");
+            const santriParam = urlParams.get("santri");
+
+            if (!currentUser.relasiId && uParam) {
+                currentUser.relasiId = uParam;
+                currentUser.username = uParam;
+            }
+            if (santriParam) {
+                preselectedSantriId = santriParam;
+            }
+
+            document.getElementById("header-pengajar-info").textContent =
+                "Pengajar: " + (currentUser.nama || currentUser.relasiId || "Ustaz / Ustazah") +
+                " (" + (currentUser.role || "Guru/Pengajar") + ")";
+        }
+
+        function muatDaftarSantriRapor() {
+            const selectEl = document.getElementById("rapor-pilih-santri");
+
+            apiGasGet("getSantriData", {
+                relasiId: currentUser.relasiId || "",
+                userRole: currentUser.role || "Guru/Pengajar"
+            })
+                .then((list) => {
+                    daftarSantri = Array.isArray(list) ? list : [];
+                    selectEl.innerHTML = "";
+
+                    if (daftarSantri.length === 0) {
+                        selectEl.innerHTML = '<option value="">Tidak ada santri pada kelas ampuan Anda</option>';
+                        perbaruiPratinjauA4();
+                        return;
+                    }
+
+                    daftarSantri.forEach((s) => {
+                        const opt = document.createElement("option");
+                        opt.value = s.id;
+                        opt.textContent = `${s.nama} (${s.id}) — ${s.kelas}`;
+                        if (preselectedSantriId && String(s.id).trim() === String(preselectedSantriId).trim()) {
+                            opt.selected = true;
+                        }
+                        selectEl.appendChild(opt);
+                    });
+
+                    onSantriAtauSemesterBerubah();
+                })
+                .catch((err) => {
+                    selectEl.innerHTML = '<option value="">Gagal memuat daftar santri</option>';
+                    tampilkanToast("Gagal memuat daftar santri: " + (err.message || err), "error");
+                });
+        }
+
+        function onSantriAtauSemesterBerubah() {
+            const santriId = document.getElementById("rapor-pilih-santri").value;
+            const semester = document.getElementById("rapor-semester").value;
+            const santriObj = daftarSantri.find((s) => String(s.id) === String(santriId));
+
+            if (santriObj && santriObj.capaian && !document.getElementById("rapor-surah").value) {
+                document.getElementById("rapor-surah").value = santriObj.capaian;
+            }
+
+            perbaruiPratinjauA4();
+
+            if (!santriId) return;
+
+            const badge = document.getElementById("badge-status-rapor");
+            badge.className = "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold";
+            badge.textContent = "Memeriksa Rapor Tersimpan...";
+
+            apiGasGet("getNilaiRaporSantri", {
+                idSantri: santriId,
+                semester: semester
+            })
+                .then((res) => {
+                    if (res && res.success && res.rapor) {
+                        const r = res.rapor;
+                        if (r.tahunPelajaran) document.getElementById("rapor-tahun").value = r.tahunPelajaran;
+                        if (r.totalJuz) document.getElementById("rapor-juz").value = r.totalJuz;
+                        if (r.surahTerakhir) document.getElementById("rapor-surah").value = r.surahTerakhir;
+                        if (r.nilaiTahfizh !== undefined) document.getElementById("nilai-tahfizh").value = r.nilaiTahfizh;
+                        if (r.nilaiTajwid !== undefined) document.getElementById("nilai-tajwid").value = r.nilaiTajwid;
+                        if (r.nilaiFashahah !== undefined) document.getElementById("nilai-fashahah").value = r.nilaiFashahah;
+                        if (r.nilaiAdab !== undefined) document.getElementById("nilai-adab").value = r.nilaiAdab;
+                        if (r.nilaiKehadiran !== undefined) document.getElementById("nilai-kehadiran").value = r.nilaiKehadiran;
+                        if (r.rekapHadir !== undefined) document.getElementById("rekap-hadir").value = r.rekapHadir;
+                        if (r.rekapIzin !== undefined) document.getElementById("rekap-izin").value = r.rekapIzin;
+                        if (r.rekapSakit !== undefined) document.getElementById("rekap-sakit").value = r.rekapSakit;
+                        if (r.rekapAlpa !== undefined) document.getElementById("rekap-alpa").value = r.rekapAlpa;
+                        if (r.catatan) document.getElementById("rapor-catatan").value = r.catatan;
+
+                        badge.className = "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold";
+                        badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Data Rapor Tersimpan Dimuat';
+                    } else {
+                        badge.className = "px-3 py-1 rounded-full bg-arba-100 text-arba-800 text-[11px] font-extrabold";
+                        badge.textContent = "Input Nilai Baru";
+                    }
+                    perbaruiPratinjauA4();
+                })
+                .catch(() => {
+                    badge.className = "px-3 py-1 rounded-full bg-arba-100 text-arba-800 text-[11px] font-extrabold";
+                    badge.textContent = "Siap Input Nilai";
+                });
+        }
+
+        // --------------------------------------------------------------------
+        // 4. PEMBARUAN REAL-TIME LEMBAR PRATINJAU A4
+        // --------------------------------------------------------------------
+        function perbaruiPratinjauA4() {
+            const santriId = document.getElementById("rapor-pilih-santri").value;
+            const santriObj = daftarSantri.find((s) => String(s.id) === String(santriId));
+
+            const namaSantri = santriObj ? santriObj.nama : "Nama Santri";
+            const nisSantri = santriObj ? santriObj.id : "-";
+            const kelasSantri = santriObj ? santriObj.kelas : "-";
+            const ortuSantri = (santriObj && santriObj.ortu) ? santriObj.ortu : "Orang Tua / Wali";
+            const waliKelas = currentUser.nama || "Ustaz / Ustazah";
+
+            const semester = document.getElementById("rapor-semester").value || "Ganjil";
+            const tahun = document.getElementById("rapor-tahun").value || "2026/2027";
+            const totalJuz = document.getElementById("rapor-juz").value.trim() || "-";
+            const surahTerakhir = document.getElementById("rapor-surah").value.trim() || (santriObj && santriObj.capaian ? santriObj.capaian : "-");
+
+            const nTahfizh = parseFloat(document.getElementById("nilai-tahfizh").value) || 0;
+            const nTajwid = parseFloat(document.getElementById("nilai-tajwid").value) || 0;
+            const nFashahah = parseFloat(document.getElementById("nilai-fashahah").value) || 0;
+            const nAdab = parseFloat(document.getElementById("nilai-adab").value) || 0;
+            const nKehadiran = parseFloat(document.getElementById("nilai-kehadiran").value) || 0;
+
+            const pTahfizh = hitungPredikat(nTahfizh);
+            const pTajwid = hitungPredikat(nTajwid);
+            const pFashahah = hitungPredikat(nFashahah);
+            const pAdab = hitungPredikat(nAdab);
+            const pKehadiran = hitungPredikat(nKehadiran);
+
+            // Perbarui label predikat di formulir
+            const setLabelForm = (elId, predObj) => {
+                const el = document.getElementById(elId);
+                if (el) {
+                    el.className = "text-[10px] font-bold mt-1 " + predObj.warna;
+                    el.textContent = "Predikat: " + predObj.singkat;
+                }
+            };
+            setLabelForm("predikat-tahfizh-label", pTahfizh);
+            setLabelForm("predikat-tajwid-label", pTajwid);
+            setLabelForm("predikat-fashahah-label", pFashahah);
+            setLabelForm("predikat-adab-label", pAdab);
+            setLabelForm("predikat-kehadiran-label", pKehadiran);
+
+            // Hitung rata-rata
+            const rataRata = ((nTahfizh + nTajwid + nFashahah + nAdab + nKehadiran) / 5).toFixed(1);
+            const pUmum = hitungPredikat(rataRata);
+
+            // Perbarui identitas pada kertas A4
+            document.getElementById("prev-nomor-rapor").textContent = "No: RAP-" + (nisSantri !== "-" ? nisSantri : "2026") + "-" + semester.toUpperCase();
+            document.getElementById("prev-nama-santri").textContent = namaSantri;
+            document.getElementById("prev-nis-santri").textContent = nisSantri;
+            document.getElementById("prev-kelas-santri").textContent = kelasSantri;
+            document.getElementById("prev-ortu-santri").textContent = ortuSantri;
+            document.getElementById("prev-semester").textContent = semester === "Ganjil" ? "Ganjil (1)" : "Genap (2)";
+            document.getElementById("prev-tahun").textContent = tahun;
+            document.getElementById("prev-wali-kelas").textContent = waliKelas;
+
+            document.getElementById("prev-juz").textContent = totalJuz;
+            document.getElementById("prev-surah").textContent = surahTerakhir;
+
+            // Perbarui tabel nilai pada kertas A4
+            document.getElementById("prev-angka-tahfizh").textContent = nTahfizh;
+            document.getElementById("prev-pred-tahfizh").textContent = pTahfizh.singkat;
+            document.getElementById("prev-angka-tajwid").textContent = nTajwid;
+            document.getElementById("prev-pred-tajwid").textContent = pTajwid.singkat;
+            document.getElementById("prev-angka-fashahah").textContent = nFashahah;
+            document.getElementById("prev-pred-fashahah").textContent = pFashahah.singkat;
+            document.getElementById("prev-angka-adab").textContent = nAdab;
+            document.getElementById("prev-pred-adab").textContent = pAdab.singkat;
+            document.getElementById("prev-angka-kehadiran").textContent = nKehadiran;
+            document.getElementById("prev-pred-kehadiran").textContent = pKehadiran.singkat;
+            document.getElementById("prev-rata-rata").textContent = rataRata;
+            document.getElementById("prev-pred-umum").textContent = pUmum.singkat;
+
+            // Rekap kehadiran & catatan
+            const rHadir = document.getElementById("rekap-hadir").value || 0;
+            const rIzin = document.getElementById("rekap-izin").value || 0;
+            const rSakit = document.getElementById("rekap-sakit").value || 0;
+            const rAlpa = document.getElementById("rekap-alpa").value || 0;
+            document.getElementById("prev-rekap-hadir").textContent = rHadir + " Hari";
+            document.getElementById("prev-rekap-izin").textContent = rIzin + " Hari";
+            document.getElementById("prev-rekap-sakit").textContent = rSakit + " Hari";
+            document.getElementById("prev-rekap-alpa").textContent = rAlpa + " Hari";
+
+            const catatan = document.getElementById("rapor-catatan").value.trim() ||
+                "Alhamdulillah, ananda menunjukkan perkembangan yang baik. Terus istiqamah dalam muraja'ah harian di rumah.";
+            document.getElementById("prev-catatan").textContent = catatan;
+
+            // Tanggal & pengesahan tanda tangan
+            document.getElementById("prev-tanggal-cetak").textContent = "Ditetapkan pada: " + getTanggalIndonesiaHariIni();
+            document.getElementById("prev-ttd-ortu").textContent = "( " + ortuSantri + " )";
+            document.getElementById("prev-ttd-guru").textContent = waliKelas;
+        }
+
+        // --------------------------------------------------------------------
+        // 5. CONTOH FORMAT JADI, CETAK / PDF & SIMPAN KE DATABASE
+        // --------------------------------------------------------------------
+        function isiContohFormatJadi() {
+            document.getElementById("rapor-juz").value = "Juz 30 & Juz 29 (Pilihan)";
+            document.getElementById("rapor-surah").value = "QS. Al-Mulk Ayat 1–30";
+            document.getElementById("nilai-tahfizh").value = 92;
+            document.getElementById("nilai-tajwid").value = 89;
+            document.getElementById("nilai-fashahah").value = 88;
+            document.getElementById("nilai-adab").value = 94;
+            document.getElementById("nilai-kehadiran").value = 96;
+            document.getElementById("rekap-hadir").value = 46;
+            document.getElementById("rekap-izin").value = 1;
+            document.getElementById("rekap-sakit").value = 1;
+            document.getElementById("rekap-alpa").value = 0;
+            document.getElementById("rapor-catatan").value =
+                "Alhamdulillah, ananda menunjukkan semangat menghafal dan adab halaqah yang sangat baik. Mohon ayah dan bunda mendampingi muraja'ah rutin setiap ba'da Maghrib agar hafalan semakin mutqin.";
+            perbaruiPratinjauA4();
+            tampilkanToast("Contoh format rapor jadi telah dimuat ke pratinjau A4.", "success");
+        }
+
+        function cetakAtauPdfRapor() {
+            perbaruiPratinjauA4();
+            tampilkanToast("Membuka jendela cetak A4. Pilih tujuan 'Simpan sebagai PDF' jika ingin mengunduh file PDF.", "success");
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        function simpanRaporKeServer(event) {
+            event.preventDefault();
+
+            const santriId = document.getElementById("rapor-pilih-santri").value;
+            if (!santriId) {
+                tampilkanToast("Pilih santri terlebih dahulu sebelum menyimpan rapor.", "warning");
+                return;
+            }
+
+            const santriObj = daftarSantri.find((s) => String(s.id) === String(santriId));
+            const nTahfizh = parseFloat(document.getElementById("nilai-tahfizh").value) || 0;
+            const nTajwid = parseFloat(document.getElementById("nilai-tajwid").value) || 0;
+            const nFashahah = parseFloat(document.getElementById("nilai-fashahah").value) || 0;
+            const nAdab = parseFloat(document.getElementById("nilai-adab").value) || 0;
+            const nKehadiran = parseFloat(document.getElementById("nilai-kehadiran").value) || 0;
+            const rataRata = ((nTahfizh + nTajwid + nFashahah + nAdab + nKehadiran) / 5).toFixed(1);
+
+            const payload = {
+                idSantri: santriId,
+                namaSantri: santriObj ? santriObj.nama : "",
+                kelas: santriObj ? santriObj.kelas : "",
+                ortuWali: santriObj ? santriObj.ortu : "",
+                semester: document.getElementById("rapor-semester").value,
+                tahunPelajaran: document.getElementById("rapor-tahun").value.trim(),
+                waliKelas: currentUser.nama || currentUser.relasiId,
+                totalJuz: document.getElementById("rapor-juz").value.trim(),
+                surahTerakhir: document.getElementById("rapor-surah").value.trim(),
+                nilaiTahfizh: nTahfizh,
+                nilaiTajwid: nTajwid,
+                nilaiFashahah: nFashahah,
+                nilaiAdab: nAdab,
+                nilaiKehadiran: nKehadiran,
+                rataRata: rataRata,
+                predikatUmum: hitungPredikat(rataRata).singkat,
+                rekapHadir: parseInt(document.getElementById("rekap-hadir").value, 10) || 0,
+                rekapIzin: parseInt(document.getElementById("rekap-izin").value, 10) || 0,
+                rekapSakit: parseInt(document.getElementById("rekap-sakit").value, 10) || 0,
+                rekapAlpa: parseInt(document.getElementById("rekap-alpa").value, 10) || 0,
+                catatan: document.getElementById("rapor-catatan").value.trim(),
+                mudirNama: "Eko Budi Aji Pangestu, S.Sos.",
+                mudirNiy: "01 0622 001"
+            };
+
+            const btn = document.getElementById("btn-simpan-rapor");
+            btn.disabled = true;
+            btn.classList.add("opacity-60");
+
+            apiGasPost("saveNilaiRapor", { payload: payload })
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.classList.remove("opacity-60");
+
+                    if (res && res.success) {
+                        const badge = document.getElementById("badge-status-rapor");
+                        badge.className = "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold";
+                        badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Tersimpan ke Database';
+                        tampilkanToast(res.message || "Nilai rapor santri berhasil disimpan!", "success");
+                    } else {
+                        tampilkanToast((res && res.message) ? res.message : "Gagal menyimpan nilai rapor.", "error");
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.classList.remove("opacity-60");
+                    tampilkanToast("Gagal menghubungi server: " + (err.message || err), "error");
+                });
+        }
+
+        function kembaliKePortalAsal() {
+            const roleLower = String(currentUser.role || "").toLowerCase();
+            if (roleLower === "admin") {
+                window.location.href = "Admin.html?u=" + encodeURIComponent(currentUser.relasiId || "");
+            } else {
+                window.location.href = "Guru.html?u=" + encodeURIComponent(currentUser.relasiId || "");
+            }
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        document.addEventListener("DOMContentLoaded", () => {
+            inisialisasiSesiPengajar();
+            perbaruiPratinjauA4();
+            muatDaftarSantriRapor();
+        });
+    </script>
+</body>
+</html>
