@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Admin &amp; Pengelola - Rumah Tahfidz Al Arba</title>
+
+    <!-- Tailwind CSS, FontAwesome & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Konfigurasi Tema Warna Logo Al Arba -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        arba: {
+                            50: '#f4f7fb',
+                            100: '#e5ecf5',
+                            200: '#cddceb',
+                            300: '#a3bed8',
+                            400: '#7c9cc0',
+                            500: '#6b93c4',
+                            600: '#5278a9',
+                            700: '#41618c',
+                            800: '#2d4669',
+                            900: '#1e304b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-arba-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- ======================================================================== -->
+    <!-- 1. HEADER UTAMA PORTAL ADMIN                                             -->
+    <!-- ======================================================================== -->
+    <header class="bg-arba-900 text-white sticky top-0 z-40 shadow-md border-b border-arba-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Kiri: Identitas Lembaga & Portal -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-amber-300 hover:bg-white/20 transition" title="Lihat Halaman Publik">
+                    <i class="fa-solid fa-mosque text-base"></i>
+                </a>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">PORTAL ADMIN &amp; PENGELOLA</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/30 text-amber-300 text-[10px] font-extrabold">SUPER USER</span>
+                    </div>
+                    <p class="text-[11px] text-arba-200 font-medium mt-0.5">Pusat Kendali Data Santri, Presensi, Infaq, Rapor &amp; Media Lembaga</p>
+                </div>
+            </div>
+
+            <!-- Kanan: Pintasan Rapor, Profil Admin & Keluar -->
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="bukaInputRaporAdmin()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-signature"></i>
+                    <span class="hidden md:inline">Input &amp; Cetak Rapor A4</span>
+                </button>
+                <div class="hidden sm:block text-right px-2">
+                    <p id="header-admin-nama" class="text-xs font-extrabold text-white">Administrator</p>
+                    <p class="text-[10px] text-emerald-300 font-semibold">Akses Penuh Lembaga</p>
+                </div>
+                <button type="button" onclick="logoutPortal()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================== -->
+    <!-- 2. RINGKASAN METRIK LEMBAGA                                              -->
+    <!-- ======================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 w-full">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-arba-100 text-arba-800 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-users text-lg"></i>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-bold text-slate-500">Total Santri Terdaftar</span>
+                    <span id="metric-total-santri" class="text-xl font-extrabold text-arba-900">0</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-user-check text-lg"></i>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-bold text-slate-500">Santri Status Aktif</span>
+                    <span id="metric-santri-aktif" class="text-xl font-extrabold text-emerald-700">0</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-chalkboard-user text-lg"></i>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-bold text-slate-500">Total Sesi Halaqah</span>
+                    <span id="metric-sesi-hari-ini" class="text-xl font-extrabold text-sky-800">0</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-hand-holding-heart text-lg"></i>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-bold text-slate-500">Infaq Lunas (Periode Ini)</span>
+                    <span id="metric-infaq-lunas" class="text-xl font-extrabold text-amber-800">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- 3. NAVIGASI 5 TAB OPERASIONAL PORTAL ADMIN                               -->
+    <!-- ======================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow space-y-6">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button type="button" id="tab-btn-santri" onclick="switchAdminTab('santri')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-arba-900 text-white shadow-xs whitespace-nowrap flex items-center gap-2 transition">
+                <i class="fa-solid fa-address-book text-amber-300"></i>
+                <span>1. Master Data Santri</span>
+            </button>
+            <button type="button" id="tab-btn-presensi" onclick="switchAdminTab('presensi')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap flex items-center gap-2 transition">
+                <i class="fa-solid fa-clipboard-check text-sky-600"></i>
+                <span>2. Sesi Guru &amp; Presensi</span>
+            </button>
+            <button type="button" id="tab-btn-infaq" onclick="switchAdminTab('infaq')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap flex items-center gap-2 transition">
+                <i class="fa-solid fa-wallet text-emerald-600"></i>
+                <span>3. Administrasi Infaq</span>
+            </button>
+            <button type="button" id="tab-btn-mutabaah" onclick="switchAdminTab('mutabaah')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap flex items-center gap-2 transition">
+                <i class="fa-solid fa-book-quran text-arba-600"></i>
+                <span>4. Log Mutaba'ah</span>
+            </button>
+            <button type="button" id="tab-btn-homepage" onclick="switchAdminTab('homepage')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap flex items-center gap-2 transition">
+                <i class="fa-solid fa-images text-amber-500"></i>
+                <span>5. Foto Homepage (16 Slot)</span>
+            </button>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- TAB 1: MASTER DATA SANTRI (CRUD LENGKAP)                             -->
+        <!-- ==================================================================== -->
+        <div id="panel-santri" class="space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <!-- Toolbar Filter & Tambah Santri -->
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-arba-900">Database Induk Santri (Master_Santri)</h2>
+                        <p class="text-[11px] text-slate-500">Kelola biodata santri, penempatan kelas halaqah, kontak wali, dan status keaktifan.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <select id="filter-admin-kelas" onchange="renderTabelMasterSantri()" class="px-3 py-2 text-xs font-bold text-arba-900 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="semua">Semua Kelas</option>
+                        </select>
+                        <select id="filter-admin-status" onchange="renderTabelMasterSantri()" class="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="semua">Semua Status</option>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                            <option value="Lulus">Lulus</option>
+                        </select>
+                        <div class="relative flex-1 sm:w-56">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-admin-santri" onkeyup="renderTabelMasterSantri()" placeholder="Cari nama, NIS, atau wali..." class="w-full pl-9 pr-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                        <button type="button" onclick="bukaModalSantri()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-plus text-amber-300"></i>
+                            <span>Tambah Santri</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Master Santri -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[840px]">
+                        <thead>
+                            <tr class="bg-arba-900 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                <th class="py-3.5 px-4 w-28">ID / NIS</th>
+                                <th class="py-3.5 px-4">Nama Lengkap Santri</th>
+                                <th class="py-3.5 px-4">Kelas / Halaqah</th>
+                                <th class="py-3.5 px-4">Orang Tua / Wali &amp; WA</th>
+                                <th class="py-3.5 px-4">Capaian Terakhir</th>
+                                <th class="py-3.5 px-4 text-center">Status</th>
+                                <th class="py-3.5 px-4 text-center w-44">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-master-santri" class="divide-y divide-slate-100 text-xs">
+                            <tr>
+                                <td colspan="7" class="py-10 text-center text-slate-400 font-semibold">
+                                    <i class="fa-solid fa-spinner fa-spin mr-2 text-arba-600"></i> Memuat data induk santri...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL FORM TAMBAH / EDIT SANTRI -->
+        <div id="modal-form-santri" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+                <div class="px-6 py-4 bg-arba-900 text-white flex items-center justify-between">
+                    <h3 id="modal-santri-judul" class="text-sm font-extrabold">Tambah Santri Baru</h3>
+                    <button type="button" onclick="tutupModalSantri()" class="text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+
+                <form id="form-master-santri" onsubmit="simpanDataMasterSantri(event)" class="p-6 space-y-4 text-xs">
+                    <input type="hidden" id="inp-santri-mode" value="tambah">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inp-santri-id" class="block font-extrabold text-slate-700 mb-1">ID / NIS Santri *</label>
+                            <input type="text" id="inp-santri-id" required placeholder="Contoh: SNT-025" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono font-bold focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="inp-santri-kelas" class="block font-extrabold text-slate-700 mb-1">Kelas / Halaqah *</label>
+                            <input type="text" id="inp-santri-kelas" required placeholder="Contoh: Tahfizh A / Iqro 2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="inp-santri-nama" class="block font-extrabold text-slate-700 mb-1">Nama Lengkap Santri *</label>
+                        <input type="text" id="inp-santri-nama" required placeholder="Masukkan nama lengkap santri" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inp-santri-ortu" class="block font-extrabold text-slate-700 mb-1">Nama Orang Tua / Wali</label>
+                            <input type="text" id="inp-santri-ortu" placeholder="Contoh: Bapak Ahmad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="inp-santri-wa" class="block font-extrabold text-slate-700 mb-1">Nomor WhatsApp Wali</label>
+                            <input type="text" id="inp-santri-wa" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inp-santri-capaian" class="block font-extrabold text-slate-700 mb-1">Capaian Awal / Terakhir</label>
+                            <input type="text" id="inp-santri-capaian" placeholder="Contoh: Juz 30 - An-Naba" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="inp-santri-status" class="block font-extrabold text-slate-700 mb-1">Status Santri</label>
+                            <select id="inp-santri-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                                <option value="Aktif">Aktif</option>
+                                <option value="Nonaktif">Nonaktif</option>
+                                <option value="Lulus">Lulus</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                        <button type="button" onclick="tutupModalSantri()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                            Batal
+                        </button>
+                        <button type="submit" id="btn-submit-santri" class="px-5 py-2.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white font-extrabold shadow-xs transition">
+                            Simpan Data Santri
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- ==================================================================== -->
+        <!-- TAB 2: MONITORING SESI GURU & PRESENSI HARIAN                        -->
+        <!-- ==================================================================== -->
+        <div id="panel-presensi" class="hidden space-y-6">
+            <!-- Kartu 2A: Log Sesi Pertemuan Pengajar -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-arba-900">Monitoring Kehadiran Pengajar &amp; Sesi Halaqah</h2>
+                        <p class="text-[11px] text-slate-500">Rekam jejak jam masuk guru dan status penguncian sesi (Draft / Finalized) seluruh kelas.</p>
+                    </div>
+                    <button type="button" onclick="loadDataSesiDanPresensi()" class="px-3.5 py-2 rounded-xl bg-arba-50 hover:bg-arba-100 text-arba-800 border border-arba-200 text-xs font-extrabold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Segarkan Data</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[740px]">
+                        <thead>
+                            <tr class="bg-arba-900 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                <th class="py-3.5 px-4">ID Sesi</th>
+                                <th class="py-3.5 px-4">Tanggal</th>
+                                <th class="py-3.5 px-4">Kelas</th>
+                                <th class="py-3.5 px-4">ID Pengajar</th>
+                                <th class="py-3.5 px-4">Jam Masuk Guru</th>
+                                <th class="py-3.5 px-4 text-center">Status Sesi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-admin-sesi" class="divide-y divide-slate-100 text-xs">
+                            <tr>
+                                <td colspan="6" class="py-8 text-center text-slate-400">Klik tab ini untuk memuat data sesi guru.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Kartu 2B: Rincian Presensi Santri Lintas Kelas -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-arba-900">Log Presensi Kehadiran Santri</h3>
+                        <p class="text-[11px] text-slate-500">Filter berdasarkan tanggal atau kelas untuk memeriksa kehadiran santri.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="date" id="filter-presensi-tanggal" onchange="loadDataSesiDanPresensi()" class="px-3 py-2 text-xs font-bold text-arba-900 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        <select id="filter-presensi-kelas" onchange="renderTabelAdminPresensi()" class="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="semua">Semua Kelas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-[11px] font-extrabold uppercase">
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-4">NIS</th>
+                                <th class="py-3 px-4">Nama Santri</th>
+                                <th class="py-3 px-4">Kelas</th>
+                                <th class="py-3 px-4 text-center">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-admin-presensi" class="divide-y divide-slate-100 text-xs">
+                            <tr>
+                                <td colspan="5" class="py-8 text-center text-slate-400">Memuat data presensi santri...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- TAB 3: ADMINISTRASI & KONFIRMASI INFAQ BULANAN SANTRI                -->
+        <!-- ==================================================================== -->
+        <div id="panel-infaq" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-arba-900">Administrasi &amp; Konfirmasi Infaq Bulanan</h2>
+                        <p class="text-[11px] text-slate-500">Status pembayaran yang dikonfirmasi LUNAS otomatis tampil di Portal Wali Santri.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                        <select id="filter-infaq-periode" onchange="renderTabelAdminInfaq()" class="px-3 py-2 text-xs font-extrabold text-arba-900 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="Januari 2026">Januari 2026</option>
+                            <option value="Februari 2026">Februari 2026</option>
+                            <option value="Maret 2026">Maret 2026</option>
+                            <option value="April 2026">April 2026</option>
+                            <option value="Mei 2026">Mei 2026</option>
+                            <option value="Juni 2026">Juni 2026</option>
+                            <option value="Juli 2026">Juli 2026</option>
+                            <option value="Agustus 2026">Agustus 2026</option>
+                            <option value="September 2026">September 2026</option>
+                            <option value="Oktober 2026">Oktober 2026</option>
+                            <option value="November 2026">November 2026</option>
+                            <option value="Desember 2026" selected>Desember 2026</option>
+                            <option value="Januari 2027">Januari 2027</option>
+                            <option value="Februari 2027">Februari 2027</option>
+                        </select>
+                        <select id="filter-infaq-kelas" onchange="renderTabelAdminInfaq()" class="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="semua">Semua Kelas</option>
+                        </select>
+                        <select id="filter-infaq-status" onchange="renderTabelAdminInfaq()" class="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="semua">Semua Status</option>
+                            <option value="LUNAS">LUNAS</option>
+                            <option value="Belum Lunas">Belum Lunas</option>
+                        </select>
+                        <div class="relative flex-1 sm:w-52">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-admin-infaq" onkeyup="renderTabelAdminInfaq()" placeholder="Cari santri..." class="w-full pl-9 pr-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[780px]">
+                        <thead>
+                            <tr class="bg-arba-900 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                <th class="py-3.5 px-4">NIS</th>
+                                <th class="py-3.5 px-4">Nama Santri</th>
+                                <th class="py-3.5 px-4">Kelas</th>
+                                <th class="py-3.5 px-4">Periode</th>
+                                <th class="py-3.5 px-4">Nominal</th>
+                                <th class="py-3.5 px-4 text-center">Status</th>
+                                <th class="py-3.5 px-4">Tgl Konfirmasi</th>
+                                <th class="py-3.5 px-4 text-center">Aksi Verifikasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-admin-infaq" class="divide-y divide-slate-100 text-xs">
+                            <tr>
+                                <td colspan="8" class="py-8 text-center text-slate-400">Memuat data administrasi infaq...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- TAB 4: LOG MUTABA'AH HALAQAH LINTAS KELAS                            -->
+        <!-- ==================================================================== -->
+        <div id="panel-mutabaah" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-arba-900">Log Setoran Mutaba'ah Lintas Kelas</h2>
+                        <p class="text-[11px] text-slate-500">Pantauan real-time capaian hafalan dan kualitas bacaan santri dari seluruh halaqah.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-mutabaah-kelas" onchange="renderTabelAdminMutabaah()" class="px-3 py-2 text-xs font-bold text-arba-900 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                            <option value="semua">Semua Kelas</option>
+                        </select>
+                        <div class="relative w-56">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-admin-mutabaah" onkeyup="renderTabelAdminMutabaah()" placeholder="Cari santri / surat..." class="w-full pl-9 pr-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:ring-2 focus:ring-arba-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[740px]">
+                        <thead>
+                            <tr class="bg-arba-900 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                <th class="py-3.5 px-4">Tanggal</th>
+                                <th class="py-3.5 px-4">Nama Santri</th>
+                                <th class="py-3.5 px-4">Kelas</th>
+                                <th class="py-3.5 px-4">Capaian Setoran</th>
+                                <th class="py-3.5 px-4">Kelancaran</th>
+                                <th class="py-3.5 px-4">Catatan Pengajar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-admin-mutabaah" class="divide-y divide-slate-100 text-xs">
+                            <tr>
+                                <td colspan="6" class="py-8 text-center text-slate-400">Klik tab ini untuk memuat log mutaba'ah.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- TAB 5: PENGATURAN FOTO HOMEPAGE (16 SLOT SINKRON KE INDEX.HTML)       -->
+        <!-- ==================================================================== -->
+        <div id="panel-homepage" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-arba-900">Manajemen 16 Slot Foto Halaman Depan (Homepage)</h2>
+                        <p class="text-[11px] text-slate-500">Tempelkan link berbagi Google Drive (set akses: <strong>Siapa saja yang memiliki link</strong>) atau URL gambar langsung, lalu klik Simpan.</p>
+                    </div>
+                    <button type="button" id="btn-simpan-homepage" onclick="simpanSemuaFotoHomepage()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Simpan 16 Slot Foto</span>
+                    </button>
+                </div>
+
+                <div id="grid-slot-homepage" class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Diisi otomatis oleh JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======================================================================== -->
+    <!-- FOOTER PORTAL ADMIN                                                      -->
+    <!-- ======================================================================== -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 font-medium">
+            <p>&copy; 2026 Rumah Tahfidz Al Arba — Portal Administrator &amp; Pengelola Lembaga.</p>
+            <p class="text-arba-700 font-bold">Mode Koneksi: Vercel Cloud API</p>
+        </div>
+    </footer>
+
+    <!-- ======================================================================== -->
+    <!-- NOTIFIKASI TOAST MENGAMBANG                                              -->
+    <!-- ======================================================================== -->
+    <div id="toast-notifikasi" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-arba-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-white/15 flex items-center gap-3 text-xs font-bold">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-pesan" class="leading-relaxed">Notifikasi sistem</span>
+        <button type="button" onclick="tutupToast()" class="ml-2 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- SCRIPT OPERASIONAL PORTAL ADMIN (100% JALUR VERCEL -> APPS SCRIPT)       -->
+    <!-- ======================================================================== -->
+    <script>
+        // WAJIB: Ganti teks di dalam tanda kutip dengan URL Web App (/exec) terbaru dari Google Apps Script Anda
+        const SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec";
+
+        let currentUser = {
+            username: "admin",
+            nama: "Administrator",
+            role: "Admin",
+            relasiId: "ADM-01"
+        };
+
+        let daftarMasterSantri = [];
+        let daftarSesiLogs = [];
+        let daftarPresensiLogs = [];
+        let daftarInfaqData = [];
+        let daftarMutabaahLogs = [];
+        let mapHomepageMedia = {};
+        let toastTimer = null;
+
+        const DAFTAR_16_SLOT_HOMEPAGE = [
+            { key: "hero_1", label: "01. Hero Slide 1 (Banner Utama)" },
+            { key: "hero_2", label: "02. Hero Slide 2 (Suasana Halaqah)" },
+            { key: "hero_3", label: "03. Hero Slide 3 (Tasmi' & Munaqasyah)" },
+            { key: "hero_4", label: "04. Hero Slide 4 (Pembinaan Adab)" },
+            { key: "visi_halaqah", label: "05. Foto Bagian Visi & Misi Lembaga" },
+            { key: "prog_tahsin", label: "06. Kartu Program 1: Iqro & Tahsin" },
+            { key: "prog_tahfizh", label: "07. Kartu Program 2: Tahfizh Al-Qur'an" },
+            { key: "prog_adab", label: "08. Kartu Program 3: Adab & Akhlak" },
+            { key: "prog_wali", label: "09. Kartu Program 4: Sinergi Wali Santri" },
+            { key: "banner_wali", label: "10. Mockup Layar Portal Wali Santri" },
+            { key: "galeri_1", label: "11. Galeri Kegiatan 1" },
+            { key: "galeri_2", label: "12. Galeri Kegiatan 2" },
+            { key: "galeri_3", label: "13. Galeri Kegiatan 3" },
+            { key: "galeri_4", label: "14. Galeri Kegiatan 4" },
+            { key: "galeri_5", label: "15. Galeri Kegiatan 5" },
+            { key: "kebersamaan", label: "16. Foto Kebersamaan Santri & Pengajar" }
+        ];
+
+        // --------------------------------------------------------------------
+        // 1. JEMBATAN KOMUNIKASI API VERCEL -> GOOGLE APPS SCRIPT
+        // --------------------------------------------------------------------
+        function apiGasGet(action, paramsObj) {
+            const query = new URLSearchParams({ action: action, ...paramsObj }).toString();
+            const url = SCRIPT_WEBAPP_URL + "?" + query;
+
+            return fetch(url, { method: "GET", redirect: "follow", cache: "no-store" })
+                .then((res) => {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .catch(() => {
+                    return new Promise((resolve, reject) => {
+                        const cbName = "__gasAdminCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                        const script = document.createElement("script");
+                        window[cbName] = (data) => {
+                            delete window[cbName];
+                            script.remove();
+                            resolve(data);
+                        };
+                        script.onerror = () => {
+                            delete window[cbName];
+                            script.remove();
+                            reject(new Error("Gagal terhubung ke server Google Apps Script."));
+                        };
+                        script.src = url + "&callback=" + cbName;
+                        document.body.appendChild(script);
+                    });
+                });
+        }
+
+        function apiGasPost(action, bodyObj) {
+            return fetch(SCRIPT_WEBAPP_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: action, ...bodyObj }),
+                redirect: "follow"
+            })
+                .then((res) => {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .catch(() => {
+                    const fallbackParams = {};
+                    Object.keys(bodyObj).forEach((k) => {
+                        fallbackParams[k] = (typeof bodyObj[k] === "object")
+                            ? JSON.stringify(bodyObj[k])
+                            : bodyObj[k];
+                    });
+                    return apiGasGet(action, fallbackParams);
+                });
+        }
+
+        // --------------------------------------------------------------------
+        // 2. UTILITAS ESCAPE, FORMAT RUPIAH, GDRIVE LINK & TOAST
+        // --------------------------------------------------------------------
+        function escapeHtml(text) {
+            return String(text || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function formatRupiah(angka) {
+            const num = Number(angka) || 0;
+            return "Rp " + num.toLocaleString("id-ID");
+        }
+
+        function konversiLinkGdrive(url) {
+            const raw = String(url || "").trim();
+            if (!raw) return "";
+            const matchId = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (matchId && matchId[1]) {
+                return "https://lh3.googleusercontent.com/d/" + matchId[1];
+            }
+            return raw;
+        }
+
+        function tampilkanToast(pesan, tipe) {
+            const box = document.getElementById("toast-notifikasi");
+            const icon = document.getElementById("toast-icon");
+            const textEl = document.getElementById("toast-pesan");
+
+            if (toastTimer) clearTimeout(toastTimer);
+            textEl.textContent = pesan;
+
+            if (tipe === "error") {
+                box.className = "fixed bottom-5 right-5 z-50 max-w-md bg-rose-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-rose-500/40 flex items-center gap-3 text-xs font-bold";
+                icon.className = "fa-solid fa-circle-exclamation text-rose-300 text-base";
+            } else if (tipe === "warning") {
+                box.className = "fixed bottom-5 right-5 z-50 max-w-md bg-amber-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-amber-500/40 flex items-center gap-3 text-xs font-bold";
+                icon.className = "fa-solid fa-triangle-exclamation text-amber-300 text-base";
+            } else {
+                box.className = "fixed bottom-5 right-5 z-50 max-w-md bg-arba-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-emerald-400/30 flex items-center gap-3 text-xs font-bold";
+                icon.className = "fa-solid fa-circle-check text-emerald-400 text-base";
+            }
+
+            box.classList.remove("hidden");
+            toastTimer = setTimeout(() => {
+                box.classList.add("hidden");
+            }, 5000);
+        }
+
+        function tutupToast() {
+            document.getElementById("toast-notifikasi").classList.add("hidden");
+        }
+
+        // --------------------------------------------------------------------
+        // 3. INISIALISASI SESI ADMIN & NAVIGASI 5 TAB
+        // --------------------------------------------------------------------
+        function inisialisasiSesiAdmin() {
+            try {
+                const raw = sessionStorage.getItem("userSession");
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && (parsed.relasiId || parsed.username)) {
+                        currentUser = parsed;
+                    }
+                }
+            } catch (e) {}
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const uParam = urlParams.get("u");
+            if (uParam) {
+                currentUser.relasiId = uParam;
+            }
+
+            document.getElementById("header-admin-nama").textContent = currentUser.nama || "Administrator";
+        }
+
+        function switchAdminTab(namaTab) {
+            const daftarTab = ["santri", "presensi", "infaq", "mutabaah", "homepage"];
+            daftarTab.forEach((t) => {
+                const btn = document.getElementById("tab-btn-" + t);
+                const panel = document.getElementById("panel-" + t);
+
+                if (t === namaTab) {
+                    btn.className = "px-4 py-2.5 rounded-xl text-xs font-extrabold bg-arba-900 text-white shadow-xs whitespace-nowrap flex items-center gap-2 transition";
+                    panel.classList.remove("hidden");
+                } else {
+                    btn.className = "px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap flex items-center gap-2 transition";
+                    panel.classList.add("hidden");
+                }
+            });
+
+            if (namaTab === "presensi") loadDataSesiDanPresensi();
+            if (namaTab === "infaq") loadDataAdminInfaq();
+            if (namaTab === "mutabaah") loadDataAdminMutabaah();
+            if (namaTab === "homepage") loadDataHomepageMedia();
+        }
+
+        // --------------------------------------------------------------------
+        // 4. TAB 1: MASTER DATA SANTRI (READ, CREATE, UPDATE, DELETE)
+        // --------------------------------------------------------------------
+        function muatSemuaDataAwalAdmin() {
+            apiGasGet("getSantriData", {
+                relasiId: currentUser.relasiId || "ADM-01",
+                userRole: "Admin"
+            })
+                .then((list) => {
+                    daftarMasterSantri = Array.isArray(list) ? list : [];
+                    perbaruiOpsiFilterKelas();
+                    renderTabelMasterSantri();
+                    perbaruiMetrikRingkasan();
+                })
+                .catch((err) => {
+                    tampilkanToast("Gagal memuat Master Santri: " + (err.message || err), "error");
+                });
+
+            // Muat metrik pendukung secara paralel
+            apiGasGet("getSesiKelasLogs", {}).then((list) => {
+                daftarSesiLogs = Array.isArray(list) ? list : [];
+                perbaruiMetrikRingkasan();
+            }).catch(() => {});
+
+            apiGasGet("getAllInfaqData", { userRole: "Admin" }).then((list) => {
+                daftarInfaqData = Array.isArray(list) ? list : [];
+                perbaruiMetrikRingkasan();
+            }).catch(() => {});
+        }
+
+        function perbaruiMetrikRingkasan() {
+            document.getElementById("metric-total-santri").textContent = daftarMasterSantri.length;
+            const aktifCount = daftarMasterSantri.filter((s) => String(s.status || "").toLowerCase() === "aktif").length;
+            document.getElementById("metric-santri-aktif").textContent = aktifCount;
+            document.getElementById("metric-sesi-hari-ini").textContent = daftarSesiLogs.length;
+
+            const periodeAktif = document.getElementById("filter-infaq-periode").value;
+            const lunasCount = daftarInfaqData.filter((i) =>
+                String(i.periode || "").toLowerCase() === periodeAktif.toLowerCase() &&
+                String(i.status || "").toUpperCase() === "LUNAS"
+            ).length;
+            document.getElementById("metric-infaq-lunas").textContent = lunasCount;
+        }
+
+        function perbaruiOpsiFilterKelas() {
+            const setKelas = new Set();
+            daftarMasterSantri.forEach((s) => {
+                if (s.kelas && s.kelas !== "-") setKelas.add(String(s.kelas).trim());
+            });
+            const sortedKelas = Array.from(setKelas).sort();
+
+            const dropdownIds = [
+                "filter-admin-kelas",
+                "filter-presensi-kelas",
+                "filter-infaq-kelas",
+                "filter-mutabaah-kelas"
+            ];
+
+            dropdownIds.forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = '<option value="semua">Semua Kelas</option>';
+                sortedKelas.forEach((k) => {
+                    const opt = document.createElement("option");
+                    opt.value = k;
+                    opt.textContent = k;
+                    if (k === prev) opt.selected = true;
+                    el.appendChild(opt);
+                });
+            });
+        }
+
+        function renderTabelMasterSantri() {
+            const tbody = document.getElementById("tbody-master-santri");
+            const kelasF = document.getElementById("filter-admin-kelas").value || "semua";
+            const statusF = document.getElementById("filter-admin-status").value || "semua";
+            const keyword = (document.getElementById("search-admin-santri").value || "").trim().toLowerCase();
+
+            const filtered = daftarMasterSantri.filter((s) => {
+                if (kelasF !== "semua" && String(s.kelas || "") !== kelasF) return false;
+                if (statusF !== "semua" && String(s.status || "").toLowerCase() !== statusF.toLowerCase()) return false;
+                if (!keyword) return true;
+                return (
+                    String(s.nama || "").toLowerCase().includes(keyword) ||
+                    String(s.id || "").toLowerCase().includes(keyword) ||
+                    String(s.ortu || "").toLowerCase().includes(keyword)
+                );
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-slate-400 font-semibold">Tidak ada data santri yang cocok dengan filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((s) => {
+                const stLower = String(s.status || "Aktif").toLowerCase();
+                let badgeCls = "bg-emerald-50 text-emerald-700 border-emerald-200";
+                if (stLower === "nonaktif") badgeCls = "bg-rose-50 text-rose-700 border-rose-200";
+                else if (stLower === "lulus") badgeCls = "bg-sky-50 text-sky-700 border-sky-200";
+
+                const santriJson = encodeURIComponent(JSON.stringify(s));
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4 font-mono font-bold text-slate-600">${escapeHtml(s.id)}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-arba-900">${escapeHtml(s.nama)}</td>
+                        <td class="py-3.5 px-4 font-bold text-arba-700">${escapeHtml(s.kelas)}</td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-semibold text-slate-700">${escapeHtml(s.ortu || "-")}</p>
+                            <p class="text-[10px] text-slate-400 font-mono">${escapeHtml(s.wa || "-")}</p>
+                        </td>
+                        <td class="py-3.5 px-4 font-semibold text-emerald-700">${escapeHtml(s.capaian || "-")}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold ${badgeCls}">
+                                ${escapeHtml(s.status || "Aktif")}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="bukaInputRaporAdmin('${escapeHtml(s.id)}')" title="Input Rapor" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">
+                                    <i class="fa-solid fa-file-signature"></i>
+                                </button>
+                                <button type="button" onclick="editSantriDariModal('${santriJson}')" title="Edit Santri" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" onclick="hapusSantriKonfirmasi('${escapeHtml(s.id)}', '${escapeHtml(s.nama)}')" title="Hapus Santri" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function bukaModalSantri() {
+            document.getElementById("modal-santri-judul").textContent = "Tambah Santri Baru";
+            document.getElementById("inp-santri-mode").value = "tambah";
+            document.getElementById("inp-santri-id").value = "";
+            document.getElementById("inp-santri-id").readOnly = false;
+            document.getElementById("inp-santri-id").classList.remove("bg-slate-100");
+            document.getElementById("inp-santri-nama").value = "";
+            document.getElementById("inp-santri-kelas").value = "";
+            document.getElementById("inp-santri-ortu").value = "";
+            document.getElementById("inp-santri-wa").value = "";
+            document.getElementById("inp-santri-capaian").value = "";
+            document.getElementById("inp-santri-status").value = "Aktif";
+            document.getElementById("modal-form-santri").classList.remove("hidden");
+        }
+
+        function editSantriDariModal(encodedObj) {
+            const s = JSON.parse(decodeURIComponent(encodedObj));
+            document.getElementById("modal-santri-judul").textContent = "Edit Biodata Santri";
+            document.getElementById("inp-santri-mode").value = "edit";
+            document.getElementById("inp-santri-id").value = s.id || "";
+            document.getElementById("inp-santri-id").readOnly = true;
+            document.getElementById("inp-santri-id").classList.add("bg-slate-100");
+            document.getElementById("inp-santri-nama").value = s.nama || "";
+            document.getElementById("inp-santri-kelas").value = s.kelas || "";
+            document.getElementById("inp-santri-ortu").value = s.ortu || "";
+            document.getElementById("inp-santri-wa").value = s.wa || "";
+            document.getElementById("inp-santri-capaian").value = s.capaian || "";
+            document.getElementById("inp-santri-status").value = s.status || "Aktif";
+            document.getElementById("modal-form-santri").classList.remove("hidden");
+        }
+
+        function tutupModalSantri() {
+            document.getElementById("modal-form-santri").classList.add("hidden");
+        }
+
+        function simpanDataMasterSantri(event) {
+            event.preventDefault();
+            const payload = {
+                id: document.getElementById("inp-santri-id").value.trim(),
+                nama: document.getElementById("inp-santri-nama").value.trim(),
+                kelas: document.getElementById("inp-santri-kelas").value.trim(),
+                ortu: document.getElementById("inp-santri-ortu").value.trim(),
+                wa: document.getElementById("inp-santri-wa").value.trim(),
+                capaian: document.getElementById("inp-santri-capaian").value.trim(),
+                status: document.getElementById("inp-santri-status").value
+            };
+
+            const btn = document.getElementById("btn-submit-santri");
+            btn.disabled = true;
+            btn.classList.add("opacity-60");
+
+            apiGasPost("saveMasterSantri", { payload: payload })
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.classList.remove("opacity-60");
+
+                    if (res && res.success) {
+                        tutupModalSantri();
+                        tampilkanToast(res.message || "Data santri berhasil disimpan.", "success");
+                        muatSemuaDataAwalAdmin();
+                    } else {
+                        tampilkanToast((res && res.message) ? res.message : "Gagal menyimpan data santri.", "error");
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.classList.remove("opacity-60");
+                    tampilkanToast("Error simpan santri: " + (err.message || err), "error");
+                });
+        }
+
+        function hapusSantriKonfirmasi(idSantri, namaSantri) {
+            if (!confirm("Yakin ingin menghapus data santri " + namaSantri + " (" + idSantri + ") dari database?")) return;
+
+            apiGasPost("deleteMasterSantri", { idSantri: idSantri })
+                .then((res) => {
+                    if (res && res.success) {
+                        tampilkanToast(res.message || "Data santri berhasil dihapus.", "success");
+                        muatSemuaDataAwalAdmin();
+                    } else {
+                        tampilkanToast((res && res.message) ? res.message : "Gagal menghapus santri.", "error");
+                    }
+                })
+                .catch((err) => {
+                    tampilkanToast("Error hapus santri: " + (err.message || err), "error");
+                });
+        }
+
+        // --------------------------------------------------------------------
+        // 5. TAB 2: MONITORING SESI GURU & PRESENSI SANTRI
+        // --------------------------------------------------------------------
+        function loadDataSesiDanPresensi() {
+            const tbodySesi = document.getElementById("tbody-admin-sesi");
+            const tbodyPres = document.getElementById("tbody-admin-presensi");
+            const tglFilter = document.getElementById("filter-presensi-tanggal").value || "";
+
+            tbodySesi.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat sesi pengajar...</td></tr>';
+            tbodyPres.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat log presensi...</td></tr>';
+
+            apiGasGet("getSesiKelasLogs", {})
+                .then((list) => {
+                    daftarSesiLogs = Array.isArray(list) ? list : [];
+                    perbaruiMetrikRingkasan();
+
+                    if (daftarSesiLogs.length === 0) {
+                        tbodySesi.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada sesi kelas tercatat.</td></tr>';
+                        return;
+                    }
+
+                    tbodySesi.innerHTML = daftarSesiLogs.map((s) => {
+                        const badge = s.status === "Finalized"
+                            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Finalized</span>'
+                            : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Draft</span>';
+
+                        return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-mono font-bold text-slate-600">${escapeHtml(s.idSesi)}</td>
+                                <td class="py-3 px-4 font-extrabold text-arba-900">${escapeHtml(s.tanggal)}</td>
+                                <td class="py-3 px-4 font-bold text-arba-700">${escapeHtml(s.kelas)}</td>
+                                <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(s.idGuru)}</td>
+                                <td class="py-3 px-4 font-semibold text-emerald-700">${escapeHtml(s.jamMasuk || "-")} WIB</td>
+                                <td class="py-3 px-4 text-center">${badge}</td>
+                            </tr>
+                        `;
+                    }).join("");
+                })
+                .catch(() => {
+                    tbodySesi.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-rose-600">Gagal memuat sesi pengajar.</td></tr>';
+                });
+
+            apiGasGet("getPresensiLogs", { tanggal: tglFilter })
+                .then((list) => {
+                    daftarPresensiLogs = Array.isArray(list) ? list : [];
+                    renderTabelAdminPresensi();
+                })
+                .catch(() => {
+                    tbodyPres.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-rose-600">Gagal memuat log presensi.</td></tr>';
+                });
+        }
+
+        function renderTabelAdminPresensi() {
+            const tbody = document.getElementById("tbody-admin-presensi");
+            const kelasF = document.getElementById("filter-presensi-kelas").value || "semua";
+
+            const filtered = daftarPresensiLogs.filter((p) => {
+                if (kelasF !== "semua" && String(p.kelas || "") !== kelasF) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada catatan presensi pada filter ini.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.slice(0, 100).map((p) => {
+                let badge = "bg-emerald-100 text-emerald-800";
+                if (p.keterangan === "Izin") badge = "bg-sky-100 text-sky-800";
+                else if (p.keterangan === "Sakit") badge = "bg-amber-100 text-amber-800";
+                else if (p.keterangan === "Alpa") badge = "bg-rose-100 text-rose-800";
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-bold text-slate-600">${escapeHtml(p.tanggal)}</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(p.idSantri)}</td>
+                        <td class="py-3 px-4 font-extrabold text-arba-900">${escapeHtml(p.namaSantri)}</td>
+                        <td class="py-3 px-4 font-bold text-arba-700">${escapeHtml(p.kelas)}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badge}">${escapeHtml(p.keterangan)}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // --------------------------------------------------------------------
+        // 6. TAB 3: ADMINISTRASI & KONFIRMASI INFAQ BULANAN
+        // --------------------------------------------------------------------
+        function loadDataAdminInfaq() {
+            const tbody = document.getElementById("tbody-admin-infaq");
+            tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat catatan infaq santri...</td></tr>';
+
+            apiGasGet("getAllInfaqData", { userRole: "Admin" })
+                .then((list) => {
+                    daftarInfaqData = Array.isArray(list) ? list : [];
+                    perbaruiMetrikRingkasan();
+                    renderTabelAdminInfaq();
+                })
+                .catch((err) => {
+                    tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-rose-600">Gagal memuat infaq: ${escapeHtml(err.message || err)}</td></tr>`;
+                });
+        }
+
+        function renderTabelAdminInfaq() {
+            const tbody = document.getElementById("tbody-admin-infaq");
+            const periodeF = document.getElementById("filter-infaq-periode").value;
+            const kelasF = document.getElementById("filter-infaq-kelas").value || "semua";
+            const statusF = document.getElementById("filter-infaq-status").value || "semua";
+            const keyword = (document.getElementById("search-admin-infaq").value || "").trim().toLowerCase();
+
+            // Gabungkan Master Santri aktif dengan catatan Infaq pada periode terpilih
+            const mapInfaqPeriode = {};
+            daftarInfaqData.forEach((item) => {
+                if (String(item.periode || "").trim().toLowerCase() === periodeF.toLowerCase()) {
+                    mapInfaqPeriode[String(item.idSantri).trim()] = item;
+                }
+            });
+
+            const rowsGabungan = daftarMasterSantri
+                .filter((s) => String(s.status || "").toLowerCase() === "aktif")
+                .map((s) => {
+                    const rec = mapInfaqPeriode[String(s.id).trim()];
+                    return {
+                        idSantri: s.id,
+                        namaSantri: s.nama,
+                        kelas: s.kelas,
+                        periode: periodeF,
+                        nominal: rec ? rec.nominal : 150000,
+                        status: rec ? rec.status : "Belum Lunas",
+                        tanggalKonfirmasi: rec ? rec.tanggalKonfirmasi : "-"
+                    };
+                })
+                .filter((r) => {
+                    if (kelasF !== "semua" && r.kelas !== kelasF) return false;
+                    if (statusF !== "semua" && r.status.toLowerCase() !== statusF.toLowerCase()) return false;
+                    if (!keyword) return true;
+                    return (
+                        r.namaSantri.toLowerCase().includes(keyword) ||
+                        r.idSantri.toLowerCase().includes(keyword)
+                    );
+                });
+
+            if (rowsGabungan.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ada data santri yang cocok dengan filter infaq.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rowsGabungan.map((r) => {
+                const isLunas = String(r.status).toUpperCase() === "LUNAS";
+                const badge = isLunas
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><i class="fa-solid fa-circle-check mr-1"></i>LUNAS</span>'
+                    : '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Belum Lunas</span>';
+
+                const tombolAksi = isLunas
+                    ? `<button type="button" onclick="verifikasiInfaq('${escapeHtml(r.idSantri)}', '${escapeHtml(r.periode)}', 'Belum Lunas')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-[11px] font-bold transition">Batalkan</button>`
+                    : `<button type="button" onclick="verifikasiInfaq('${escapeHtml(r.idSantri)}', '${escapeHtml(r.periode)}', 'LUNAS')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-2xs transition">Konfirmasi Lunas</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4 font-mono font-bold text-slate-600">${escapeHtml(r.idSantri)}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-arba-900">${escapeHtml(r.namaSantri)}</td>
+                        <td class="py-3.5 px-4 font-bold text-arba-700">${escapeHtml(r.kelas)}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-700">${escapeHtml(r.periode)}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-slate-800">${formatRupiah(r.nominal)}</td>
+                        <td class="py-3.5 px-4 text-center">${badge}</td>
+                        <td class="py-3.5 px-4 text-slate-500 font-semibold">${escapeHtml(r.tanggalKonfirmasi)}</td>
+                        <td class="py-3.5 px-4 text-center">${tombolAksi}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function verifikasiInfaq(idSantri, periode, statusBaru) {
+            apiGasPost("updateInfaqStatus", {
+                idSantri: idSantri,
+                periode: periode,
+                statusBaru: statusBaru,
+                nominal: 150000
+            })
+                .then((res) => {
+                    if (res && res.success) {
+                        tampilkanToast(res.message || "Status infaq diperbarui.", "success");
+                        loadDataAdminInfaq();
+                    } else {
+                        tampilkanToast((res && res.message) ? res.message : "Gagal memperbarui infaq.", "error");
+                    }
+                })
+                .catch((err) => {
+                    tampilkanToast("Error update infaq: " + (err.message || err), "error");
+                });
+        }
+
+        // --------------------------------------------------------------------
+        // 7. TAB 4: LOG MUTABA'AH LINTAS KELAS
+        // --------------------------------------------------------------------
+        function loadDataAdminMutabaah() {
+            const tbody = document.getElementById("tbody-admin-mutabaah");
+            tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat log mutaba\'ah...</td></tr>';
+
+            apiGasGet("getMutabaahLogs", {
+                relasiId: currentUser.relasiId || "ADM-01",
+                userRole: "Admin"
+            })
+                .then((list) => {
+                    daftarMutabaahLogs = Array.isArray(list) ? list : [];
+                    renderTabelAdminMutabaah();
+                })
+                .catch((err) => {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-rose-600">Gagal memuat mutaba'ah: ${escapeHtml(err.message || err)}</td></tr>`;
+                });
+        }
+
+        function renderTabelAdminMutabaah() {
+            const tbody = document.getElementById("tbody-admin-mutabaah");
+            const kelasF = document.getElementById("filter-mutabaah-kelas").value || "semua";
+            const keyword = (document.getElementById("search-admin-mutabaah").value || "").trim().toLowerCase();
+
+            const filtered = daftarMutabaahLogs.filter((m) => {
+                if (kelasF !== "semua" && String(m.kelas || "") !== kelasF) return false;
+                if (!keyword) return true;
+                return (
+                    String(m.nama || "").toLowerCase().includes(keyword) ||
+                    String(m.capaian || "").toLowerCase().includes(keyword)
+                );
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada catatan mutaba\'ah yang cocok.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.slice(0, 100).map((m) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-slate-600 whitespace-nowrap">${escapeHtml(m.tanggal)}</td>
+                    <td class="py-3 px-4 font-extrabold text-arba-900">${escapeHtml(m.nama)}</td>
+                    <td class="py-3 px-4 font-bold text-arba-700">${escapeHtml(m.kelas)}</td>
+                    <td class="py-3 px-4 font-extrabold text-slate-800">${escapeHtml(m.capaian)}</td>
+                    <td class="py-3 px-4 font-semibold text-emerald-700">${escapeHtml(m.kelancaran)}</td>
+                    <td class="py-3 px-4 text-slate-600">${escapeHtml(m.catatan || "-")}</td>
+                </tr>
+            `).join("");
+        }
+
+        // --------------------------------------------------------------------
+        // 8. TAB 5: PENGATURAN 16 SLOT FOTO HOMEPAGE
+        // --------------------------------------------------------------------
+        function renderGridSlotHomepage() {
+            const container = document.getElementById("grid-slot-homepage");
+            container.innerHTML = DAFTAR_16_SLOT_HOMEPAGE.map((slot) => {
+                const val = mapHomepageMedia[slot.key] || "";
+                const previewSrc = konversiLinkGdrive(val);
+
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center gap-3.5">
+                        <div class="w-16 h-16 rounded-xl bg-slate-200 border border-slate-300 overflow-hidden shrink-0 flex items-center justify-center">
+                            ${previewSrc
+                                ? `<img id="prev-slot-${slot.key}" src="${escapeHtml(previewSrc)}" alt="${escapeHtml(slot.label)}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
+                                : `<i class="fa-regular fa-image text-slate-400 text-lg"></i>`}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <label for="inp-slot-${slot.key}" class="block text-xs font-extrabold text-arba-900 truncate mb-1">${escapeHtml(slot.label)}</label>
+                            <input
+                                type="text"
+                                id="inp-slot-${slot.key}"
+                                value="${escapeHtml(val)}"
+                                placeholder="Tempel link Google Drive atau URL gambar..."
+                                class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-arba-500 focus:outline-none"
+                            >
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function loadDataHomepageMedia() {
+            renderGridSlotHomepage();
+            apiGasGet("getHomepageMedia", {})
+                .then((res) => {
+                    if (res && typeof res === "object") {
+                        mapHomepageMedia = res.media || res;
+                        renderGridSlotHomepage();
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function simpanSemuaFotoHomepage() {
+            const items = DAFTAR_16_SLOT_HOMEPAGE.map((slot) => {
+                const inp = document.getElementById("inp-slot-" + slot.key);
+                return {
+                    key: slot.key,
+                    label: slot.label,
+                    url: inp ? inp.value.trim() : ""
+                };
+            });
+
+            const btn = document.getElementById("btn-simpan-homepage");
+            btn.disabled = true;
+            btn.classList.add("opacity-60");
+
+            apiGasPost("saveHomepageMedia", { items: items })
+                .then((res) => {
+                    btn.disabled = false;
+                    btn.classList.remove("opacity-60");
+
+                    if (res && res.success) {
+                        tampilkanToast(res.message || "16 Slot Foto Homepage berhasil disimpan dan disinkronkan!", "success");
+                        loadDataHomepageMedia();
+                    } else {
+                        tampilkanToast((res && res.message) ? res.message : "Gagal menyimpan pengaturan foto.", "error");
+                    }
+                })
+                .catch((err) => {
+                    btn.disabled = false;
+                    btn.classList.remove("opacity-60");
+                    tampilkanToast("Error simpan foto homepage: " + (err.message || err), "error");
+                });
+        }
+
+        // --------------------------------------------------------------------
+        // 9. NAVIGASI KE INPUT RAPOR A4 & LOGOUT (JALUR VERCEL)
+        // --------------------------------------------------------------------
+        function bukaInputRaporAdmin(santriId) {
+            let url = "InputRapor.html?u=" + encodeURIComponent(currentUser.relasiId || "ADM-01");
+            if (santriId) {
+                url += "&santri=" + encodeURIComponent(santriId);
+            }
+            window.location.href = url;
+        }
+
+        function logoutPortal() {
+            try {
+                sessionStorage.removeItem("userSession");
+            } catch (e) {}
+            window.location.href = "index.html";
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        document.addEventListener("DOMContentLoaded", () => {
+            inisialisasiSesiAdmin();
+            muatSemuaDataAwalAdmin();
+        });
+    </script>
+</body>
+</html>
