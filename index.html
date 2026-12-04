@@ -6,7 +6,7 @@
   <title>Rumah Tahfidz Al Arba - Lembaga Pendidikan Al-Qur'an</title>
   <meta name="description" content="Rumah Tahfidz Al Arba Bandung — Lembaga Pendidikan Al-Qur'an berjenjang (Iqro, Tahsin, Tahfizh) dengan sistem mutaba'ah dan presensi digital terintegrasi.">
 
-  <!-- Tailwind CSS, FontAwesome & Google Fonts -->
+  <!-- Tailwind CSS, FontAwesome 6 & Google Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -180,7 +180,6 @@
        3. HERO BANNER UTAMA (4-SLIDE INTERAKTIF)
        ====================================================================== -->
   <section id="beranda" class="relative min-h-[560px] lg:min-h-[620px] flex items-center overflow-hidden bg-arba-900">
-    <!-- Gambar Latar Dinamis -->
     <img
       id="hero-slide-img"
       data-media-key="hero_1"
@@ -188,7 +187,6 @@
       alt="Kegiatan Halaqah Rumah Tahfidz Al Arba"
       class="absolute inset-0 w-full h-full object-cover hero-img-transition opacity-45 scale-105"
     >
-    <!-- Overlay Gradasi Gelap -->
     <div class="absolute inset-0 bg-gradient-to-r from-arba-900/95 via-arba-900/80 to-arba-900/45"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
@@ -206,7 +204,6 @@
           Membina santri dari dasar bacaan Iqro, perbaikan tajwid Tahsin, hingga hafalan Tahfizh Al-Qur'an yang mutqin dengan pendampingan adab dan laporan digital untuk orang tua.
         </p>
 
-        <!-- Tombol CTA Hero -->
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <button
             type="button"
@@ -226,7 +223,6 @@
           </button>
         </div>
 
-        <!-- Ringkasan Angka Lembaga -->
         <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/15 max-w-lg">
           <div>
             <p class="text-xl sm:text-2xl font-extrabold text-white">60+</p>
@@ -243,7 +239,7 @@
         </div>
       </div>
 
-      <!-- Kontrol Indikator Slide Pojok Kanan Bawah -->
+      <!-- Indikator Slide Pojok Kanan Bawah -->
       <div class="mt-10 lg:mt-0 lg:absolute lg:bottom-8 lg:right-6 flex items-center gap-2">
         <button type="button" onclick="setHeroSlide(0)" id="hero-dot-0" class="px-3 py-1.5 rounded-lg bg-white text-arba-900 text-[11px] font-extrabold transition">01</button>
         <button type="button" onclick="setHeroSlide(1)" id="hero-dot-1" class="px-3 py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25 text-[11px] font-bold transition">02</button>
@@ -259,7 +255,6 @@
   <section id="tentang" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-16">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        <!-- Kolom Kiri: Visi & Foto Halaqah -->
         <div class="lg:col-span-5 space-y-6">
           <div class="space-y-3">
             <span class="text-xs font-extrabold uppercase tracking-widest text-arba-600">Tentang Lembaga</span>
@@ -288,7 +283,6 @@
           </div>
         </div>
 
-        <!-- Kolom Kanan: 6 Poin Misi Bernomor -->
         <div class="lg:col-span-7 bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200/80 space-y-5">
           <h3 class="text-base font-extrabold text-arba-900 border-b border-slate-200 pb-3">
             Misi Pendidikan & Pembinaan Santri
@@ -372,7 +366,6 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Kartu 1: Tahsin & Tajwid -->
         <div class="group rounded-2xl bg-arba-800/80 border border-arba-700/70 overflow-hidden flex flex-col justify-between hover:border-arba-400 transition">
           <div>
             <div class="aspect-[16/10] overflow-hidden bg-arba-950">
@@ -399,7 +392,6 @@
           </div>
         </div>
 
-        <!-- Kartu 2: Tahfizh Al-Qur'an -->
         <div class="group rounded-2xl bg-arba-800/80 border border-arba-700/70 overflow-hidden flex flex-col justify-between hover:border-arba-400 transition">
           <div>
             <div class="aspect-[16/10] overflow-hidden bg-arba-950">
@@ -426,7 +418,6 @@
           </div>
         </div>
 
-        <!-- Kartu 3: Adab & Akhlak -->
         <div class="group rounded-2xl bg-arba-800/80 border border-arba-700/70 overflow-hidden flex flex-col justify-between hover:border-arba-400 transition">
           <div>
             <div class="aspect-[16/10] overflow-hidden bg-arba-950">
@@ -453,7 +444,6 @@
           </div>
         </div>
 
-        <!-- Kartu 4: Sinergi Wali -->
         <div class="group rounded-2xl bg-arba-800/80 border border-arba-700/70 overflow-hidden flex flex-col justify-between hover:border-arba-400 transition">
           <div>
             <div class="aspect-[16/10] overflow-hidden bg-arba-950">
@@ -484,12 +474,11 @@
   </section>
 
   <!-- ======================================================================
-       6. PRATINJAU PORTAL WALI SANTRI (IPHONE PRO MAX BURGUNDY TITANIUM)
+       6. PRATINJAU PORTAL WALI SANTRI (MOCKUP SMARTPHONE INTERAKTIF)
        ====================================================================== -->
   <section id="portal-wali" class="py-20 bg-arba-50/70 border-y border-slate-200/80 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <!-- Keterangan Fitur Portal -->
         <div class="lg:col-span-6 space-y-6">
           <div class="space-y-3">
             <span class="text-xs font-extrabold uppercase tracking-widest text-arba-600">Transparansi Digital</span>
@@ -536,41 +525,30 @@
           </div>
         </div>
 
-        <!-- Mockup iPhone Pro Max Burgundy Titanium -->
+        <!-- Mockup Smartphone Interaktif -->
         <div class="lg:col-span-6 flex justify-center">
           <div class="relative mx-auto w-full max-w-[355px] select-none">
-            <!-- Efek Cahaya Latar Belakang -->
             <div class="absolute -inset-4 rounded-[3.5rem] bg-gradient-to-tr from-[#6d1936]/20 via-arba-400/15 to-amber-500/10 blur-2xl pointer-events-none"></div>
 
-            <!-- Tombol Fisik Sisi Kiri (Action & Volume Burgundy Titanium) -->
             <div class="absolute -left-[3px] top-24 w-[3px] h-7 rounded-l-sm bg-gradient-to-b from-[#8b2649] via-[#59132b] to-[#3d0b1c] shadow-xs"></div>
             <div class="absolute -left-[3px] top-36 w-[3px] h-12 rounded-l-sm bg-gradient-to-b from-[#8b2649] via-[#59132b] to-[#3d0b1c] shadow-xs"></div>
             <div class="absolute -left-[3px] top-52 w-[3px] h-12 rounded-l-sm bg-gradient-to-b from-[#8b2649] via-[#59132b] to-[#3d0b1c] shadow-xs"></div>
-
-            <!-- Tombol Fisik Sisi Kanan (Power / Side Button) -->
             <div class="absolute -right-[3px] top-40 w-[3px] h-16 rounded-r-sm bg-gradient-to-b from-[#8b2649] via-[#59132b] to-[#3d0b1c] shadow-xs"></div>
 
-            <!-- Rangka Luar Titanium Burgundy -->
             <div
               class="relative rounded-[3.1rem] p-[4px] shadow-[0_28px_60px_-15px_rgba(61,11,28,0.55)]"
               style="background: linear-gradient(145deg, #8e284b 0%, #58122a 32%, #360918 68%, #7a1f3e 100%);"
             >
-              <!-- Bezel Kaca Hitam Tipis -->
               <div class="rounded-[2.85rem] bg-[#0b0b0f] p-[9px] ring-1 ring-white/15">
-                <!-- Layar Utama iPhone -->
                 <div class="relative bg-slate-50 rounded-[2.35rem] overflow-hidden flex flex-col">
 
-                  <!-- Status Bar iOS & Dynamic Island -->
                   <div class="bg-gradient-to-r from-[#2c0a17] via-[#1e293b] to-[#1e304b] text-white px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold">
                     <span class="tracking-tight">09:41</span>
-
-                    <!-- Dynamic Island Pill -->
                     <div class="w-28 h-6 bg-black rounded-full flex items-center justify-end px-2.5 ring-1 ring-white/10 shadow-inner">
                       <span class="w-2.5 h-2.5 rounded-full bg-[#131b2e] border border-[#2d3e63] flex items-center justify-center">
                         <span class="w-1 h-1 rounded-full bg-indigo-400/70"></span>
                       </span>
                     </div>
-
                     <div class="flex items-center gap-1.5 text-[10px]">
                       <i class="fa-solid fa-signal"></i>
                       <i class="fa-solid fa-wifi"></i>
@@ -578,7 +556,6 @@
                     </div>
                   </div>
 
-                  <!-- Header Aplikasi Wali Santri -->
                   <div class="bg-gradient-to-br from-[#3a0d1e] via-[#241b35] to-arba-900 text-white px-5 pt-2.5 pb-5 space-y-3.5">
                     <div class="flex items-center justify-between">
                       <div class="flex items-center gap-2.5">
@@ -598,7 +575,6 @@
                       </span>
                     </div>
 
-                    <!-- Mini Progress Juz 30 -->
                     <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10 space-y-1.5">
                       <div class="flex items-center justify-between text-[10px]">
                         <span class="text-rose-100/90 font-semibold">Target Hafalan Juz 30</span>
@@ -609,7 +585,6 @@
                       </div>
                     </div>
 
-                    <!-- Tab Switcher Interaktif -->
                     <div class="grid grid-cols-2 gap-1.5 bg-black/30 p-1 rounded-xl text-[11px] font-bold">
                       <button
                         type="button"
@@ -630,7 +605,6 @@
                     </div>
                   </div>
 
-                  <!-- Konten Layar 1: Mutaba'ah -->
                   <div id="mockup-body-mutabaah" class="p-4 space-y-2.5 bg-slate-50">
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
                       <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold">
@@ -651,7 +625,6 @@
                     </div>
                   </div>
 
-                  <!-- Konten Layar 2: Presensi & Infaq -->
                   <div id="mockup-body-infaq" class="hidden p-4 space-y-2.5 bg-slate-50">
                     <div class="grid grid-cols-2 gap-2.5">
                       <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs text-center">
@@ -672,7 +645,6 @@
                     </div>
                   </div>
 
-                  <!-- iOS Home Indicator -->
                   <div class="bg-slate-50 pt-1 pb-2.5 flex justify-center">
                     <div class="w-28 h-1 rounded-full bg-slate-900/75"></div>
                   </div>
@@ -701,7 +673,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <!-- Foto Utama Besar -->
         <div onclick="openLightbox(this)" class="md:col-span-6 relative group rounded-2xl overflow-hidden border border-slate-200 cursor-pointer aspect-[16/11]">
           <img
             data-media-key="kegiatan_1"
@@ -714,7 +685,6 @@
           </div>
         </div>
 
-        <!-- Grid 4 Foto Pendamping -->
         <div class="md:col-span-6 grid grid-cols-2 gap-4">
           <div onclick="openLightbox(this)" class="relative group rounded-2xl overflow-hidden border border-slate-200 cursor-pointer aspect-[16/11]">
             <img
@@ -827,7 +797,6 @@
   <section id="faq" class="py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <!-- Foto Samping FAQ -->
         <div class="lg:col-span-5">
           <div class="rounded-3xl overflow-hidden border border-slate-200 shadow-sm aspect-[4/4]">
             <img
@@ -839,7 +808,6 @@
           </div>
         </div>
 
-        <!-- Daftar FAQ Akordeon -->
         <div class="lg:col-span-7 space-y-6">
           <div class="space-y-2">
             <span class="text-xs font-extrabold uppercase tracking-widest text-arba-600">Informasi Pendaftaran</span>
@@ -922,7 +890,6 @@
 
   <footer id="kontak" class="bg-slate-950 text-slate-300 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-      <!-- Kolom 1: Profil & Kontak -->
       <div class="space-y-4">
         <div class="flex items-center gap-3">
           <img
@@ -945,7 +912,6 @@
         </div>
       </div>
 
-      <!-- Kolom 2: Navigasi -->
       <div class="space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Navigasi Halaman</h3>
         <ul class="space-y-2 text-xs text-slate-400">
@@ -957,7 +923,6 @@
         </ul>
       </div>
 
-      <!-- Kolom 3: Akses Portal Sistem -->
       <div class="space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Akses Portal Digital</h3>
         <ul class="space-y-2 text-xs text-slate-400">
@@ -982,7 +947,6 @@
         </ul>
       </div>
 
-      <!-- Kolom 4: Konsultasi Cepat WhatsApp -->
       <div class="space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Tanya Admin Ma'had</h3>
         <p class="text-xs text-slate-400 leading-relaxed">
@@ -1017,7 +981,6 @@
        ====================================================================== -->
   <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
-      <!-- Header Modal Login -->
       <div class="bg-gradient-to-r from-arba-900 via-arba-800 to-arba-900 px-6 py-5 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
@@ -1038,15 +1001,12 @@
         </button>
       </div>
 
-      <!-- Form Login -->
       <form id="login-form" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
-        <!-- Alert Error / Status -->
         <div id="login-alert" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2.5">
           <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
           <span id="login-alert-text">Pesan kesalahan login</span>
         </div>
 
-        <!-- Pilihan Peran Akses (Role Selector) -->
         <div>
           <label class="block text-xs font-extrabold text-slate-700 mb-2">Pilih Peran Akses</label>
           <input type="hidden" id="login-role" value="Wali/Santri">
@@ -1081,7 +1041,6 @@
           </div>
         </div>
 
-        <!-- Input ID Pengguna -->
         <div>
           <label for="login-username" class="block text-xs font-extrabold text-slate-700 mb-1.5">ID Pengguna / NIS</label>
           <div class="relative">
@@ -1099,7 +1058,6 @@
           </div>
         </div>
 
-        <!-- Input Kata Sandi -->
         <div>
           <label for="login-password" class="block text-xs font-extrabold text-slate-700 mb-1.5">Kata Sandi</label>
           <div class="relative">
@@ -1125,7 +1083,6 @@
           </div>
         </div>
 
-        <!-- Tombol Submit -->
         <button
           type="submit"
           id="btn-login-submit"
@@ -1220,7 +1177,7 @@
      * Ganti nilai di bawah ini dengan URL /exec hasil Deploy -> Manage deployments
      * ========================================================================
      */
-    const SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec";
+    const SCRIPT_WEBAPP_URL = "TEMPEL_URL_EXEC_ANDA_DI_SINI";
     const ADMIN_WA_NUMBER = "6281220004432";
 
     // Deteksi apakah berjalan di dalam Google Apps Script secara native
@@ -1306,7 +1263,7 @@
       if (menu) menu.classList.toggle("hidden");
     }
 
-    // Tab Mockup iPhone Pro Max Burgundy
+    // Tab Mockup Smartphone
     function switchMockupTab(tabName) {
       const btnMut = document.getElementById("mockup-tab-mutabaah");
       const btnInf = document.getElementById("mockup-tab-infaq");
@@ -1462,7 +1419,7 @@
     }
 
     function isValidWebAppUrl(url) {
-      return url.startsWith("https://rumahtahfidzalarba-psi.vercel.app/") && url.endsWith("/exec");
+      return url.startsWith("https://script.google.com/macros/s/") && url.endsWith("/exec");
     }
 
     function handleLoginSubmit(e) {
@@ -1631,6 +1588,14 @@
       scriptEl.src = webAppUrl + "?action=getHomepageMedia&callback=" + cbName;
       document.body.appendChild(scriptEl);
     }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLoginModal();
+        closeDaftarModal();
+        closeLightbox();
+      }
+    });
 
     document.addEventListener("DOMContentLoaded", () => {
       loadHomepageMediaFromSheet();
