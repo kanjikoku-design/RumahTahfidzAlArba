@@ -1264,6 +1264,118 @@
             inisialisasiSesiAdmin();
             muatSemuaDataAwalAdmin();
         });
+        <!-- RUANG UPLOAD KHUSUS ADMIN: DOKUMEN KURIKULUM & DAFTAR ISI BUKU MODUL -->
+    <div class="bg-white border-2 border-[#90ABD0] rounded-2xl p-5 space-y-4 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+                <h4 class="text-sm font-extrabold text-arba-900 flex items-center gap-2">
+                    <i class="fa-solid fa-file-arrow-up text-[#90ABD0]"></i>
+                    <span>Upload Dokumen Kurikulum &amp; Daftar Isi Buku Modul (Halaman Depan)</span>
+                </h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                    Selama belum diunggah, pengunjung pada <strong>index.html</strong> akan melihat status <strong>Coming Soon</strong>.
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Upload 1: Ringkasan Kurikulum -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-arba-900">1. Ringkasan Kurikulum (doc_kurikulum)</span>
+                    <span id="admin-doc-status-kurikulum" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Coming Soon</span>
+                </div>
+                <input type="text" id="admin-doc-link-kurikulum" placeholder="Link Google Drive (otomatis terisi saat upload file)..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="flex-grow cursor-pointer py-2 px-3 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold text-center transition">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload File (PDF / Gambar)
+                        <input type="file" accept=".pdf,image/*" class="hidden" onchange="adminUploadKurikulumFile(event, 'doc_kurikulum', 'kurikulum')">
+                    </label>
+                    <button type="button" onclick="adminResetKurikulumDoc('doc_kurikulum', 'kurikulum')" class="py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">
+                        Set Coming Soon
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload 2: Lembaran Daftar Isi Buku Modul -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-arba-900">2. Daftar Isi Buku Modul (doc_modul)</span>
+                    <span id="admin-doc-status-modul" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Coming Soon</span>
+                </div>
+                <input type="text" id="admin-doc-link-modul" placeholder="Link Google Drive (otomatis terisi saat upload file)..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="flex-grow cursor-pointer py-2 px-3 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold text-center transition">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload File (PDF / Gambar)
+                        <input type="file" accept=".pdf,image/*" class="hidden" onchange="adminUploadKurikulumFile(event, 'doc_modul', 'modul')">
+                    </label>
+                    <button type="button" onclick="adminResetKurikulumDoc('doc_modul', 'modul')" class="py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">
+                        Set Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    function syncAdminDocInputsFromItems() {
+        const map = { doc_kurikulum: "kurikulum", doc_modul: "modul" };
+        Object.keys(map).forEach(kunci => {
+            const short = map[kunci];
+            const found = homepageMediaItems.find(it => it.kunci === kunci);
+            const linkVal = found ? (found.rawLink || "") : "";
+            const inp = document.getElementById("admin-doc-link-" + short);
+            const badge = document.getElementById("admin-doc-status-" + short);
+            if (inp) inp.value = linkVal;
+            if (badge) {
+                badge.innerText = linkVal ? "Aktif di Index" : "Coming Soon";
+                badge.className = linkVal
+                    ? "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
+                    : "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
+            }
+        });
+    }
+
+    const _origRenderSlots = renderHomepageMediaSlots;
+    renderHomepageMediaSlots = function() {
+        // Sembunyikan doc_kurikulum & doc_modul dari grid foto biasa karena sudah punya kotak khusus di atas
+        const allBackup = homepageMediaItems.slice();
+        homepageMediaItems = allBackup.filter(it => it.kunci !== "doc_kurikulum" && it.kunci !== "doc_modul");
+        _origRenderSlots();
+        homepageMediaItems = allBackup;
+        syncAdminDocInputsFromItems();
+    };
+
+    function adminUploadKurikulumFile(event, kunci, short) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        showHomepageMediaAlert("Sedang mengunggah '" + file.name + "' ke Google Drive...", true);
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const base64Data = String(e.target.result || "").split(",")[1] || "";
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success) {
+                        showHomepageMediaAlert(res.message, true);
+                        loadHomepageMediaAdmin();
+                    } else {
+                        showHomepageMediaAlert((res && res.message) ? res.message : "Gagal mengunggah file.", false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    showHomepageMediaAlert("Kesalahan unggah: " + (err.message || err), false);
+                })
+                .uploadHomepageDocAdmin(kunci, file.name, file.type, base64Data);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function adminResetKurikulumDoc(kunci, short) {
+        const idx = homepageMediaItems.findIndex(it => it.kunci === kunci);
+        if (idx !== -1) homepageMediaItems[idx].rawLink = "";
+        const inp = document.getElementById("admin-doc-link-" + short);
+        if (inp) inp.value = "";
+        saveAllHomepageMedia();
+    }
     </script>
 </body>
 </html>
