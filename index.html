@@ -2679,5 +2679,234 @@
                 }
             });
     </script>
+    <script>
+    // TEMPELKAN URL /exec AKTIF DARI MENU "MANAGE DEPLOYMENTS" DI SINI:
+    const SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec";
+
+    const HERO_SLIDES = [
+        {
+            src: "foto-hero-1.jpg",
+            fallback: "https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=1600&q=80",
+            eyebrow: "Lembaga Pendidikan Al-Qur'an • Rumah Tahfidz Al Arba",
+            title: "Mewujudkan Generasi Qur'ani yang Berakhlak",
+            subtitle: "Pembelajaran Al-Qur'an, hafalan, adab, dan komunikasi wali dalam satu ekosistem yang rapi, terukur, dan penuh keteladanan."
+        },
+        {
+            src: "foto-hero-2.jpg",
+            fallback: "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=1600&q=80",
+            eyebrow: "Tahsin, Tahfidz & Pembinaan Adab",
+            title: "Bimbingan Bertahap & Penuh Keteladanan",
+            subtitle: "Setiap santri dibimbing sesuai tingkat kemampuan bacaan dan hafalannya dengan pemantauan rutin oleh asatidz."
+        },
+        {
+            src: "foto-hero-3.jpg",
+            fallback: "https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=1600&q=80",
+            eyebrow: "Sinergi Rumah Tahfidz & Orang Tua",
+            title: "Transparan, Terarah & Terdokumentasi",
+            subtitle: "Akses mudah bagi wali santri untuk memantau setoran mutaba'ah, kehadiran halaqah, infaq, dan rapor evaluasi."
+        },
+        {
+            src: "foto-hero-4.jpg",
+            fallback: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=80",
+            eyebrow: "Lingkungan Belajar Islami",
+            title: "Menumbuhkan Cinta Al-Qur'an Sejak Dini",
+            subtitle: "Membiasakan adab mulia, kecintaan pada Al-Qur'an, serta semangat muroja'ah dalam keseharian santri."
+        }
+    ];
+
+    let currentHeroIdx = 0;
+
+    function setHeroSlide(idx) {
+        currentHeroIdx = idx % HERO_SLIDES.length;
+        const slide = HERO_SLIDES[currentHeroIdx];
+        const imgEl = document.getElementById("hero-slide-img");
+        if (imgEl) {
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = slide.fallback;
+            };
+            imgEl.src = slide.src;
+        }
+        const eyebrowEl = document.getElementById("hero-eyebrow");
+        const titleEl = document.getElementById("hero-title");
+        const subtitleEl = document.getElementById("hero-subtitle");
+        if (eyebrowEl) eyebrowEl.innerText = slide.eyebrow;
+        if (titleEl) titleEl.innerText = slide.title;
+        if (subtitleEl) subtitleEl.innerText = slide.subtitle;
+
+        for (let i = 0; i < HERO_SLIDES.length; i++) {
+            const dot = document.getElementById("hero-dot-" + i);
+            if (!dot) continue;
+            dot.className = (i === currentHeroIdx)
+                ? "w-6 h-2 rounded-full bg-arba-400 transition-all"
+                : "w-2 h-2 rounded-full bg-white/70 hover:bg-white transition-all";
+        }
+    }
+
+    function openLoginModal(presetRole) {
+        const modal = document.getElementById("login-modal");
+        const roleSelect = document.getElementById("login-role");
+        const alertBox = document.getElementById("login-alert");
+        if (alertBox) alertBox.classList.add("hidden");
+        if (presetRole && roleSelect) {
+            roleSelect.value = (presetRole === "Admin/Pengelola") ? "Admin" : presetRole;
+        }
+        updateLoginPlaceholder();
+        if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeLoginModal() {
+        const modal = document.getElementById("login-modal");
+        const alertBox = document.getElementById("login-alert");
+        if (modal) modal.classList.add("hidden");
+        if (alertBox) alertBox.classList.add("hidden");
+    }
+
+    function updateLoginPlaceholder() {
+        const roleEl = document.getElementById("login-role");
+        const label = document.getElementById("login-id-label");
+        const input = document.getElementById("login-username");
+        if (!roleEl || !label || !input) return;
+        const role = roleEl.value;
+        if (role === "Wali/Santri") {
+            label.innerText = "ID Pengguna / NIS Santri";
+            input.placeholder = "Contoh: S-001";
+        } else if (role === "Guru/Pengajar") {
+            label.innerText = "ID Pengajar / Username Guru";
+            input.placeholder = "Contoh: G-001";
+        } else {
+            label.innerText = "ID Pengguna Admin";
+            input.placeholder = "Contoh: admin";
+        }
+    }
+
+    function showLoginAlert(message) {
+        const alertBox = document.getElementById("login-alert");
+        if (!alertBox) return;
+        alertBox.className = "p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800 block";
+        alertBox.innerText = message;
+    }
+
+    function resetLoginButton() {
+        const btn = document.getElementById("btn-login-submit");
+        if (!btn) return;
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>Masuk Ke Sistem</span>';
+    }
+
+    function handleLoginSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById("btn-login-submit");
+        const alertBox = document.getElementById("login-alert");
+
+        const username = document.getElementById("login-username").value.trim();
+        const password = document.getElementById("login-password").value.trim();
+        const role = document.getElementById("login-role").value;
+
+        if (!role) {
+            showLoginAlert("Silakan pilih Peran Akses (Role) Anda terlebih dahulu.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
+        if (alertBox) alertBox.classList.add("hidden");
+
+        const loginTimeout = setTimeout(() => {
+            if (btn.disabled) {
+                resetLoginButton();
+                showLoginAlert("Koneksi lambat atau waktu habis. Silakan periksa jaringan Anda lalu coba lagi.");
+            }
+        }, 15000);
+
+        const selesaikanLogin = (res) => {
+            clearTimeout(loginTimeout);
+            if (res && (res.success || res.result === "success") && res.user) {
+                sessionStorage.setItem("userSession", JSON.stringify(res.user));
+
+                const targetPage = res.targetPage || (
+                    role === "Admin" ? "Admin" : (role === "Guru/Pengajar" ? "Guru" : "Walisantri")
+                );
+                const relasiId = res.user.relasiId || res.user.username || "";
+
+                // Cek apakah dijalankan dari Vercel/eksternal atau langsung di Apps Script
+                if (typeof google === "undefined" || !google.script || !google.script.run) {
+                    window.location.href = targetPage + ".html?u=" + encodeURIComponent(relasiId);
+                } else {
+                    const baseUrl = window.location.href.split("?")[0];
+                    const targetUrl = baseUrl + "?page=" + encodeURIComponent(targetPage) + "&u=" + encodeURIComponent(relasiId);
+                    try {
+                        window.top.location.href = targetUrl;
+                    } catch (err) {
+                        window.location.href = targetUrl;
+                    }
+                }
+            } else {
+                resetLoginButton();
+                showLoginAlert((res && res.message) ? res.message : "ID Pengguna, Kata Sandi, atau Peran Akses tidak cocok!");
+            }
+        };
+
+        // JALUR 1: Berjalan langsung di dalam Google Apps Script Web App
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+            google.script.run
+                .withSuccessHandler(selesaikanLogin)
+                .withFailureHandler(err => {
+                    clearTimeout(loginTimeout);
+                    resetLoginButton();
+                    showLoginAlert("Gagal terhubung ke server: " + (err.message || err));
+                })
+                .processLogin(username, password, role);
+            return;
+        }
+
+        // JALUR 2: Berjalan dari Vercel / Domain Eksternal (fetch + fallback JSONP)
+        const apiUrl =
+            SCRIPT_WEBAPP_URL +
+            "?action=login" +
+            "&username=" + encodeURIComponent(username) +
+            "&password=" + encodeURIComponent(password) +
+            "&role=" + encodeURIComponent(role);
+
+        const jalankanFallbackJsonp = () => {
+            const cbName = "__alArbaLoginCb_" + Date.now();
+            const scriptTag = document.createElement("script");
+            window[cbName] = (data) => {
+                delete window[cbName];
+                scriptTag.remove();
+                selesaikanLogin(data);
+            };
+            scriptTag.onerror = () => {
+                delete window[cbName];
+                scriptTag.remove();
+                clearTimeout(loginTimeout);
+                resetLoginButton();
+                showLoginAlert("Server Apps Script menolak koneksi. Pastikan Deploy Web App disetel ke 'Anyone' (New version) dan URL /exec di index.html sudah sama.");
+            };
+            scriptTag.src = apiUrl + "&callback=" + cbName;
+            document.body.appendChild(scriptTag);
+        };
+
+        fetch(apiUrl, { method: "GET", redirect: "follow", cache: "no-store" })
+            .then(response => {
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return response.json();
+            })
+            .then(selesaikanLogin)
+            .catch(() => {
+                jalankanFallbackJsonp();
+            });
+    }
+
+    function handleSubscribeInfo(e) {
+        e.preventDefault();
+        const input = document.getElementById("subscribe-email");
+        const fb = document.getElementById("subscribe-feedback");
+        if (!input || !fb) return;
+        fb.innerText = "Terima kasih, email " + input.value.trim() + " telah dicatat untuk informasi kegiatan.";
+        fb.classList.remove("hidden");
+        input.value = "";
+    }
+</script>
 </body>
 </html>
