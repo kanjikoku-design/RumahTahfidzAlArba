@@ -483,367 +483,99 @@
                 </article>
             </div>
 
-            <!-- RUANG UPLOAD & PRATINJAU FILE RINGKASAN KURIKULUM & DAFTAR ISI BUKU MODUL -->
-            <div id="ruang-dokumen-kurikulum" class="bg-arba-50 border border-arba-200 rounded-3xl p-5 sm:p-7 space-y-5">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-arba-200 pb-4">
+           <!-- DOKUMEN KURIKULUM & DAFTAR ISI BUKU MODUL (COMING SOON HINGGA DIUNGGAH ADMIN) -->
+            <div id="ruang-dokumen-kurikulum" class="bg-white rounded-3xl border border-arba-200 p-6 sm:p-8 shadow-xs space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
                         <h3 class="text-base sm:text-lg font-extrabold text-arba-900 flex items-center gap-2">
-                            <i class="fa-solid fa-book-bookmark text-[#90ABD0]"></i>
-                            <span>Ruang Dokumen: Ringkasan Kurikulum &amp; Daftar Isi Buku Modul</span>
+                            <i class="fa-solid fa-folder-open text-[#90ABD0]"></i>
+                            <span>Dokumen Kurikulum &amp; Daftar Isi Buku Modul</span>
                         </h3>
-                        <p class="text-xs text-slate-600 mt-0.5">
-                            Pengelola dapat mengunggah file PDF/Gambar/Dokumen atau menempelkan tautan Google Drive agar dapat dilihat dan diunduh oleh wali santri.
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Ringkasan silabus pembelajaran dan lembaran daftar isi modul penunjang santri Rumah Tahfidz Al Arba.
                         </p>
                     </div>
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-arba-200 text-[11px] font-bold text-arba-800 self-start md:self-auto">
-                        Format: PDF, JPG/PNG, DOC/DOCX, atau Link Drive
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-arba-700 bg-arba-50 border border-arba-200 px-3 py-1.5 rounded-xl self-start sm:self-center">
+                        <i class="fa-solid fa-shield-halved text-[#90ABD0]"></i> Dikelola Resmi oleh Admin
                     </span>
                 </div>
 
-                <!-- 2 Slot Utama Dokumen (Kurikulum & Daftar Isi Buku Modul) -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- KARTU 1: RINGKASAN KURIKULUM -->
+                    <div class="rounded-2xl border border-arba-200 bg-arba-50/40 p-5 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-arba-900 uppercase tracking-wider">1. Ringkasan Kurikulum</span>
+                                <span id="badge-status-kurikulum" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
+                                    Coming Soon
+                                </span>
+                            </div>
 
-                    <!-- SLOT 1: FILE RINGKASAN KURIKULUM -->
-                    <div class="bg-white rounded-2xl border border-arba-200 p-5 space-y-4 shadow-xs">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-2xl bg-[#90ABD0]/25 text-arba-900 flex items-center justify-center text-lg shrink-0">
-                                    <i class="fa-solid fa-file-lines"></i>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 flex items-center gap-3">
+                                <div id="icon-box-kurikulum" class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base shrink-0">
+                                    <i class="fa-solid fa-hourglass-half"></i>
                                 </div>
-                                <div>
-                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-arba-600">Dokumen 1</span>
-                                    <h4 class="text-sm font-extrabold text-arba-900">Ringkasan Kurikulum Pembinaan</h4>
+                                <div class="min-w-0 flex-grow">
+                                    <p id="name-file-kurikulum" class="text-xs font-extrabold text-arba-900 truncate">Ringkasan Kurikulum Pembinaan Al Arba</p>
+                                    <p id="meta-file-kurikulum" class="text-[11px] text-slate-500 truncate">Coming Soon — Dokumen sedang disiapkan oleh Admin</p>
                                 </div>
                             </div>
-                            <span id="badge-status-kurikulum" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">
-                                Siap Diunggah
-                            </span>
                         </div>
 
-                        <div id="info-file-kurikulum" class="p-3.5 rounded-xl bg-arba-50 border border-arba-100 text-xs text-slate-600 space-y-1">
-                            <p class="font-bold text-arba-900" id="name-file-kurikulum">Silabus Standar Rumah Tahfidz Al Arba (Default)</p>
-                            <p class="text-[11px] text-slate-500" id="meta-file-kurikulum">Belum ada file kustom diunggah. Unggah file di bawah untuk memperbarui.</p>
-                        </div>
-
-                        <!-- Kontrol Upload & Pratinjau -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold transition">
-                                <i class="fa-solid fa-cloud-arrow-up text-[#90ABD0]"></i>
-                                <span>Upload File Kurikulum</span>
-                                <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleUploadKurikulumDoc(event, 'kurikulum')">
-                            </label>
-
-                            <button type="button" onclick="promptDriveLinkDoc('kurikulum')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-arba-300 bg-arba-50 hover:bg-arba-100 text-arba-900 text-xs font-bold transition">
-                                <i class="fa-brands fa-google-drive text-arba-700"></i>
-                                <span>Link Drive</span>
-                            </button>
-
-                            <button type="button" id="btn-preview-kurikulum" onclick="previewUploadedDoc('kurikulum')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#90ABD0]/30 hover:bg-[#90ABD0]/50 text-arba-900 text-xs font-extrabold transition">
-                                <i class="fa-solid fa-eye"></i>
-                                <span>Lihat / Unduh</span>
+                        <div class="pt-1">
+                            <button
+                                type="button"
+                                id="btn-preview-kurikulum"
+                                disabled
+                                onclick="previewUploadedDoc('kurikulum')"
+                                class="w-full py-2.5 px-3 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed transition flex items-center justify-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-clock"></i>
+                                <span id="btn-text-kurikulum">Coming Soon</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- SLOT 2: LEMBARAN DAFTAR ISI BUKU MODUL -->
-                    <div class="bg-white rounded-2xl border border-arba-200 p-5 space-y-4 shadow-xs">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg shrink-0">
-                                    <i class="fa-solid fa-list-ol"></i>
+                    <!-- KARTU 2: LEMBARAN DAFTAR ISI BUKU MODUL -->
+                    <div class="rounded-2xl border border-arba-200 bg-arba-50/40 p-5 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-arba-900 uppercase tracking-wider">2. Daftar Isi Buku Modul</span>
+                                <span id="badge-status-modul" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
+                                    Coming Soon
+                                </span>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 flex items-center gap-3">
+                                <div id="icon-box-modul" class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base shrink-0">
+                                    <i class="fa-solid fa-hourglass-half"></i>
                                 </div>
-                                <div>
-                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Dokumen 2</span>
-                                    <h4 class="text-sm font-extrabold text-arba-900">Lembaran Daftar Isi Buku Modul</h4>
+                                <div class="min-w-0 flex-grow">
+                                    <p id="name-file-modul" class="text-xs font-extrabold text-arba-900 truncate">Lembaran Daftar Isi Buku Modul Penunjang</p>
+                                    <p id="meta-file-modul" class="text-[11px] text-slate-500 truncate">Coming Soon — Dokumen sedang disiapkan oleh Admin</p>
                                 </div>
                             </div>
-                            <span id="badge-status-modul" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">
-                                Siap Diunggah
-                            </span>
                         </div>
 
-                        <div id="info-file-modul" class="p-3.5 rounded-xl bg-arba-50 border border-arba-100 text-xs text-slate-600 space-y-1">
-                            <p class="font-bold text-arba-900" id="name-file-modul">Daftar Isi Modul Iqro', Tajwid &amp; Diniyyah (Default)</p>
-                            <p class="text-[11px] text-slate-500" id="meta-file-modul">Unggah foto/scan/PDF lembaran daftar isi buku modul penunjang di bawah ini.</p>
-                        </div>
-
-                        <!-- Kontrol Upload & Pratinjau -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold transition">
-                                <i class="fa-solid fa-cloud-arrow-up text-[#90ABD0]"></i>
-                                <span>Upload Daftar Isi Modul</span>
-                                <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleUploadKurikulumDoc(event, 'modul')">
-                            </label>
-
-                            <button type="button" onclick="promptDriveLinkDoc('modul')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-arba-300 bg-arba-50 hover:bg-arba-100 text-arba-900 text-xs font-bold transition">
-                                <i class="fa-brands fa-google-drive text-arba-700"></i>
-                                <span>Link Drive</span>
-                            </button>
-
-                            <button type="button" id="btn-preview-modul" onclick="previewUploadedDoc('modul')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#90ABD0]/30 hover:bg-[#90ABD0]/50 text-arba-900 text-xs font-extrabold transition">
-                                <i class="fa-solid fa-eye"></i>
-                                <span>Lihat / Unduh</span>
+                        <div class="pt-1">
+                            <button
+                                type="button"
+                                id="btn-preview-modul"
+                                disabled
+                                onclick="previewUploadedDoc('modul')"
+                                class="w-full py-2.5 px-3 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed transition flex items-center justify-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-clock"></i>
+                                <span id="btn-text-modul">Coming Soon</span>
                             </button>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ==================================================================== -->
-    <!-- 6. MOCKUP HP PORTAL WALI SANTRI (PERSIS TAMPILAN WALISANTRI.HTML)     -->
-    <!-- ==================================================================== -->
-    <section id="portal-wali" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-
-            <!-- Penjelasan Fitur Portal Wali Santri (Kiri) -->
-            <div class="lg:col-span-6 space-y-5">
-                <span class="inline-block px-3 py-1 rounded-full bg-[#90ABD0]/25 text-arba-900 text-xs font-extrabold">
-                    Transparansi &amp; Pendampingan Digital
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-arba-900 tracking-tight">
-                    Pantau Hafalan, Presensi, Rapor &amp; Kuis Santri dari Ponsel Anda
-                </h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    Setiap wali dan santri mendapatkan akun khusus untuk mengakses <strong>Portal Wali &amp; Santri</strong> secara langsung. Coba klik 6 menu tab pada pratinjau ponsel di samping untuk melihat tampilan aslinya.
-                </p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1 text-xs">
-                    <div class="p-3.5 rounded-2xl bg-white border border-arba-200 flex items-start gap-3">
-                        <i class="fa-solid fa-book-open text-[#90ABD0] text-base mt-0.5"></i>
-                        <div>
-                            <strong class="text-arba-900 block">Mutaba'ah &amp; Presensi Real-Time</strong>
-                            <span class="text-slate-500">Riwayat setoran harian, predikat kelancaran, dan kehadiran halaqah.</span>
-                        </div>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-white border border-arba-200 flex items-start gap-3">
-                        <i class="fa-solid fa-file-lines text-[#90ABD0] text-base mt-0.5"></i>
-                        <div>
-                            <strong class="text-arba-900 block">Rapor Digital &amp; Arsip Semester</strong>
-                            <span class="text-slate-500">Pratinjau rapor 26 indikator lengkap dengan catatan semester lalu.</span>
-                        </div>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-white border border-arba-200 flex items-start gap-3">
-                        <i class="fa-solid fa-stopwatch text-[#90ABD0] text-base mt-0.5"></i>
-                        <div>
-                            <strong class="text-arba-900 block">Kuis Muraja'ah Level 1–3</strong>
-                            <span class="text-slate-500">Latihan ayat mirip (Mutasyabihat) berbatas waktu 5 menit.</span>
-                        </div>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-white border border-arba-200 flex items-start gap-3">
-                        <i class="fa-solid fa-trophy text-amber-500 text-base mt-0.5"></i>
-                        <div>
-                            <strong class="text-arba-900 block">Leaderboard Capaian Santri</strong>
-                            <span class="text-slate-500">Peringkat pribadi &amp; seluruh santri per kategori Juz dan Level.</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-2">
-                    <button
-                        type="button"
-                        onclick="openModal('modal-login')"
-                        class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-sm transition"
-                    >
-                        <i class="fa-solid fa-arrow-right-to-bracket text-[#90ABD0]"></i>
-                        <span>Buka Portal Wali Santri Penuh</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Bingkai HP Interaktif Menyerupai Walisantri.html (Kanan) -->
-            <div class="lg:col-span-6 flex justify-center">
-                <div class="w-[330px] sm:w-[365px] rounded-[42px] bg-arba-50 phone-bezel overflow-hidden flex flex-col">
-
-                    <!-- Notch & Status Bar HP -->
-                    <div class="bg-arba-900 text-white px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[10px]">
-                        <span id="phone-mockup-clock" class="font-mono font-bold">09:41</span>
-                        <div class="w-20 h-4 bg-black rounded-full"></div>
-                        <div class="flex items-center gap-1.5 text-arba-200">
-                            <i class="fa-solid fa-wifi"></i>
-                            <i class="fa-solid fa-battery-full text-emerald-400"></i>
-                        </div>
-                    </div>
-
-                    <!-- Header Portal Persis Walisantri.html -->
-                    <div class="bg-arba-900 text-white px-4 py-2.5 border-b border-[#90ABD0]/30 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <img data-media-key="logo_lembaga" src="logo.png" alt="Logo" class="w-7 h-7 rounded-lg bg-white/10 p-0.5 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/60x60/1A2636/90ABD0?text=AA';">
-                            <div>
-                                <p class="text-[11px] font-extrabold leading-none">Portal Wali &amp; Santri</p>
-                                <p class="text-[9px] text-[#90ABD0] mt-0.5">Al Arba Bandung</p>
-                            </div>
-                        </div>
-                        <span id="phone-adzan-pill" class="px-2 py-0.5 rounded-lg bg-arba-800 border border-[#90ABD0]/40 text-[9px] font-bold text-[#90ABD0] truncate max-w-[135px]">
-                            Bandung • WIB
-                        </span>
-                    </div>
-
-                    <!-- Isi Layar HP (Scrollable) -->
-                    <div class="p-3.5 space-y-3 max-h-[540px] overflow-y-auto no-scrollbar">
-
-                        <!-- Kartu Profil Santri Persis Walisantri.html -->
-                        <div class="rounded-2xl bg-gradient-to-r from-arba-900 via-arba-800 to-arba-700 p-3.5 text-white space-y-2.5 shadow-xs">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-10 h-10 rounded-xl bg-[#90ABD0] text-arba-900 font-extrabold text-xs flex items-center justify-center shrink-0">
-                                    AF
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
-                                        <p class="text-xs font-extrabold truncate">Ahmad Fauzan</p>
-                                        <span class="px-1.5 py-0.2 rounded-full bg-emerald-500/25 text-emerald-200 text-[8px] font-extrabold">Aktif</span>
-                                    </div>
-                                    <p class="text-[9px] text-arba-100 truncate">NIS: SNT-014 • Kelas: Tahfizh Juz 30</p>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/15 text-center text-[9px]">
-                                <div class="bg-white/10 rounded-lg py-1 px-1">
-                                    <span class="block text-arba-200 text-[8px]">Capaian</span>
-                                    <strong class="text-[#90ABD0] truncate block">An-Naba 1-25</strong>
-                                </div>
-                                <div class="bg-white/10 rounded-lg py-1 px-1">
-                                    <span class="block text-arba-200 text-[8px]">Kehadiran</span>
-                                    <strong class="text-emerald-300 block">96% Hadir</strong>
-                                </div>
-                                <div class="bg-white/10 rounded-lg py-1 px-1">
-                                    <span class="block text-arba-200 text-[8px]">Infaq</span>
-                                    <strong class="text-white block">LUNAS</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 6 Tab Navigasi Interaktif Persis Walisantri.html -->
-                        <div class="bg-white p-1 rounded-xl border border-arba-200 flex items-center gap-1 overflow-x-auto no-scrollbar">
-                            <button type="button" onclick="switchPhoneMockupTab('mutabaah')" id="pm-tab-mutabaah" class="pm-tab px-2.5 py-1.5 rounded-lg bg-arba-900 text-white text-[9px] font-extrabold whitespace-nowrap">Mutaba'ah</button>
-                            <button type="button" onclick="switchPhoneMockupTab('presensi')" id="pm-tab-presensi" class="pm-tab px-2.5 py-1.5 rounded-lg text-slate-600 text-[9px] font-bold whitespace-nowrap">Presensi</button>
-                            <button type="button" onclick="switchPhoneMockupTab('infaq')" id="pm-tab-infaq" class="pm-tab px-2.5 py-1.5 rounded-lg text-slate-600 text-[9px] font-bold whitespace-nowrap">Infaq</button>
-                            <button type="button" onclick="switchPhoneMockupTab('rapor')" id="pm-tab-rapor" class="pm-tab px-2.5 py-1.5 rounded-lg text-slate-600 text-[9px] font-bold whitespace-nowrap">Rapor</button>
-                            <button type="button" onclick="switchPhoneMockupTab('kuis')" id="pm-tab-kuis" class="pm-tab px-2.5 py-1.5 rounded-lg text-slate-600 text-[9px] font-bold whitespace-nowrap">Kuis</button>
-                            <button type="button" onclick="switchPhoneMockupTab('rank')" id="pm-tab-rank" class="pm-tab px-2.5 py-1.5 rounded-lg text-slate-600 text-[9px] font-bold whitespace-nowrap">Rank</button>
-                        </div>
-
-                        <!-- Panel 1 HP: Mutaba'ah -->
-                        <div id="pm-panel-mutabaah" class="pm-panel bg-white rounded-2xl border border-arba-200 p-3 space-y-2 text-[10px]">
-                            <p class="font-extrabold text-arba-900">Riwayat Setoran Mutaba'ah</p>
-                            <div class="p-2.5 rounded-xl bg-arba-50 border border-arba-100 space-y-1">
-                                <div class="flex justify-between items-center">
-                                    <strong class="text-arba-900">QS. An-Naba' : 17–25</strong>
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[8px] font-extrabold">Mumtaz</span>
-                                </div>
-                                <p class="text-[9px] text-slate-500">Makhraj huruf qalqalah tepat, lanjut ayat 26.</p>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-arba-50 border border-arba-100 space-y-1">
-                                <div class="flex justify-between items-center">
-                                    <strong class="text-arba-900">Muraja'ah QS. An-Nazi'at</strong>
-                                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[8px] font-extrabold">Jayyid Jiddan</span>
-                                </div>
-                                <p class="text-[9px] text-slate-500">Lancar, perhatikan panjang mad arid lissukun.</p>
-                            </div>
-                        </div>
-
-                        <!-- Panel 2 HP: Presensi -->
-                        <div id="pm-panel-presensi" class="pm-panel hidden bg-white rounded-2xl border border-arba-200 p-3 space-y-2.5 text-[10px]">
-                            <p class="font-extrabold text-arba-900">Rekap Kehadiran Halaqah</p>
-                            <div class="grid grid-cols-4 gap-1.5 text-center">
-                                <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
-                                    <span class="block text-[8px] text-emerald-700 font-bold">Hadir</span>
-                                    <strong class="text-sm text-emerald-800">24</strong>
-                                </div>
-                                <div class="p-2 rounded-xl bg-sky-50 border border-sky-200">
-                                    <span class="block text-[8px] text-sky-700 font-bold">Izin</span>
-                                    <strong class="text-sm text-sky-800">1</strong>
-                                </div>
-                                <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
-                                    <span class="block text-[8px] text-amber-700 font-bold">Sakit</span>
-                                    <strong class="text-sm text-amber-800">0</strong>
-                                </div>
-                                <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
-                                    <span class="block text-[8px] text-rose-700 font-bold">Alpa</span>
-                                    <strong class="text-sm text-rose-800">0</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Panel 3 HP: Infaq -->
-                        <div id="pm-panel-infaq" class="pm-panel hidden bg-white rounded-2xl border border-arba-200 p-3 space-y-2 text-[10px]">
-                            <p class="font-extrabold text-arba-900">Status Infaq Pendidikan</p>
-                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-arba-50 border border-arba-100">
-                                <div>
-                                    <strong class="text-arba-900 block">Desember 2026</strong>
-                                    <span class="text-[9px] text-slate-500">Rp 150.000 • Konfirmasi Admin</span>
-                                </div>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[8px] font-extrabold">LUNAS</span>
-                            </div>
-                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-arba-50 border border-arba-100">
-                                <div>
-                                    <strong class="text-arba-900 block">November 2026</strong>
-                                    <span class="text-[9px] text-slate-500">Rp 150.000 • Konfirmasi Admin</span>
-                                </div>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[8px] font-extrabold">LUNAS</span>
-                            </div>
-                        </div>
-
-                        <!-- Panel 4 HP: Rapor View-Only & Arsip Semester -->
-                        <div id="pm-panel-rapor" class="pm-panel hidden bg-white rounded-2xl border border-arba-200 p-3 space-y-2 text-[10px]">
-                            <div class="flex items-center justify-between">
-                                <p class="font-extrabold text-arba-900">Rapor Evaluasi</p>
-                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[8px] font-extrabold">View Only</span>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-arba-50 border border-arba-200 space-y-1">
-                                <div class="flex justify-between text-[9px]">
-                                    <span class="text-slate-500">Adab &amp; Pelafalan:</span>
-                                    <strong class="text-arba-900">A / A</strong>
-                                </div>
-                                <div class="flex justify-between text-[9px]">
-                                    <span class="text-slate-500">Nilai Ziyadah &amp; Muraja'ah:</span>
-                                    <strong class="text-emerald-700">94 / 92</strong>
-                                </div>
-                                <p class="text-[9px] italic text-slate-600 pt-1 border-t border-arba-100">
-                                    "Arsip catatan semester sebelumnya tersimpan rapi untuk dipantau wali."
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Panel 5 HP: Kuis Muraja'ah -->
-                        <div id="pm-panel-kuis" class="pm-panel hidden bg-white rounded-2xl border border-arba-200 p-3 space-y-2 text-[10px]">
-                            <div class="flex items-center justify-between">
-                                <p class="font-extrabold text-arba-900">Kuis Muraja'ah (Level 1–3)</p>
-                                <span class="font-mono font-extrabold px-2 py-0.5 rounded bg-arba-900 text-[#90ABD0] text-[9px]">05:00</span>
-                            </div>
-                            <p class="text-[9px] text-slate-600">Tersedia Level 3 Mutasyabihat (Ayat Mirip) dengan penyimpanan otomatis per kategori Juz.</p>
-                            <a href="#murajaah" class="block w-full py-2 rounded-xl bg-[#90ABD0] text-arba-900 font-extrabold text-center text-[9px]">
-                                Coba Kuis di Halaman Ini
-                            </a>
-                        </div>
-
-                        <!-- Panel 6 HP: Leaderboard -->
-                        <div id="pm-panel-rank" class="pm-panel hidden bg-white rounded-2xl border border-arba-200 p-3 space-y-2 text-[10px]">
-                            <p class="font-extrabold text-arba-900">Leaderboard Juz 30 • Level 1</p>
-                            <div class="space-y-1.5 text-[9px]">
-                                <div class="flex items-center justify-between p-2 rounded-lg bg-[#90ABD0]/20 font-extrabold text-arba-900">
-                                    <span>#1 Ahmad Fauzan</span>
-                                    <span>10/10 • 01:12</span>
-                                </div>
-                                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 text-slate-700">
-                                    <span>#2 Fatimah Az-Zahra</span>
-                                    <span>10/10 • 01:28</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Home Bar HP -->
-                    <div class="py-2 bg-arba-50 flex justify-center">
-                        <div class="w-28 h-1 rounded-full bg-arba-900/30"></div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
-    <!-- ==================================================================== -->
+  <!-- ==================================================================== -->
     <!-- 7. GALERI FOTO KEGIATAN SANTRI (TERSINKRON GOOGLE SHEETS)            -->
     <!-- ==================================================================== -->
     <section id="galeri" class="bg-white border-y border-arba-200 py-14 sm:py-20">
@@ -934,7 +666,6 @@
                 </p>
             </div>
 
-            <!-- Tombol Navigasi Geser Testimoni -->
             <div class="flex items-center gap-2 self-start sm:self-end shrink-0">
                 <button
                     type="button"
@@ -956,9 +687,7 @@
             </div>
         </div>
 
-        <!-- TRACK SLIDER HORIZONTAL TESTIMONI WALI SANTRI -->
         <div id="testimoni-carousel-track" class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 no-scrollbar">
-
             <!-- Testimoni 1 -->
             <article class="snap-start shrink-0 w-[295px] sm:w-[350px] bg-white rounded-3xl border border-arba-200 p-6 shadow-xs flex flex-col justify-between space-y-4">
                 <div class="space-y-3">
@@ -1112,7 +841,6 @@
                     </div>
                 </div>
             </article>
-
         </div>
     </section>
 
@@ -1165,21 +893,21 @@
     </section>
 
     <!-- ==================================================================== -->
-    <!-- 10. KUIS MURAJA'AH AL-QUR'AN (LEVEL 1-3 + TIMER 5 MENIT) &           -->
-    <!--     LIVE LEADERBOARD SELURUH SANTRI (TERSINKRON WALISANTRI.HTML)     -->
+    <!-- 10. KUIS MURAJA'AH SEDERHANA (LATIHAN ANONIM) &                      -->
+    <!--     LIVE LEADERBOARD SANTRI LOGIN (TERSINKRON WALISANTRI.HTML)       -->
     <!-- ==================================================================== -->
     <section id="murajaah" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div class="space-y-1.5">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#90ABD0]/25 text-arba-900 text-xs font-extrabold">
                     <i class="fa-solid fa-book-quran text-arba-800"></i>
-                    <span>Arena Latihan &amp; Peringkat Santri</span>
+                    <span>Latihan Muraja'ah &amp; Peringkat Santri</span>
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-arba-900 tracking-tight">
                     Muraja'ah Al-Qur'an Interaktif &amp; Live Leaderboard
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
-                    Uji ketelitian hafalan Juz 28–30 dengan pilihan <strong>Level 1–3</strong> (termasuk ayat mirip / <em>mutasyabihat</em>) dalam batas waktu <strong>5 menit</strong>, serta pantau papan peringkat seluruh santri secara real-time.
+                    Pengunjung dapat langsung mencoba latihan soal muraja'ah secara <strong>anonim</strong>. Untuk menyimpan nilai dan hasil capaian ke Papan Peringkat, silakan <strong>Login sebagai Santri</strong>.
                 </p>
             </div>
 
@@ -1191,18 +919,18 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- KOLOM KIRI (7 Kolom): KUIS MURAJA'AH LEVEL 1-3 + TIMER 5 MENIT -->
+            <!-- KOLOM KIRI (7 Kolom): KUIS MURAJA'AH ANONIM SEDERHANA -->
             <div class="lg:col-span-7 bg-white rounded-3xl border border-arba-200 shadow-sm p-6 sm:p-8 space-y-6">
 
-                <!-- SETUP KUIS PUBLIK -->
+                <!-- SETUP KUIS -->
                 <div id="pub-quiz-setup" class="space-y-5">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
                             <h3 class="text-base font-extrabold text-arba-900">Mulai Latihan Muraja'ah</h3>
                             <p class="text-xs text-slate-500">10 soal pilihan ganda • Hitung mundur 05:00</p>
                         </div>
-                        <span class="px-3 py-1 rounded-xl bg-arba-900 text-[#90ABD0] font-mono text-xs font-extrabold">
-                            <i class="fa-solid fa-stopwatch mr-1"></i> 05:00
+                        <span id="pquiz-mode-user-badge" class="px-3 py-1 rounded-xl bg-arba-50 border border-arba-200 text-arba-900 text-[11px] font-extrabold">
+                            <i class="fa-solid fa-user-secret text-[#90ABD0] mr-1"></i> Latihan Anonim
                         </span>
                     </div>
 
@@ -1247,23 +975,21 @@
                         </div>
                     </div>
 
-                    <!-- Nama Peserta (Opsional untuk pengunjung publik, otomatis terisi jika sedang login) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <div>
-                            <label for="pub-quiz-participant-name" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Peserta / Santri (Untuk Papan Skor)</label>
-                            <input type="text" id="pub-quiz-participant-name" placeholder="Contoh: Ahmad Fauzan (atau kosongkan)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-[#90ABD0] focus:outline-none">
-                        </div>
-                        <div class="flex items-end">
-                            <button
-                                type="button"
-                                id="btn-start-pub-quiz"
-                                onclick="startPubMurajaahQuiz()"
-                                class="w-full py-3 px-5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2"
-                            >
-                                <i class="fa-solid fa-play text-[#90ABD0]"></i>
-                                <span>Mulai Kuis (05:00)</span>
-                            </button>
-                        </div>
+                    <!-- Tombol Mulai Langsung (Tanpa Input Nama Publik) -->
+                    <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3 bg-arba-50/70 border border-arba-200/80 rounded-2xl p-3.5">
+                        <p id="pquiz-setup-note" class="text-[11px] text-slate-600 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-[#90ABD0] mr-1"></i>
+                            Anda berlatih secara <strong>anonim</strong> (skor tidak masuk peringkat). <button type="button" onclick="openModal('modal-login')" class="font-extrabold text-arba-900 underline">Login Santri</button> untuk menyimpan rekor capaian.
+                        </p>
+                        <button
+                            type="button"
+                            id="btn-start-pub-quiz"
+                            onclick="startPubMurajaahQuiz()"
+                            class="w-full sm:w-auto shrink-0 py-3 px-6 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2"
+                        >
+                            <i class="fa-solid fa-play text-[#90ABD0]"></i>
+                            <span>Mulai Latihan (05:00)</span>
+                        </button>
                     </div>
 
                     <div id="pub-quiz-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
@@ -1305,12 +1031,12 @@
                     </div>
                 </div>
 
-                <!-- HASIL AKHIR KUIS PUBLIK -->
+                <!-- HASIL AKHIR KUIS -->
                 <div id="pub-quiz-result" class="hidden space-y-5 animate-fadeIn">
                     <div class="bg-gradient-to-r from-arba-900 to-arba-700 text-white rounded-2xl p-5 flex items-center justify-between gap-4">
                         <div>
                             <span id="pquiz-res-cat" class="text-[10px] font-extrabold uppercase tracking-wider text-[#90ABD0]">Juz 30 • Level 1</span>
-                            <h4 id="pquiz-res-title" class="text-lg font-extrabold mt-0.5">Sesi Selesai!</h4>
+                            <h4 id="pquiz-res-title" class="text-lg font-extrabold mt-0.5">Latihan Selesai!</h4>
                             <p id="pquiz-res-sub" class="text-xs text-arba-100 mt-0.5">Benar 8/10 • Waktu 01:30</p>
                         </div>
                         <div class="text-right shrink-0">
@@ -1319,26 +1045,37 @@
                         </div>
                     </div>
 
-                    <div id="pquiz-mistakes-list" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1"></div>
+                    <!-- Banner Status Simpan Skor (Anonim vs Santri Login) -->
+                    <div id="pquiz-save-status-banner" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <span>
+                            <i class="fa-solid fa-user-secret mr-1"></i>
+                            <strong>Mode Latihan Anonim:</strong> Hasil latihan ini tidak disimpan ke Leaderboard. Masuk sebagai santri untuk mencatat capaian resmi.
+                        </span>
+                        <button type="button" onclick="openModal('modal-login')" class="px-3.5 py-2 rounded-xl bg-arba-900 text-white text-[11px] font-extrabold shrink-0 hover:bg-arba-800 transition">
+                            Login Santri
+                        </button>
+                    </div>
+
+                    <div id="pquiz-mistakes-list" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
 
                     <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-slate-100">
                         <button type="button" onclick="resetPubQuizToSetup()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-50">
                             Ganti Kategori
                         </button>
                         <button type="button" onclick="startPubMurajaahQuiz()" class="px-5 py-2.5 rounded-xl bg-arba-900 text-white text-xs font-extrabold hover:bg-arba-800">
-                            Ulangi Kuis
+                            Latihan Lagi
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- KOLOM KANAN (5 Kolom): LIVE LEADERBOARD SELURUH SANTRI (TERSINKRON WALISANTRI.HTML) -->
+            <!-- KOLOM KANAN (5 Kolom): LIVE LEADERBOARD KHUSUS SANTRI LOGIN -->
             <div class="lg:col-span-5 bg-white rounded-3xl border border-arba-200 shadow-sm p-6 space-y-4">
                 <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
                     <div>
                         <h3 class="text-base font-extrabold text-arba-900 flex items-center gap-2">
                             <i class="fa-solid fa-trophy text-amber-500"></i>
-                            <span>Leaderboard Seluruh Santri</span>
+                            <span>Leaderboard Santri Al Arba</span>
                         </h3>
                         <p class="text-[11px] text-slate-500 mt-0.5">
                             Urutan: <strong>Benar Terbanyak</strong> <i class="fa-solid fa-arrow-right mx-0.5 text-[#90ABD0]"></i> <strong>Waktu Tercepat</strong>
@@ -1354,7 +1091,7 @@
                     </button>
                 </div>
 
-                <!-- Filter Kategori Juz & Level Kesulitan (Selaras dengan Walisantri.html) -->
+                <!-- Filter Kategori Juz & Level Kesulitan -->
                 <div class="grid grid-cols-2 gap-2">
                     <select id="pub-lb-filter-juz" onchange="renderPublicLeaderboard()" class="px-3 py-2 rounded-xl border-2 border-[#90ABD0] bg-arba-50 text-xs font-extrabold text-arba-900 focus:outline-none">
                         <option value="30">Juz 30</option>
@@ -1389,7 +1126,7 @@
                 </div>
 
                 <div class="p-3 rounded-2xl bg-arba-50 border border-arba-100 flex items-center justify-between gap-2 text-[11px]">
-                    <span class="text-slate-600">Santri terdaftar? Masuk untuk simpan rekor pribadi.</span>
+                    <span class="text-slate-600">Hanya capaian santri yang login yang tercatat di papan skor.</span>
                     <button type="button" onclick="openModal('modal-login')" class="font-extrabold text-arba-900 hover:underline shrink-0">
                         Login Santri &rarr;
                     </button>
@@ -1404,7 +1141,6 @@
     <!-- ==================================================================== -->
     <footer class="bg-arba-900 text-arba-100 border-t border-arba-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
-            <!-- Kolom 1: Identitas -->
             <div class="space-y-3">
                 <div class="flex items-center gap-2.5">
                     <img data-media-key="logo_lembaga" src="logo.png" alt="Logo Al Arba" class="w-9 h-9 rounded-xl bg-white/10 p-1 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/80x80/1A2636/90ABD0?text=AA';">
@@ -1415,18 +1151,16 @@
                 </p>
             </div>
 
-            <!-- Kolom 2: Navigasi -->
             <div class="space-y-2.5">
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#90ABD0]">Tautan Cepat</h4>
                 <ul class="space-y-1.5 text-arba-200">
                     <li><a href="#profil" class="hover:text-white transition">Profil &amp; Visi Misi</a></li>
                     <li><a href="#program" class="hover:text-white transition">Program Kelas &amp; Kurikulum</a></li>
                     <li><a href="#portal-wali" class="hover:text-white transition">Pratinjau Portal Wali</a></li>
-                    <li><a href="#murajaah" class="hover:text-white transition">Kuis Muraja'ah &amp; Leaderboard</a></li>
+                    <li><a href="#murajaah" class="hover:text-white transition">Latihan Muraja'ah &amp; Leaderboard</a></li>
                 </ul>
             </div>
 
-            <!-- Kolom 3: Jadwal Halaqah -->
             <div class="space-y-2.5">
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#90ABD0]">Waktu Pembinaan</h4>
                 <ul class="space-y-1.5 text-arba-200">
@@ -1436,7 +1170,6 @@
                 </ul>
             </div>
 
-            <!-- Kolom 4: Kontak & Alamat -->
             <div class="space-y-2.5">
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#90ABD0]">Hubungi Kami</h4>
                 <p class="text-arba-200 leading-relaxed">
@@ -1501,7 +1234,7 @@
     </div>
 
     <!-- ==================================================================== -->
-    <!-- 13. MODAL PENDAFTARAN SANTRI BARU (WHATSAPP & SHEETS)                -->
+    <!-- 13. MODAL PENDAFTARAN SANTRI BARU (WHATSAPP)                         -->
     <!-- ==================================================================== -->
     <div id="modal-daftar" class="hidden fixed inset-0 z-50 bg-arba-900/75 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full border border-arba-200 shadow-2xl overflow-hidden animate-fadeIn">
@@ -1561,25 +1294,25 @@
     </div>
 
     <!-- ==================================================================== -->
-    <!-- 14. MODAL PRATINJAU FILE KURIKULUM & DAFTAR ISI BUKU MODUL           -->
+    <!-- 14. MODAL PRATINJAU LANGSUNG DOKUMEN KURIKULUM & DAFTAR ISI MODUL    -->
     <!-- ==================================================================== -->
     <div id="modal-doc-preview" class="hidden fixed inset-0 z-50 bg-arba-900/80 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-3xl w-full border border-arba-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fadeIn">
+        <div class="bg-white rounded-3xl max-w-4xl w-full border border-arba-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-fadeIn">
             <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <h3 id="doc-preview-title" class="text-sm sm:text-base font-extrabold truncate">Pratinjau Dokumen</h3>
                     <p id="doc-preview-subtitle" class="text-[11px] text-arba-200 truncate">Rumah Tahfidz Al Arba</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <a id="doc-preview-download-btn" href="#" download target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#90ABD0] text-arba-900 text-xs font-extrabold hover:bg-arba-300 transition">
-                        <i class="fa-solid fa-download mr-1"></i> Unduh / Buka Tab Baru
+                    <a id="doc-preview-download-btn" href="#" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#90ABD0] text-arba-900 text-xs font-extrabold hover:bg-arba-300 transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Buka / Unduh Dokumen
                     </a>
                     <button type="button" onclick="closeModal('modal-doc-preview')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
             </div>
-            <div id="doc-preview-body" class="p-5 overflow-y-auto flex-grow bg-slate-100 flex items-center justify-center min-h-[340px]"></div>
+            <div id="doc-preview-body" class="p-4 sm:p-5 overflow-y-auto flex-grow bg-slate-100 flex items-center justify-center min-h-[380px]"></div>
         </div>
     </div>
 
@@ -1590,7 +1323,6 @@
         const SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec";
         const ADMIN_WHATSAPP_NUMBER = "6285722959656";
         const QUIZ_STORAGE_KEY = "alarba_murajaah_sessions_v2";
-        const KURIKULUM_DOCS_STORAGE_KEY = "alarba_kurikulum_docs_v1";
 
         // ==================================================================
         // A. MODAL & AKORDEON HELPER
@@ -1847,167 +1579,111 @@
         }
 
         // ==================================================================
-        // D. RUANG UPLOAD & PRATINJAU DOKUMEN KURIKULUM & DAFTAR ISI MODUL
+        // D. DOKUMEN KURIKULUM & MODUL (COMING SOON HINGGA DIUNGGAH ADMIN)
         // ==================================================================
-        let uploadedKurikulumDocs = {
+        const officialKurikulumDocs = {
             kurikulum: {
-                title: "Ringkasan Kurikulum Pembinaan Rumah Tahfidz Al Arba",
-                fileName: "Silabus_Kurikulum_Al_Arba_2026.pdf",
-                meta: "Standar Kurikulum Iqro', Tahsin, Tahfizh & Diniyyah Al Arba",
-                type: "default_kurikulum",
-                dataUrl: ""
+                title: "Ringkasan Kurikulum Pembinaan Al Arba",
+                url: ""
             },
             modul: {
                 title: "Lembaran Daftar Isi Buku Modul Penunjang",
-                fileName: "Daftar_Isi_Buku_Modul_Al_Arba.pdf",
-                meta: "Daftar Isi Modul Iqro' 1-6, Panduan Tajwid & Saku Doa Harian",
-                type: "default_modul",
-                dataUrl: ""
+                url: ""
             }
         };
 
-        function loadSavedKurikulumDocs() {
-            try {
-                const raw = localStorage.getItem(KURIKULUM_DOCS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed.kurikulum) uploadedKurikulumDocs.kurikulum = parsed.kurikulum;
-                    if (parsed.modul) uploadedKurikulumDocs.modul = parsed.modul;
-                }
-            } catch (e) {}
-            renderKurikulumDocCards();
-        }
+        function applyOfficialKurikulumDocs(mediaMap) {
+            const slots = [
+                { slot: "kurikulum", key: "doc_kurikulum", defaultTitle: "Ringkasan Kurikulum Pembinaan Al Arba" },
+                { slot: "modul", key: "doc_modul", defaultTitle: "Lembaran Daftar Isi Buku Modul Penunjang" }
+            ];
 
-        function persistKurikulumDocs() {
-            try {
-                localStorage.setItem(KURIKULUM_DOCS_STORAGE_KEY, JSON.stringify(uploadedKurikulumDocs));
-            } catch (e) {
-                alert("Ukuran file terlalu besar untuk penyimpanan lokal browser. Gunakan file di bawah 3 MB atau tempelkan Link Google Drive.");
-            }
-        }
+            slots.forEach(({ slot, key, defaultTitle }) => {
+                const rawUrl = mediaMap && mediaMap[key] ? String(mediaMap[key]).trim() : "";
+                officialKurikulumDocs[slot].url = rawUrl;
 
-        function renderKurikulumDocCards() {
-            ["kurikulum", "modul"].forEach(slot => {
-                const doc = uploadedKurikulumDocs[slot];
+                const badgeEl = document.getElementById("badge-status-" + slot);
+                const iconBox = document.getElementById("icon-box-" + slot);
                 const nameEl = document.getElementById("name-file-" + slot);
                 const metaEl = document.getElementById("meta-file-" + slot);
-                const badgeEl = document.getElementById("badge-status-" + slot);
-                if (nameEl) nameEl.innerText = doc.fileName;
-                if (metaEl) metaEl.innerText = doc.meta;
-                if (badgeEl) {
-                    const isCustom = !doc.type.startsWith("default_");
-                    badgeEl.innerText = isCustom ? "Terunggah" : "Standar Lembaga";
-                    badgeEl.className = isCustom
-                        ? "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
-                        : "px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold";
+                const btnEl = document.getElementById("btn-preview-" + slot);
+                const btnText = document.getElementById("btn-text-" + slot);
+
+                if (rawUrl) {
+                    if (badgeEl) {
+                        badgeEl.innerText = "Tersedia";
+                        badgeEl.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold";
+                    }
+                    if (iconBox) {
+                        iconBox.className = "w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0";
+                        iconBox.innerHTML = '<i class="fa-solid fa-file-circle-check"></i>';
+                    }
+                    if (nameEl) nameEl.innerText = defaultTitle;
+                    if (metaEl) metaEl.innerText = "Resmi diunggah oleh Admin • Siap dilihat langsung";
+                    if (btnEl) {
+                        btnEl.disabled = false;
+                        btnEl.className = "w-full py-2.5 px-3 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-xs";
+                    }
+                    if (btnText) btnText.innerText = "Lihat & Unduh Dokumen";
+                } else {
+                    if (badgeEl) {
+                        badgeEl.innerText = "Coming Soon";
+                        badgeEl.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
+                    }
+                    if (iconBox) {
+                        iconBox.className = "w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base shrink-0";
+                        iconBox.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+                    }
+                    if (nameEl) nameEl.innerText = defaultTitle;
+                    if (metaEl) metaEl.innerText = "Coming Soon — Dokumen sedang disiapkan oleh Admin";
+                    if (btnEl) {
+                        btnEl.disabled = true;
+                        btnEl.className = "w-full py-2.5 px-3 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed transition flex items-center justify-center gap-1.5";
+                    }
+                    if (btnText) btnText.innerText = "Coming Soon";
                 }
             });
         }
 
-        function handleUploadKurikulumDoc(event, slot) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const sizeKB = Math.round(file.size / 1024);
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                uploadedKurikulumDocs[slot] = {
-                    title: slot === "kurikulum" ? "Ringkasan Kurikulum Pembinaan" : "Lembaran Daftar Isi Buku Modul",
-                    fileName: file.name,
-                    meta: `Diunggah (${sizeKB} KB) • Tipe: ${file.type || "Dokumen"}`,
-                    type: file.type || "application/octet-stream",
-                    dataUrl: e.target.result
-                };
-                persistKurikulumDocs();
-                renderKurikulumDocCards();
-                previewUploadedDoc(slot);
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function promptDriveLinkDoc(slot) {
-            const label = slot === "kurikulum" ? "Ringkasan Kurikulum" : "Lembaran Daftar Isi Buku Modul";
-            const url = prompt(`Tempelkan tautan Google Drive untuk ${label}:`);
-            if (!url || !url.trim()) return;
-            const titleInput = prompt("Masukkan judul dokumen:", label) || label;
-
-            uploadedKurikulumDocs[slot] = {
-                title: label,
-                fileName: titleInput.trim(),
-                meta: "Tautan Google Drive Resmi • Klik Lihat / Unduh untuk membuka",
-                type: "external_link",
-                dataUrl: url.trim()
-            };
-            persistKurikulumDocs();
-            renderKurikulumDocCards();
+        function extractGoogleDriveId(url) {
+            const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (m1 && m1[1]) return m1[1];
+            const m2 = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+            if (m2 && m2[1]) return m2[1];
+            const m3 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (m3 && m3[1] && url.indexOf("drive.google.com") !== -1) return m3[1];
+            return "";
         }
 
         function previewUploadedDoc(slot) {
-            const doc = uploadedKurikulumDocs[slot];
-            if (!doc) return;
+            const doc = officialKurikulumDocs[slot];
+            if (!doc || !doc.url) return;
 
-            document.getElementById("doc-preview-title").innerText = doc.fileName;
-            document.getElementById("doc-preview-subtitle").innerText = doc.meta;
+            document.getElementById("doc-preview-title").innerText = doc.title;
+            document.getElementById("doc-preview-subtitle").innerText = "Dokumen Resmi Rumah Tahfidz Al Arba";
 
             const dlBtn = document.getElementById("doc-preview-download-btn");
             const bodyEl = document.getElementById("doc-preview-body");
+            const driveId = extractGoogleDriveId(doc.url);
 
-            if (doc.dataUrl && doc.type.startsWith("image/")) {
-                dlBtn.href = doc.dataUrl;
-                dlBtn.setAttribute("download", doc.fileName);
-                bodyEl.innerHTML = `<img src="${doc.dataUrl}" alt="${doc.fileName}" class="max-h-[70vh] w-auto rounded-2xl shadow-md border border-slate-200">`;
-            } else if (doc.dataUrl && doc.type === "application/pdf") {
-                dlBtn.href = doc.dataUrl;
-                dlBtn.setAttribute("download", doc.fileName);
-                bodyEl.innerHTML = `<iframe src="${doc.dataUrl}" class="w-full h-[65vh] rounded-xl border border-slate-300 bg-white"></iframe>`;
-            } else if (doc.type === "external_link" && doc.dataUrl) {
-                dlBtn.href = doc.dataUrl;
-                dlBtn.removeAttribute("download");
-                bodyEl.innerHTML = `
-                    <div class="text-center space-y-3 p-6 max-w-md bg-white rounded-2xl border border-arba-200">
-                        <i class="fa-brands fa-google-drive text-4xl text-arba-700"></i>
-                        <p class="text-sm font-extrabold text-arba-900">${doc.fileName}</p>
-                        <p class="text-xs text-slate-600">Dokumen tersimpan pada Google Drive. Klik tombol di bawah untuk membuka atau mengunduhnya.</p>
-                        <a href="${doc.dataUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-arba-900 text-white text-xs font-extrabold">
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[#90ABD0]"></i> Buka Dokumen di Google Drive
-                        </a>
-                    </div>
-                `;
+            if (driveId) {
+                const viewUrl = `https://drive.google.com/file/d/${driveId}/view`;
+                const previewUrl = `https://drive.google.com/file/d/${driveId}/preview`;
+                dlBtn.href = viewUrl;
+                bodyEl.innerHTML = `<iframe src="${previewUrl}" class="w-full h-[68vh] rounded-2xl border border-slate-300 bg-white" allow="autoplay"></iframe>`;
+            } else if (/\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(doc.url)) {
+                dlBtn.href = doc.url;
+                bodyEl.innerHTML = `<img src="${doc.url}" alt="${doc.title}" class="max-h-[70vh] w-auto rounded-2xl shadow-md border border-slate-200">`;
             } else {
-                // Pratinjau ringkasan standar jika belum ada file kustom diunggah
-                dlBtn.href = "#ruang-dokumen-kurikulum";
-                dlBtn.removeAttribute("download");
-                bodyEl.innerHTML = slot === "kurikulum"
-                    ? `
-                        <div class="bg-white p-6 rounded-2xl border border-arba-200 max-w-xl w-full space-y-3 text-xs text-slate-700">
-                            <h4 class="text-sm font-extrabold text-arba-900 border-b border-slate-100 pb-2">Ringkasan Kurikulum Standar Rumah Tahfidz Al Arba</h4>
-                            <ul class="space-y-2 list-disc list-inside">
-                                <li><strong>Level 1 (Iqro' Dasar):</strong> Pengenalan huruf hijaiyah berharakat, mad thabi'i, tanwin, dan hafalan surat pendek An-Nas s.d. Ad-Dhuha.</li>
-                                <li><strong>Level 2 (Tahsin &amp; Tajwid):</strong> Makharijul huruf, sifatul huruf, hukum nun sukun/tanwin, mim sukun, serta tilawah Juz 30 &amp; Juz 29.</li>
-                                <li><strong>Level 3 (Tahfizh Mutqin):</strong> Setoran ziyadah harian, muraja'ah berpasangan, dan Ujian Tasmi' 1 juz sekali duduk.</li>
-                                <li><strong>Materi Diniyyah &amp; Adab:</strong> Hafalan doa harian, bacaan shalat, dan aqidah dasar anak.</li>
-                            </ul>
-                        </div>
-                    `
-                    : `
-                        <div class="bg-white p-6 rounded-2xl border border-arba-200 max-w-xl w-full space-y-3 text-xs text-slate-700">
-                            <h4 class="text-sm font-extrabold text-arba-900 border-b border-slate-100 pb-2">Daftar Isi Buku Modul Penunjang Santri</h4>
-                            <ol class="space-y-2 list-decimal list-inside">
-                                <li><strong>Bab I:</strong> Panduan Makharijul Huruf &amp; Sifat Huruf Hijaiyah</li>
-                                <li><strong>Bab II:</strong> Ringkasan Hukum Tajwid Praktis &amp; Contoh Ayat</li>
-                                <li><strong>Bab III:</strong> Tabel Target Hafalan Juz 30, Juz 29 &amp; Juz 28</li>
-                                <li><strong>Bab IV:</strong> Kumpulan Doa Harian &amp; Dzikir Setelah Shalat</li>
-                                <li><strong>Lampiran:</strong> Lembar Kontrol Mutaba'ah Harian Santri</li>
-                            </ol>
-                        </div>
-                    `;
+                dlBtn.href = doc.url;
+                bodyEl.innerHTML = `<iframe src="${doc.url}" class="w-full h-[68vh] rounded-2xl border border-slate-300 bg-white"></iframe>`;
             }
 
             openModal("modal-doc-preview");
         }
 
         // ==================================================================
-        // E. KUIS MURAJA'AH (LEVEL 1-3 + TIMER 5 MENIT) & LIVE LEADERBOARD
+        // E. KUIS MURAJA'AH SEDERHANA (ANONIM) & LEADERBOARD SANTRI LOGIN
         // ==================================================================
         const PUB_QUIZ_LIMIT_SEC = 300;
         let pubQuizJuz = "30";
@@ -2021,6 +1697,41 @@
         let pubTimerRef = null;
         let pubStartEpoch = 0;
         let serverLeaderboardCache = [];
+
+        function getLoggedInSantriSession() {
+            try {
+                const u = JSON.parse(sessionStorage.getItem("userSession") || "null");
+                if (!u || !u.role) return null;
+                const r = String(u.role).toLowerCase();
+                if (r.includes("wali") || r.includes("santri")) return u;
+            } catch (e) {}
+            return null;
+        }
+
+        function updateQuizUserModeIndicator() {
+            const santriUser = getLoggedInSantriSession();
+            const badge = document.getElementById("pquiz-mode-user-badge");
+            const note = document.getElementById("pquiz-setup-note");
+
+            if (santriUser) {
+                const nama = santriUser.nama || santriUser.username || "Santri";
+                if (badge) {
+                    badge.className = "px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold";
+                    badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Santri: ${nama}`;
+                }
+                if (note) {
+                    note.innerHTML = `<i class="fa-solid fa-trophy text-amber-500 mr-1"></i> Anda login sebagai <strong>${nama}</strong>. Nilai dan waktu pengerjaan akan otomatis dicatat ke Leaderboard.`;
+                }
+            } else {
+                if (badge) {
+                    badge.className = "px-3 py-1 rounded-xl bg-arba-50 border border-arba-200 text-arba-900 text-[11px] font-extrabold";
+                    badge.innerHTML = `<i class="fa-solid fa-user-secret text-[#90ABD0] mr-1"></i> Latihan Anonim`;
+                }
+                if (note) {
+                    note.innerHTML = `<i class="fa-solid fa-circle-info text-[#90ABD0] mr-1"></i> Anda berlatih secara <strong>anonim</strong> (skor tidak masuk peringkat). <button type="button" onclick="openModal('modal-login')" class="font-extrabold text-arba-900 underline">Login Santri</button> untuk menyimpan rekor capaian.`;
+                }
+            }
+        }
 
         function getLevelTitle(lvl) {
             if (Number(lvl) === 1) return "Level 1 (Dasar)";
@@ -2272,7 +1983,7 @@
             }
 
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-play text-[#90ABD0]"></i> <span>Mulai Kuis (05:00)</span>';
+            btn.innerHTML = '<i class="fa-solid fa-play text-[#90ABD0]"></i> <span>Mulai Latihan (05:00)</span>';
 
             if (!pubQuestions || pubQuestions.length === 0) {
                 alertEl.innerText = "Gagal memuat soal dari server Al-Qur'an. Pastikan koneksi internet stabil lalu coba kembali.";
@@ -2352,7 +2063,7 @@
 
             const nextBtn = document.getElementById("btn-pquiz-next");
             nextBtn.disabled = (chosen === null);
-            document.getElementById("btn-pquiz-next-text").innerText = (pubCurrentIdx === total - 1) ? "Selesai & Simpan Skor" : "Soal Berikutnya";
+            document.getElementById("btn-pquiz-next-text").innerText = (pubCurrentIdx === total - 1) ? "Selesai & Lihat Hasil" : "Soal Berikutnya";
         }
 
         function selectPubQuizOption(optIdx) {
@@ -2391,48 +2102,70 @@
                 else mistakes.push({ num: idx + 1, hint: q.hint, userAns: ans || "(Tidak dijawab)", correctDetail: q.correctDetail });
             });
 
-            // Simpan ke penyimpanan terpadu QUIZ_STORAGE_KEY agar sinkron dengan Walisantri.html
-            let sessionUser = null;
-            try { sessionUser = JSON.parse(sessionStorage.getItem("userSession") || "null"); } catch (e) {}
+            // HANYA simpan skor & tampilkan di Leaderboard jika dikerjakan oleh Santri yang Login
+            const santriUser = getLoggedInSantriSession();
+            const statusBanner = document.getElementById("pquiz-save-status-banner");
 
-            const inputName = (document.getElementById("pub-quiz-participant-name").value || "").trim();
-            const participantName = inputName || (sessionUser && sessionUser.nama) || "Santri Tamu Al Arba";
-            const participantId = (sessionUser && (sessionUser.relasiId || sessionUser.username)) || ("PUB-" + participantName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12));
+            if (santriUser) {
+                const santriName = santriUser.nama || santriUser.username || "Santri Al Arba";
+                const santriId = santriUser.relasiId || santriUser.username || "SANTRI";
+                const now = new Date();
+                const tglStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-            const now = new Date();
-            const tglStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+                const newRec = {
+                    idSantri: santriId,
+                    namaSantri: santriName,
+                    kelas: santriUser.kelas || "Santri Al Arba",
+                    juz: String(pubQuizJuz),
+                    level: Number(pubQuizLevel),
+                    mode: String(pubQuizMode),
+                    benar: correct,
+                    total: pubQuestions.length,
+                    waktuDetik: elapsedSec,
+                    tanggal: tglStr,
+                    timestamp: Date.now()
+                };
 
-            const newRec = {
-                idSantri: participantId,
-                namaSantri: participantName,
-                kelas: sessionUser ? "Santri Al Arba" : "Peserta Umum",
-                juz: String(pubQuizJuz),
-                level: Number(pubQuizLevel),
-                mode: String(pubQuizMode),
-                benar: correct,
-                total: pubQuestions.length,
-                waktuDetik: elapsedSec,
-                tanggal: tglStr,
-                timestamp: Date.now()
-            };
+                try {
+                    const existing = JSON.parse(localStorage.getItem(QUIZ_STORAGE_KEY) || "[]");
+                    existing.push(newRec);
+                    localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(existing));
+                } catch (e) {}
 
-            try {
-                const existing = JSON.parse(localStorage.getItem(QUIZ_STORAGE_KEY) || "[]");
-                existing.push(newRec);
-                localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(existing));
-            } catch (e) {}
+                document.getElementById("pub-lb-filter-juz").value = String(pubQuizJuz);
+                document.getElementById("pub-lb-filter-level").value = String(pubQuizLevel);
+                renderPublicLeaderboard();
 
-            // Sinkronkan filter Leaderboard ke kategori yang baru dikerjakan
-            document.getElementById("pub-lb-filter-juz").value = String(pubQuizJuz);
-            document.getElementById("pub-lb-filter-level").value = String(pubQuizLevel);
-            renderPublicLeaderboard();
+                if (statusBanner) {
+                    statusBanner.className = "p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between gap-2.5";
+                    statusBanner.innerHTML = `
+                        <span>
+                            <i class="fa-solid fa-circle-check mr-1"></i>
+                            <strong>Tercatat Otomatis!</strong> Hasil capaian <strong>${santriName}</strong> telah disimpan dan diperbarui di Leaderboard.
+                        </span>
+                    `;
+                }
+            } else {
+                // Mode Anonim: tidak disimpan ke Leaderboard
+                if (statusBanner) {
+                    statusBanner.className = "p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5";
+                    statusBanner.innerHTML = `
+                        <span>
+                            <i class="fa-solid fa-user-secret mr-1"></i>
+                            <strong>Mode Latihan Anonim:</strong> Hasil latihan ini tidak disimpan ke Leaderboard. Masuk sebagai santri untuk mencatat capaian resmi.
+                        </span>
+                        <button type="button" onclick="openModal('modal-login')" class="px-3.5 py-2 rounded-xl bg-arba-900 text-white text-[11px] font-extrabold shrink-0 hover:bg-arba-800 transition">
+                            Login Santri
+                        </button>
+                    `;
+                }
+            }
 
-            // Tampilkan Hasil
             document.getElementById("pub-quiz-active").classList.add("hidden");
             document.getElementById("pub-quiz-result").classList.remove("hidden");
             document.getElementById("pquiz-res-cat").innerText = `Juz ${pubQuizJuz === "all" ? "Campuran" : pubQuizJuz} • ${getLevelTitle(pubQuizLevel)}`;
-            document.getElementById("pquiz-res-title").innerText = isTimeOut ? "Waktu 5 Menit Habis!" : "Alhamdulillah, Sesi Selesai!";
-            document.getElementById("pquiz-res-sub").innerText = `${participantName} • Benar ${correct}/${pubQuestions.length} • Waktu ${formatSecMMSS(elapsedSec)}`;
+            document.getElementById("pquiz-res-title").innerText = isTimeOut ? "Waktu 5 Menit Habis!" : "Alhamdulillah, Latihan Selesai!";
+            document.getElementById("pquiz-res-sub").innerText = `Benar ${correct}/${pubQuestions.length} • Waktu ${formatSecMMSS(elapsedSec)}`;
             document.getElementById("pquiz-res-score").innerText = `${correct}/${pubQuestions.length}`;
             document.getElementById("pquiz-res-time").innerText = formatSecMMSS(elapsedSec);
 
@@ -2452,12 +2185,13 @@
 
         function resetPubQuizToSetup() {
             stopPubCountdown();
+            updateQuizUserModeIndicator();
             document.getElementById("pub-quiz-active").classList.add("hidden");
             document.getElementById("pub-quiz-result").classList.add("hidden");
             document.getElementById("pub-quiz-setup").classList.remove("hidden");
         }
 
-        // Leaderboard Real-Time Seluruh Santri (Selaras dengan Walisantri.html)
+        // Leaderboard Real-Time Khusus Santri Login (Selaras dengan Walisantri.html)
         function renderPublicLeaderboard() {
             const juzVal = document.getElementById("pub-lb-filter-juz").value;
             const lvlVal = Number(document.getElementById("pub-lb-filter-level").value);
@@ -2472,14 +2206,17 @@
             const filtered = [];
 
             combined.forEach(item => {
+                // Abaikan entri tanpa ID santri resmi
+                if (!item.idSantri || String(item.idSantri).startsWith("PUB-")) return;
                 if (String(item.juz) !== String(juzVal) || Number(item.level) !== lvlVal) return;
+
                 const sig = `${item.idSantri}-${item.benar}-${item.waktuDetik}-${item.timestamp || item.tanggal}`;
                 if (seen.has(sig)) return;
                 seen.add(sig);
                 filtered.push({
-                    idSantri: String(item.idSantri || "-"),
+                    idSantri: String(item.idSantri),
                     namaSantri: String(item.namaSantri || "Santri"),
-                    kelas: String(item.kelas || "-"),
+                    kelas: String(item.kelas || "Santri Al Arba"),
                     benar: Number(item.benar || 0),
                     total: Number(item.total || 10),
                     waktuDetik: Number(item.waktuDetik || 300),
@@ -2488,17 +2225,15 @@
                 });
             });
 
-            // Urutkan: 1. Benar Terbanyak (desc), 2. Waktu Tercepat (asc)
             filtered.sort((a, b) => {
                 if (b.benar !== a.benar) return b.benar - a.benar;
                 if (a.waktuDetik !== b.waktuDetik) return a.waktuDetik - b.waktuDetik;
                 return a.timestamp - b.timestamp;
             });
 
-            // Ambil skor terbaik per santri
             const bestMap = {};
             filtered.forEach(row => {
-                const key = row.idSantri.replace(/\s+/g, "") || row.namaSantri.toLowerCase();
+                const key = row.idSantri.replace(/\s+/g, "");
                 if (!bestMap[key]) bestMap[key] = row;
             });
 
@@ -2509,7 +2244,7 @@
 
             const tbody = document.getElementById("tbody-public-leaderboard");
             if (ranking.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada catatan skor pada kategori Juz &amp; Level ini.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada catatan skor santri pada kategori Juz &amp; Level ini.</td></tr>';
                 return;
             }
 
@@ -2562,19 +2297,24 @@
         }
 
         // ==================================================================
-        // F. SINKRONISASI GAMBAR HOMEPAGE DARI GOOGLE SHEETS
+        // F. SINKRONISASI MEDIA HOMEPAGE & DOKUMEN KURIKULUM DARI SHEETS
         // ==================================================================
         function syncHomepageMediaFromSheets() {
             fetch(SCRIPT_WEBAPP_URL + "?action=getHomepageMedia", { method: "GET", redirect: "follow", cache: "no-store" })
                 .then(r => r.ok ? r.json() : null)
                 .then(json => {
                     if (!json || !json.media) return;
+
+                    // 1. Terapkan foto ke elemen bertanda data-media-key
                     document.querySelectorAll("[data-media-key]").forEach(img => {
                         const key = img.getAttribute("data-media-key");
                         if (key && json.media[key]) {
                             img.src = json.media[key];
                         }
                     });
+
+                    // 2. Perbarui status Dokumen Kurikulum & Daftar Isi Modul (Coming Soon vs Tersedia)
+                    applyOfficialKurikulumDocs(json.media);
                 })
                 .catch(() => {});
         }
@@ -2667,20 +2407,16 @@
             renderHeroSlide(0);
             setInterval(nextHeroSlide, 6500);
 
-            loadSavedKurikulumDocs();
+            updateQuizUserModeIndicator();
             syncHomepageMediaFromSheets();
 
             refreshPublicLeaderboardData(false);
-            // Auto-refresh Leaderboard setiap 15 detik agar selalu terbarui
             setInterval(() => refreshPublicLeaderboardData(false), 15000);
         });
 
-        // Dengarkan perubahan localStorage dari tab Walisantri.html secara instan
         window.addEventListener("storage", (e) => {
             if (e.key === QUIZ_STORAGE_KEY) {
                 renderPublicLeaderboard();
-            } else if (e.key === KURIKULUM_DOCS_STORAGE_KEY) {
-                loadSavedKurikulumDocs();
             }
         });
     </script>
