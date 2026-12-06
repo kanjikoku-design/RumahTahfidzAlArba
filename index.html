@@ -172,11 +172,13 @@
             <!-- Brand Logo & Nama Lembaga -->
             <a href="#beranda" onclick="activateNavLink(this, 'beranda')" class="flex items-center gap-2.5 shrink-0 group">
                 <div class="w-10 h-10 rounded-2xl bg-arba-900 text-white flex items-center justify-center shadow-sm overflow-hidden border border-arba-300/60 group-hover:scale-105 transition">
-                    <img id="nav-logo" 
-                    src="assets/logo_lembaga.png" 
-                    alt="Logo Rumah Tahfidz Al Arba" 
-                    class="h-11 w-auto object-contain">
-                    <i data-media-fallback="assets/logo_lembaga.png" class="fa-solid fa-book-quran text-arba-300 text-lg"></i>
+                    <img
+                        data-media-slot="logo_lembaga"
+                        src=""
+                        alt="Logo Rumah Tahfidz Al Arba"
+                        class="hidden w-full h-full object-cover"
+                    >
+                    <i data-media-fallback="logo_lembaga" class="fa-solid fa-book-quran text-arba-300 text-lg"></i>
                 </div>
                 <div class="leading-tight whitespace-nowrap">
                     <span class="block text-sm sm:text-base font-extrabold text-arba-950 tracking-tight">Rumah Tahfidz</span>
