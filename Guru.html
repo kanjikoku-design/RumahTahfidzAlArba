@@ -168,60 +168,61 @@
     <!-- ===================================================================== -->
     <section id="panel-input" class="space-y-6">
 
-      <!-- Kartu A: Kontrol Pertemuan (Tanggal, Kelas Ampuan & Absen Masuk Guru) -->
-      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-5">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+<!-- Kartu A: Kontrol Pertemuan (Tanggal, Kelas Ampuan & Absen Masuk Guru) -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-4 sm:p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
 
           <!-- Pilih Tanggal -->
-          <div class="md:col-span-3">
-            <label for="inputTanggal" class="block text-xs font-extrabold text-navy-800 uppercase tracking-wide mb-1.5">
-              <i class="fa-regular fa-calendar mr-1 text-dust-600"></i>Tanggal Pertemuan
+          <div class="lg:col-span-3">
+            <label for="inputTanggal" class="block text-[11px] font-extrabold text-navy-800 uppercase tracking-wider mb-1.5">
+              <i class="fa-regular fa-calendar mr-1.5 text-dust-600"></i>Tanggal Pertemuan
             </label>
             <input type="date" id="inputTanggal" onchange="muatDataSesiTerpilih(true)"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-navy-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-dust-500" />
+              class="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-xs sm:text-sm font-bold text-navy-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-dust-500 transition" />
           </div>
 
-          <!-- Pilih Kelas Ampuan (Terkunci Sesuai Data_Pengguna Kolom G) -->
-          <div class="md:col-span-4">
-            <label for="selectKelas" class="block text-xs font-extrabold text-navy-800 uppercase tracking-wide mb-1.5">
-              <i class="fa-solid fa-chalkboard-user mr-1 text-dust-600"></i>Kelas / Halaqah Ampuan
+          <!-- Pilih Kelas Ampuan -->
+          <div class="lg:col-span-4">
+            <label for="selectKelas" class="block text-[11px] font-extrabold text-navy-800 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-chalkboard-user mr-1.5 text-dust-600"></i>Kelas / Halaqah Ampuan
             </label>
             <select id="selectKelas" onchange="onGantiKelas()"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-navy-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-dust-500">
+              class="w-full h-11 rounded-xl border border-slate-300 px-3.5 text-xs sm:text-sm font-bold text-navy-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-dust-500 transition">
               <option value="">Memuat kelas ampuan...</option>
             </select>
           </div>
 
           <!-- Status Kehadiran Guru & Tombol Absen Masuk -->
-          <div class="md:col-span-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-dust-50/80 border border-dust-200 rounded-xl p-3">
-            <div>
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Presensi Pengajar</p>
-              <p id="statusAbsenGuru" class="text-xs sm:text-sm font-extrabold text-navy-800 mt-0.5">
-                <i class="fa-regular fa-clock mr-1 text-dust-600"></i>Belum Absen Masuk
-              </p>
-              <div class="mt-1.5">
-                <span id="badgeStatusSesi" class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">
-                  Status: Belum Dibuka
-                </span>
+          <div class="lg:col-span-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-dust-50/90 border border-dust-200 rounded-xl px-4 py-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Presensi Pengajar</span>
+                  <span id="badgeStatusSesi" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                    Status: Belum Dibuka
+                  </span>
+                </div>
+                <p id="statusAbsenGuru" class="text-xs sm:text-sm font-extrabold text-navy-800 mt-1 truncate">
+                  <i class="fa-regular fa-clock mr-1 text-dust-600"></i>Belum Absen Masuk
+                </p>
               </div>
-            </div>
 
-            <button type="button" id="btnAbsenGuru" onclick="prosesAbsenMasukGuru()"
-              class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
-              <i class="fa-solid fa-fingerprint"></i>
-              <span>Absen Masuk Guru</span>
-            </button>
+              <button type="button" id="btnAbsenGuru" onclick="prosesAbsenMasukGuru()"
+                class="h-10 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-xs transition inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-fingerprint"></i>
+                <span>Absen Masuk Guru</span>
+              </button>
+            </div>
           </div>
 
         </div>
 
         <!-- Pemberitahuan Jika Data Tanggal Ini Pernah Tersimpan -->
-        <div id="existingDataAlert" class="hidden mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs font-semibold text-amber-800 flex items-center gap-2">
-          <i class="fa-solid fa-circle-info text-amber-600 text-sm"></i>
+        <div id="existingDataAlert" class="hidden mt-3.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-semibold text-amber-800 flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-amber-600 text-sm shrink-0"></i>
           <span>Data pertemuan pada tanggal dan kelas ini sudah tercatat. Anda dapat memperbarui lalu menyimpan ulang (data lama akan otomatis diperbarui tanpa duplikat).</span>
         </div>
       </div>
-
       <!-- Kartu B: Tabel Input Presensi & Mutaba'ah Harian Santri -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden">
 
@@ -1236,18 +1237,36 @@
       }
     }
 
+    function normalisasiJam(rawJam) {
+      if (!rawJam) return "";
+      const str = String(rawJam).trim();
+      if (str.endsWith("Z")) {
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+          return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        }
+      }
+      const match = str.match(/(\d{1,2}):(\d{2})/);
+      if (match) {
+        return `${match[1].padStart(2, "0")}:${match[2]}`;
+      }
+      return str;
+    }
+
     function perbaruiTampilanStatusSesi(sesiInfo) {
       const statusGuruEl = document.getElementById("statusAbsenGuru");
       const badgeSesiEl = document.getElementById("badgeStatusSesi");
       const btnAbsenEl = document.getElementById("btnAbsenGuru");
 
-      if (sesiInfo && sesiInfo.jamMasukGuru) {
+      const jamBersih = sesiInfo ? normalisasiJam(sesiInfo.jamMasukGuru) : "";
+
+      if (jamBersih) {
         if (statusGuruEl) {
-          statusGuruEl.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Hadir Pukul ${escapeHtml(sesiInfo.jamMasukGuru)} WIB</span>`;
+          statusGuruEl.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Hadir Pukul ${escapeHtml(jamBersih)} WIB</span>`;
         }
         if (btnAbsenEl) {
-          btnAbsenEl.innerHTML = `<i class="fa-solid fa-check"></i><span>Tercatat (${escapeHtml(sesiInfo.jamMasukGuru)})</span>`;
-          btnAbsenEl.className = "px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer";
+          btnAbsenEl.innerHTML = `<i class="fa-solid fa-check"></i><span>Tercatat (${escapeHtml(jamBersih)})</span>`;
+          btnAbsenEl.className = "h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap cursor-pointer";
         }
       } else {
         if (statusGuruEl) {
@@ -1255,25 +1274,24 @@
         }
         if (btnAbsenEl) {
           btnAbsenEl.innerHTML = `<i class="fa-solid fa-fingerprint"></i><span>Absen Masuk Guru</span>`;
-          btnAbsenEl.className = "px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer";
+          btnAbsenEl.className = "h-10 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-xs transition inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap cursor-pointer";
         }
       }
 
       const st = sesiInfo && sesiInfo.status ? String(sesiInfo.status).trim() : "";
       if (badgeSesiEl) {
         if (st.toLowerCase() === "finalized") {
-          badgeSesiEl.className = "px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300";
+          badgeSesiEl.className = "inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap";
           badgeSesiEl.innerHTML = '<i class="fa-solid fa-lock mr-1"></i>Status: Finalized';
         } else if (st.toLowerCase() === "draft") {
-          badgeSesiEl.className = "px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300";
+          badgeSesiEl.className = "inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap";
           badgeSesiEl.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i>Status: Draft';
         } else {
-          badgeSesiEl.className = "px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200";
+          badgeSesiEl.className = "inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap";
           badgeSesiEl.innerText = "Status: Belum Dibuka";
         }
       }
     }
-
     async function prosesAbsenMasukGuru() {
       const tanggal = (document.getElementById("inputTanggal")?.value || getTanggalHariIniWIB()).trim();
       const kelas = APP_STATE.kelasAktif;
