@@ -172,12 +172,10 @@
             <!-- Brand Logo & Nama Lembaga -->
             <a href="#beranda" onclick="activateNavLink(this, 'beranda')" class="flex items-center gap-2.5 shrink-0 group">
                 <div class="w-10 h-10 rounded-2xl bg-arba-900 text-white flex items-center justify-center shadow-sm overflow-hidden border border-arba-300/60 group-hover:scale-105 transition">
-                    <img
-                        data-media-slot="logo_lembaga"
-                        src=""
-                        alt="Logo Rumah Tahfidz Al Arba"
-                        class="hidden w-full h-full object-cover"
-                    >
+                    <img id="nav-logo" 
+                    src="assets/logo_lembaga.png" 
+                    alt="Logo Rumah Tahfidz Al Arba" 
+                    class="h-11 w-auto object-contain">
                     <i data-media-fallback="logo_lembaga" class="fa-solid fa-book-quran text-arba-300 text-lg"></i>
                 </div>
                 <div class="leading-tight whitespace-nowrap">
@@ -813,7 +811,9 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 <div class="rounded-3xl overflow-hidden aspect-[4/3] bg-arba-200 border border-slate-200 shadow-xs">
-                    <img data-media-slot="kegiatan_1" src="https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=700&q=80" alt="Kegiatan 1" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                    <img data-media-slot="kegiatan_1" 
+                    src="https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=700&q=80" alt="Kegiatan 1" 
+                    class="w-full h-full object-cover hover:scale-105 transition duration-500">
                 </div>
                 <div class="rounded-3xl overflow-hidden aspect-[4/3] bg-arba-200 border border-slate-200 shadow-xs">
                     <img data-media-slot="kegiatan_2" src="https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=700&q=80" alt="Kegiatan 2" class="w-full h-full object-cover hover:scale-105 transition duration-500">
