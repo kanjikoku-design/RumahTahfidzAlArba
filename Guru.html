@@ -584,11 +584,8 @@
     &copy; 2026 <strong>Rumah Tahfidz Al Arba</strong> &bull; Sistem Informasi Akademik & Mutaba'ah Santri
   </footer>
 
-  <!-- =======================================================================
-       SCRIPT UTAMA PORTAL GURU (KONEKTOR 3 LAPIS + DATABASE SURAT & IQRA)
-       ======================================================================= -->
-  <script>
-    // URL Deployment Google Apps Script (/exec) Default
+ <script>
+    // TEMPELKAN URL /exec HASIL DEPLOYMENT TERBARU ANDA DI SINI (SAMA DENGAN index.html):
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec";
 
     // Daftar Pilihan IQRA 1 - 6
@@ -662,7 +659,6 @@
       { no: 113, nama: "Al-Falaq", ayat: 5 }, { no: 114, nama: "An-Nas", ayat: 6 }
     ];
 
-    // State Global Aplikasi Guru
     const APP_STATE = {
       user: null,
       kelasAmpuanList: [],
@@ -677,11 +673,14 @@
     };
 
     // =========================================================================
-    // KONEKTOR 3 LAPIS KE GOOGLE APPS SCRIPT (NATIVE + FETCH + JSONP ANTI-CORS)
+    // KONEKTOR API KE CODE.GS (MENDUKUNG APPS SCRIPT, FETCH & JSONP)
     // =========================================================================
     function getActiveGasUrl() {
       const saved = localStorage.getItem("ALARBA_GAS_URL");
-      return (saved && saved.trim().startsWith("https://")) ? saved.trim() : DEFAULT_GAS_URL;
+      if (saved && saved.trim().startsWith("https://script.google.com/")) {
+        return saved.trim();
+      }
+      return DEFAULT_GAS_URL;
     }
 
     function updateSyncBadge(status, labelText) {
@@ -699,9 +698,9 @@
       }
     }
 
-    function callBackendApi(actionName, paramsObj = {}, methodType = "GET") {
+    function callApiRoute(actionName, paramsObj = {}, gsArgsArray = null) {
       return new Promise((resolve, reject) => {
-        // JALUR 1: Berjalan langsung di dalam iframe Google Apps Script
+        // JALUR 1: Native google.script.run jika dibuka di iframe Apps Script
         if (typeof google !== "undefined" && google.script && google.script.run) {
           const runner = google.script.run
             .withSuccessHandler(res => {
@@ -709,86 +708,76 @@
               resolve(res);
             })
             .withFailureHandler(err => {
-              updateSyncBadge("error");
               reject(new Error(err && err.message ? err.message : String(err)));
             });
 
           if (typeof runner[actionName] === "function") {
-            runner[actionName](paramsObj);
+            runner[actionName].apply(runner, gsArgsArray || []);
             return;
           }
         }
 
-        // JALUR 2 & 3: Berjalan dari Vercel / Domain Eksternal
+        // JALUR 2 & 3: Berjalan di Vercel / Domain Eksternal
         const baseUrl = getActiveGasUrl();
-        const queryParams = new URLSearchParams();
-        queryParams.set("action", actionName);
-        Object.keys(paramsObj || {}).forEach(k => {
-          const val = paramsObj[k];
-          queryParams.set(k, typeof val === "object" ? JSON.stringify(val) : String(val ?? ""));
+        if (!baseUrl || baseUrl.includes("GANTI_DENGAN_ID")) {
+          updateSyncBadge("error", "URL /exec Belum Diatur (Klik di sini)");
+          reject(new Error("URL Web App (/exec) belum dipasang. Klik tombol status di header untuk memasukkan URL /exec Anda."));
+          return;
+        }
+
+        const qs = new URLSearchParams();
+        qs.set("action", actionName);
+        Object.keys(paramsObj || {}).forEach(key => {
+          const val = paramsObj[key];
+          if (val !== undefined && val !== null) {
+            qs.set(key, typeof val === "object" ? JSON.stringify(val) : String(val));
+          }
         });
 
-        const fullUrl = baseUrl + (baseUrl.includes("?") ? "&" : "?") + queryParams.toString();
+        const fullUrl = baseUrl + (baseUrl.includes("?") ? "&" : "?") + qs.toString();
 
-        const panggilJsonpFallback = () => {
-          const cbName = "__alArbaGuruCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-          const scriptEl = document.createElement("script");
+        const runJsonp = () => {
+          const cbName = "__alArbaCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+          const script = document.createElement("script");
           const timer = setTimeout(() => {
             delete window[cbName];
-            scriptEl.remove();
-            updateSyncBadge("error");
-            reject(new Error("Timeout koneksi ke server Apps Script (15 detik)."));
+            script.remove();
+            updateSyncBadge("error", "Timeout Server (Klik Cek URL)");
+            reject(new Error("Waktu koneksi ke Google Apps Script habis (15 detik)."));
           }, 15000);
 
-          window[cbName] = (data) => {
+          window[cbName] = (response) => {
             clearTimeout(timer);
             delete window[cbName];
-            scriptEl.remove();
+            script.remove();
             updateSyncBadge("connected");
-            resolve(data);
+            resolve(response);
           };
 
-          scriptEl.onerror = () => {
+          script.onerror = () => {
             clearTimeout(timer);
             delete window[cbName];
-            scriptEl.remove();
-            updateSyncBadge("error");
-            reject(new Error("Server Apps Script tidak merespons. Pastikan deployment berstatus 'Anyone'."));
+            script.remove();
+            updateSyncBadge("error", "Gagal Terhubung (Klik Cek URL)");
+            reject(new Error("Tidak dapat terhubung ke Apps Script. Pastikan URL /exec benar dan akses Web App disetel ke 'Anyone'."));
           };
 
-          scriptEl.src = fullUrl + "&callback=" + cbName;
-          document.body.appendChild(scriptEl);
+          script.src = fullUrl + "&callback=" + cbName;
+          document.body.appendChild(script);
         };
 
-        // Coba HTTP Fetch terlebih dahulu
-        const fetchOptions = (methodType === "POST")
-          ? {
-              method: "POST",
-              redirect: "follow",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: actionName, ...paramsObj })
-            }
-          : {
-              method: "GET",
-              redirect: "follow",
-              cache: "no-store"
-            };
-
-        const targetFetchUrl = (methodType === "POST") ? baseUrl : fullUrl;
-
-        fetch(targetFetchUrl, fetchOptions)
-          .then(resp => {
-            if (!resp.ok) throw new Error("HTTP " + resp.status);
-            return resp.text();
+        fetch(fullUrl, { method: "GET", redirect: "follow", cache: "no-store" })
+          .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
           })
           .then(txt => {
-            const parsed = JSON.parse(txt);
+            const data = JSON.parse(txt);
             updateSyncBadge("connected");
-            resolve(parsed);
+            resolve(data);
           })
           .catch(() => {
-            // Jika terkena CORS atau redirect browser, otomatis beralih ke JSONP
-            panggilJsonpFallback();
+            runJsonp();
           });
       });
     }
@@ -832,15 +821,14 @@
       try {
         await muatSemuaDataGuru(false);
         fb.className = "rounded-xl p-3 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 block";
-        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> Berhasil terhubung! Data santri dan kelas telah dimuat.';
-        setTimeout(() => tutupModalConfigUrl(), 1100);
+        fb.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> Berhasil terhubung! Data santri dan halaqah berhasil dimuat.';
+        setTimeout(() => tutupModalConfigUrl(), 1000);
       } catch (err) {
         fb.className = "rounded-xl p-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 block";
         fb.innerText = "Gagal terhubung: " + err.message;
       }
     }
 
-    // Utilitas Loading & Toast
     function showLoading(msg) {
       const ov = document.getElementById("loadingOverlay");
       const tx = document.getElementById("loadingText");
@@ -883,32 +871,6 @@
         setTimeout(() => el.remove(), 300);
       }, 3600);
     }
-    // =========================================================================
-    // ADAPTER KOMPATIBILITAS BACKEND (MENDUKUNG VERCEL & APPS SCRIPT SEKALIGUS)
-    // =========================================================================
-    function panggilFungsiAppsScript(namaFungsi, argsArray, paramsObj) {
-      return new Promise((resolve, reject) => {
-        if (typeof google !== "undefined" && google.script && google.script.run) {
-          const runner = google.script.run
-            .withSuccessHandler(res => {
-              updateSyncBadge("connected");
-              resolve(res);
-            })
-            .withFailureHandler(err => {
-              reject(new Error(err && err.message ? err.message : String(err)));
-            });
-
-          if (typeof runner[namaFungsi] === "function") {
-            runner[namaFungsi].apply(runner, argsArray || []);
-            return;
-          }
-        }
-
-        callBackendApi(namaFungsi, paramsObj || {}, "GET")
-          .then(resolve)
-          .catch(reject);
-      });
-    }
 
     // =========================================================================
     // INISIALISASI HALAMAN & IDENTITAS PENGAJAR
@@ -932,7 +894,6 @@
       if (inputTgl && !inputTgl.value) {
         inputTgl.value = todayStr;
       }
-
       const [tahunNow, bulanNow] = todayStr.split("-");
       const selTahun = document.getElementById("filterTahunRanking");
       const selBulan = document.getElementById("filterBulanRanking");
@@ -944,9 +905,7 @@
       let userObj = null;
       try {
         const rawSession = sessionStorage.getItem("userSession");
-        if (rawSession) {
-          userObj = JSON.parse(rawSession);
-        }
+        if (rawSession) userObj = JSON.parse(rawSession);
       } catch (e) {
         userObj = null;
       }
@@ -955,20 +914,19 @@
       const paramU = (urlParams.get("u") || "").trim();
 
       if (!userObj && paramU) {
+        const isAdminParam = paramU.toLowerCase() === "admin";
         userObj = {
           username: paramU,
           relasiId: paramU,
-          nama: "Pengajar (" + paramU + ")",
-          role: "Guru/Pengajar",
-          kelasAmpuan: ""
+          nama: isAdminParam ? "Administrator Al Arba" : ("Pengajar (" + paramU + ")"),
+          role: isAdminParam ? "Admin" : "Guru/Pengajar",
+          kelasAmpuan: isAdminParam ? "Semua" : ""
         };
       }
 
       if (!userObj) {
         showToast("Sesi login tidak ditemukan. Mengarahkan ke halaman masuk...", "warning");
-        setTimeout(() => {
-          keluarPortal();
-        }, 1200);
+        setTimeout(() => keluarPortal(), 1200);
         return;
       }
 
@@ -981,17 +939,15 @@
       const namaEl = document.getElementById("guruNamaHeader");
       const kelasEl = document.getElementById("guruKelasBadge");
 
-      if (namaEl) {
-        namaEl.innerText = u.nama || u.username || "Pengajar Al Arba";
-      }
+      if (namaEl) namaEl.innerText = u.nama || u.username || "Pengajar Al Arba";
 
-      const labelKelas = (u.role === "Admin" || (u.kelasAmpuan && u.kelasAmpuan.toLowerCase() === "semua"))
+      const isAdmin = String(u.role || "").toLowerCase() === "admin" ||
+                      String(u.kelasAmpuan || "").trim().toLowerCase() === "semua";
+      const labelKelas = isAdmin
         ? "Semua Kelas (Akses Admin)"
-        : (u.kelasAmpuan || "Menyesuaikan Data...");
+        : (u.kelasAmpuan || (APP_STATE.kelasAmpuanList.join(", ") || "Menyesuaikan Data..."));
 
-      if (kelasEl) {
-        kelasEl.innerText = "Kelas Ampuan: " + labelKelas;
-      }
+      if (kelasEl) kelasEl.innerText = "Kelas Ampuan: " + labelKelas;
     }
 
     function keluarPortal() {
@@ -1008,12 +964,8 @@
       }
     }
 
-    // =========================================================================
-    // NAVIGASI 4 TAB UTAMA
-    // =========================================================================
     function gantiTab(namaTab) {
-      const daftarTab = ["input", "riwayat", "ranking", "santri"];
-      daftarTab.forEach(t => {
+      ["input", "riwayat", "ranking", "santri"].forEach(t => {
         const btn = document.getElementById("tabBtn-" + t);
         const panel = document.getElementById("panel-" + t);
         if (btn) {
@@ -1033,7 +985,7 @@
     }
 
     // =========================================================================
-    // PENGAMBILAN DATA UTAMA DARI GOOGLE SHEETS
+    // PENGAMBILAN DATA UTAMA (COCOK 100% DENGAN ENDPOINT CODE.GS)
     // =========================================================================
     async function muatSemuaDataGuru(tampilkanOverlay = true) {
       if (!APP_STATE.user) return;
@@ -1041,54 +993,30 @@
       updateSyncBadge("connecting", "Menyinkronkan...");
 
       const relasiId = APP_STATE.user.relasiId || APP_STATE.user.username || "";
-      const role = APP_STATE.user.role || "Guru/Pengajar";
+      const userRole = APP_STATE.user.role || "Guru/Pengajar";
 
       try {
-        // Coba ambil paket data terpadu terlebih dahulu; jika tidak tersedia, ambil per modul secara paralel
-        let paketTerpadu = null;
-        try {
-          const resInit = await panggilFungsiAppsScript(
-            "getGuruInitialData",
-            [relasiId, role],
-            { relasiId: relasiId, role: role }
-          );
-          if (resInit && (resInit.success || Array.isArray(resInit.santri))) {
-            paketTerpadu = resInit;
-          }
-        } catch (e) {
-          paketTerpadu = null;
+        // Panggil fungsi-fungsi resmi Code.gs secara paralel dengan parameter userRole & relasiId
+        const [resSantri, resSesi, resPresensi, resMutabaah] = await Promise.all([
+          callApiRoute("getSantriData", { relasiId: relasiId, userRole: userRole }, [relasiId, userRole]),
+          callApiRoute("getRiwayatSesi", { relasiId: relasiId, userRole: userRole }, [relasiId, userRole]).catch(() => []),
+          callApiRoute("getPresensiLogs", { relasiId: relasiId, userRole: userRole }, [relasiId, userRole]).catch(() => []),
+          callApiRoute("getMutabaahLogs", { relasiId: relasiId, userRole: userRole }, [relasiId, userRole]).catch(() => [])
+        ]);
+
+        if (resSantri && resSantri.success === false) {
+          throw new Error(resSantri.message || "Gagal membaca data santri.");
         }
 
-        if (paketTerpadu) {
-          if (paketTerpadu.userProfile) {
-            APP_STATE.user = { ...APP_STATE.user, ...paketTerpadu.userProfile };
-            sessionStorage.setItem("userSession", JSON.stringify(APP_STATE.user));
-          }
-          APP_STATE.semuaSantri = Array.isArray(paketTerpadu.santri) ? paketTerpadu.santri : [];
-          APP_STATE.riwayatSesi = Array.isArray(paketTerpadu.sesi) ? paketTerpadu.sesi : [];
-          APP_STATE.riwayatPresensi = Array.isArray(paketTerpadu.presensi) ? paketTerpadu.presensi : [];
-          APP_STATE.riwayatMutabaah = Array.isArray(paketTerpadu.mutabaah) ? paketTerpadu.mutabaah : [];
-        } else {
-          // Fallback paralel ke fungsi standar Code.gs
-          const [resSantri, resSesi, resMutabaah] = await Promise.all([
-            panggilFungsiAppsScript("getSantriData", [relasiId, role], { relasiId: relasiId, role: role }),
-            panggilFungsiAppsScript("getRiwayatSesi", [relasiId, role], { relasiId: relasiId, role: role }).catch(() => []),
-            panggilFungsiAppsScript("getMutabaahLogs", [relasiId, role], { relasiId: relasiId, role: role }).catch(() => [])
-          ]);
+        APP_STATE.semuaSantri = Array.isArray(resSantri) ? resSantri : (resSantri && Array.isArray(resSantri.data) ? resSantri.data : []);
+        APP_STATE.riwayatSesi = Array.isArray(resSesi) ? resSesi : (resSesi && Array.isArray(resSesi.data) ? resSesi.data : []);
+        APP_STATE.riwayatPresensi = Array.isArray(resPresensi) ? resPresensi : (resPresensi && Array.isArray(resPresensi.data) ? resPresensi.data : []);
+        APP_STATE.riwayatMutabaah = Array.isArray(resMutabaah) ? resMutabaah : (resMutabaah && Array.isArray(resMutabaah.data) ? resMutabaah.data : []);
 
-          APP_STATE.semuaSantri = Array.isArray(resSantri) ? resSantri : (resSantri && resSantri.data ? resSantri.data : []);
-          APP_STATE.riwayatSesi = Array.isArray(resSesi) ? resSesi : (resSesi && resSesi.data ? resSesi.data : []);
-          APP_STATE.riwayatMutabaah = Array.isArray(resMutabaah) ? resMutabaah : (resMutabaah && resMutabaah.data ? resMutabaah.data : []);
-        }
-
-        // Susun penguncian Kelas Ampuan
         konfigurasiKelasAmpuan();
         tampilkanHeaderGuru();
 
-        // Muat data tanggal & kelas aktif ke tabel input
         await muatDataSesiTerpilih(false);
-
-        // Render komponen pendukung
         renderRiwayatSetoranKelas();
         renderTabelRiwayatPertemuan();
         hitungDanRenderRanking();
@@ -1097,7 +1025,8 @@
         updateSyncBadge("connected", "Terhubung ke Google Sheets");
       } catch (err) {
         updateSyncBadge("error", "Gagal Terhubung (Klik Atur URL)");
-        showToast("Gagal memuat data dari Google Sheets: " + err.message, "error");
+        showToast("Gagal memuat data: " + err.message, "error");
+        throw err;
       } finally {
         if (tampilkanOverlay) hideLoading();
       }
@@ -1108,7 +1037,6 @@
       const isAdmin = (String(u.role || "").toLowerCase() === "admin") ||
                       (String(u.kelasAmpuan || "").trim().toLowerCase() === "semua");
 
-      // Ambil daftar unik kelas dari data santri yang diterima dari server
       const kelasDariSantri = [...new Set(
         APP_STATE.semuaSantri
           .map(s => String(s.kelas || "").trim())
@@ -1123,15 +1051,11 @@
           .split(",")
           .map(k => k.trim())
           .filter(k => k !== "");
-        // Cocokkan dengan kelas yang ada di Master_Santri (case-insensitive)
         kelasDiizinkan = kelasDariSantri.filter(k =>
           ampuanArr.some(a => a.toLowerCase() === k.toLowerCase())
         );
-        if (kelasDiizinkan.length === 0) {
-          kelasDiizinkan = ampuanArr;
-        }
+        if (kelasDiizinkan.length === 0) kelasDiizinkan = ampuanArr;
       } else {
-        // Server sudah memfilter getSantriData sesuai kelas ampuan guru
         kelasDiizinkan = kelasDariSantri;
         if (kelasDiizinkan.length > 0 && !u.kelasAmpuan) {
           APP_STATE.user.kelasAmpuan = kelasDiizinkan.join(", ");
@@ -1140,28 +1064,20 @@
 
       APP_STATE.kelasAmpuanList = kelasDiizinkan;
 
-      // Isi dropdown #selectKelas
       const selKelas = document.getElementById("selectKelas");
       if (selKelas) {
-        if (kelasDiizinkan.length === 0) {
-          selKelas.innerHTML = '<option value="">Belum ada kelas ampuan</option>';
-        } else {
-          selKelas.innerHTML = kelasDiizinkan
-            .map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`)
-            .join("");
-        }
+        selKelas.innerHTML = kelasDiizinkan.length === 0
+          ? '<option value="">Belum ada kelas ampuan</option>'
+          : kelasDiizinkan.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
       }
 
-      // Isi dropdown #filterKelasRanking
       const selKelasRank = document.getElementById("filterKelasRanking");
       if (selKelasRank) {
         let opts = "";
         if (kelasDiizinkan.length > 1) {
           opts += `<option value="ALL">Semua Kelas Ampuan (${kelasDiizinkan.length})</option>`;
         }
-        opts += kelasDiizinkan
-          .map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`)
-          .join("");
+        opts += kelasDiizinkan.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
         selKelasRank.innerHTML = opts || '<option value="">Tidak ada kelas</option>';
       }
 
@@ -1201,6 +1117,8 @@
     async function muatDataSesiTerpilih(tampilkanLoadingRingan = false) {
       const tanggal = (document.getElementById("inputTanggal")?.value || getTanggalHariIniWIB()).trim();
       const kelas = APP_STATE.kelasAktif;
+      const relasiId = APP_STATE.user?.relasiId || APP_STATE.user?.username || "";
+      const userRole = APP_STATE.user?.role || "Guru/Pengajar";
 
       APP_STATE.formInputMap = {};
       APP_STATE.santriKelasAktif.forEach(s => {
@@ -1225,49 +1143,48 @@
       if (tampilkanLoadingRingan) showLoading("Memeriksa data tanggal " + tanggal + "...");
 
       try {
-        // Cek apakah sudah ada sesi di riwayat lokal atau server
-        const sesiCocok = APP_STATE.riwayatSesi.find(item =>
-          normalisasiTanggal(item.tanggal) === tanggal &&
-          String(item.kelas || "").trim().toLowerCase() === kelas.toLowerCase()
-        );
-
-        let detailSesiServer = null;
+        // Panggil getGuruKelasData dari Code.gs bila tersedia
+        let dataKelasServer = null;
         try {
-          detailSesiServer = await panggilFungsiAppsScript(
-            "getDetailPertemuanGuru",
-            [tanggal, kelas, "Harian"],
-            { tanggal: tanggal, kelas: kelas, sesi: "Harian" }
+          dataKelasServer = await callApiRoute(
+            "getGuruKelasData",
+            { tanggal: tanggal, kelasAktif: kelas, relasiId: relasiId, userRole: userRole },
+            [tanggal, kelas, relasiId, userRole]
           );
         } catch (e) {
-          detailSesiServer = null;
+          dataKelasServer = null;
         }
 
-        const sesiInfo = (detailSesiServer && detailSesiServer.sesi) ? detailSesiServer.sesi : sesiCocok;
-        APP_STATE.sesiAktifData = sesiInfo || null;
-        perbaruiTampilanStatusSesi(sesiInfo);
+        const sesiCocok = (dataKelasServer && dataKelasServer.sesi)
+          ? dataKelasServer.sesi
+          : APP_STATE.riwayatSesi.find(item =>
+              normalisasiTanggal(item.tanggal) === tanggal &&
+              String(item.kelas || "").trim().toLowerCase() === kelas.toLowerCase()
+            );
 
-        // Isi ulang data presensi jika pernah tersimpan pada tanggal ini
-        const listPresensi = (detailSesiServer && Array.isArray(detailSesiServer.presensi))
-          ? detailSesiServer.presensi
+        APP_STATE.sesiAktifData = sesiCocok || null;
+        perbaruiTampilanStatusSesi(sesiCocok);
+
+        const listPresensi = (dataKelasServer && Array.isArray(dataKelasServer.presensi))
+          ? dataKelasServer.presensi
           : APP_STATE.riwayatPresensi.filter(p =>
               normalisasiTanggal(p.tanggal) === tanggal &&
               String(p.kelas || "").trim().toLowerCase() === kelas.toLowerCase()
             );
 
-        // Isi ulang data mutaba'ah jika pernah tersimpan pada tanggal ini
-        const listMutabaah = (detailSesiServer && Array.isArray(detailSesiServer.mutabaah))
-          ? detailSesiServer.mutabaah
+        const listMutabaah = (dataKelasServer && Array.isArray(dataKelasServer.mutabaah))
+          ? dataKelasServer.mutabaah
           : APP_STATE.riwayatMutabaah.filter(m =>
-              normalisasiTanggal(m.tanggal) === tanggal &&
-              String(m.kelas || "").trim().toLowerCase() === kelas.toLowerCase()
+              normalisasiTanggal(m.tanggal) === tanggal
             );
 
         let adaDataLama = false;
 
         listPresensi.forEach(p => {
           const sid = String(p.idSantri || p.id || "").trim();
-          if (APP_STATE.formInputMap[sid] && p.status) {
-            APP_STATE.formInputMap[sid].status = String(p.status).trim();
+          const stVal = String(p.status || p.keterangan || "").trim();
+          if (APP_STATE.formInputMap[sid] && stVal) {
+            APP_STATE.formInputMap[sid].status = stVal;
             adaDataLama = true;
           }
         });
@@ -1287,7 +1204,7 @@
 
         const alertEl = document.getElementById("existingDataAlert");
         if (alertEl) {
-          if (adaDataLama || sesiInfo) alertEl.classList.remove("hidden");
+          if (adaDataLama || sesiCocok) alertEl.classList.remove("hidden");
           else alertEl.classList.add("hidden");
         }
 
@@ -1344,39 +1261,34 @@
       }
 
       const u = APP_STATE.user || {};
-      const guruId = u.relasiId || u.username || "";
-      const guruNama = u.nama || guruId;
-
-      const now = new Date();
-      const jamStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      const idGuru = u.relasiId || u.username || "";
+      const namaGuru = u.nama || idGuru;
 
       showLoading("Mencatat kehadiran pengajar...");
       try {
-        let res = null;
-        try {
-          res = await panggilFungsiAppsScript(
-            "absenMasukGuru",
-            [tanggal, kelas, "Harian", guruId, guruNama, jamStr],
-            { tanggal: tanggal, kelas: kelas, sesi: "Harian", guruId: guruId, guruNama: guruNama, jamMasuk: jamStr }
-          );
-        } catch (e) {
-          res = await panggilFungsiAppsScript(
-            "getOrCreateSesiKelas",
-            [tanggal, kelas, "Harian", guruId, guruNama],
-            { tanggal: tanggal, kelas: kelas, sesi: "Harian", guruId: guruId, guruNama: guruNama }
-          );
+        // Cocok dengan signature Code.gs: absenMasukGuru(params.tanggal, params.kelas, params.idGuru, params.sesi)
+        const res = await callApiRoute(
+          "absenMasukGuru",
+          { tanggal: tanggal, kelas: kelas, idGuru: idGuru, sesi: "Harian" },
+          [tanggal, kelas, idGuru, "Harian"]
+        );
+
+        if (res && res.success === false) {
+          throw new Error(res.message || "Gagal mencatat absen guru.");
         }
 
-        const jamTercatat = (res && res.jamMasukGuru) ? res.jamMasukGuru : jamStr;
-        const statusBaru = (res && res.status) ? res.status : "Draft";
+        const sesiObj = (res && res.sesi) ? res.sesi : res;
+        const jamTercatat = sesiObj?.jamMasukGuru || (String(new Date().getHours()).padStart(2, "0") + ":" + String(new Date().getMinutes()).padStart(2, "0"));
+
         APP_STATE.sesiAktifData = {
+          idSesi: sesiObj?.idSesi || "",
           tanggal: tanggal,
           kelas: kelas,
           sesi: "Harian",
-          guruId: guruId,
-          guruNama: guruNama,
+          idGuru: idGuru,
+          guruNama: namaGuru,
           jamMasukGuru: jamTercatat,
-          status: statusBaru
+          status: sesiObj?.status || "Draft"
         };
 
         perbaruiTampilanStatusSesi(APP_STATE.sesiAktifData);
@@ -1404,7 +1316,6 @@
         itemForm.murajaah = teksCapaian.replace(/^muraja'?ah\s*:\s*/i, "").trim();
         return;
       }
-      // Contoh format: "QS. An-Naba' : Ayat 1 - 15"
       const matchSurat = teksCapaian.match(/^(?:QS\.\s*)?([^:]+?)(?:\s*:\s*Ayat\s*(\d+)(?:\s*-\s*(\d+))?)?$/i);
       if (matchSurat) {
         const namaS = matchSurat[1].trim();
@@ -1423,14 +1334,11 @@
 
     function susunTeksCapaianDariForm(itemForm) {
       if (!itemForm) return "";
-      if (itemForm.jenis === "iqra") {
-        return itemForm.iqra || "";
-      }
+      if (itemForm.jenis === "iqra") return itemForm.iqra || "";
       if (itemForm.jenis === "murajaah") {
         const ket = (itemForm.murajaah || "").trim();
         return ket ? ("Muraja'ah: " + ket) : "";
       }
-      // Default: Al-Qur'an (Surat & Ayat)
       if (!itemForm.surat) return "";
       const a1 = itemForm.ayatMulai || "1";
       const a2 = itemForm.ayatSelesai || a1;
@@ -1631,9 +1539,7 @@
 
     function tandaiSemuaHadir() {
       APP_STATE.santriKelasAktif.forEach(s => {
-        if (APP_STATE.formInputMap[s.id]) {
-          APP_STATE.formInputMap[s.id].status = "Hadir";
-        }
+        if (APP_STATE.formInputMap[s.id]) APP_STATE.formInputMap[s.id].status = "Hadir";
       });
       renderTabelInputTerpadu();
       showToast("Seluruh santri pada kelas " + APP_STATE.kelasAktif + " ditandai Hadir.", "info");
@@ -1656,15 +1562,14 @@
 
     function filterBarisInputSantri() {
       const q = (document.getElementById("filterCariSantriInput")?.value || "").trim().toLowerCase();
-      const rows = document.querySelectorAll("#tbodyInputTerpadu tr[data-nama]");
-      rows.forEach(tr => {
+      document.querySelectorAll("#tbodyInputTerpadu tr[data-nama]").forEach(tr => {
         const nama = tr.getAttribute("data-nama") || "";
         tr.style.display = nama.includes(q) ? "" : "none";
       });
     }
 
     // =========================================================================
-    // SIMPAN DRAFT & FINALISASI PERTEMUAN TERPADU KE GOOGLE SHEETS
+    // SIMPAN DRAFT & FINALISASI PERTEMUAN (COCOK DENGAN simpanPertemuanGuru)
     // =========================================================================
     async function simpanPertemuanTerpadu(statusSesiTarget) {
       const tanggal = (document.getElementById("inputTanggal")?.value || getTanggalHariIniWIB()).trim();
@@ -1686,21 +1591,24 @@
       }
 
       const u = APP_STATE.user || {};
-      const guruId = u.relasiId || u.username || "";
-      const guruNama = u.nama || guruId;
+      const idGuru = u.relasiId || u.username || "";
+      const namaGuru = u.nama || idGuru;
       const jamMasuk = (APP_STATE.sesiAktifData && APP_STATE.sesiAktifData.jamMasukGuru)
         ? APP_STATE.sesiAktifData.jamMasukGuru
         : (String(new Date().getHours()).padStart(2, "0") + ":" + String(new Date().getMinutes()).padStart(2, "0"));
 
-      const records = APP_STATE.santriKelasAktif.map(s => {
+      const entries = APP_STATE.santriKelasAktif.map(s => {
         const f = APP_STATE.formInputMap[s.id] || {};
         const statusHadir = f.status || "Hadir";
         const teksCapaian = (statusHadir === "Hadir") ? susunTeksCapaianDariForm(f) : "";
         return {
           idSantri: s.id,
+          id: s.id,
           namaSantri: s.nama,
+          nama: s.nama,
           kelas: kelas,
           status: statusHadir,
+          keterangan: statusHadir,
           capaian: teksCapaian,
           kelancaran: (statusHadir === "Hadir" && teksCapaian) ? (f.kelancaran || "Lancar") : "",
           catatan: f.catatan || ""
@@ -1711,11 +1619,14 @@
         tanggal: tanggal,
         kelas: kelas,
         sesi: "Harian",
-        guruId: guruId,
-        guruNama: guruNama,
+        idGuru: idGuru,
+        guruId: idGuru,
+        guruNama: namaGuru,
         jamMasukGuru: jamMasuk,
+        status: statusSesiTarget,
         statusSesi: statusSesiTarget,
-        records: records
+        entries: entries,
+        records: entries
       };
 
       showLoading(
@@ -1725,29 +1636,12 @@
       );
 
       try {
-        let res = null;
-        try {
-          res = await panggilFungsiAppsScript(
-            "simpanPertemuanTerpadu",
-            [payload],
-            { payload: JSON.stringify(payload) }
-          );
-        } catch (e) {
-          // Fallback ke fungsi savePresensiMasal jika backend menggunakan nama lama
-          res = await panggilFungsiAppsScript(
-            "savePresensiMasal",
-            [tanggal, kelas, "Harian", guruId, guruNama, statusSesiTarget, records],
-            {
-              tanggal: tanggal,
-              kelas: kelas,
-              sesi: "Harian",
-              guruId: guruId,
-              guruNama: guruNama,
-              statusSesi: statusSesiTarget,
-              records: JSON.stringify(records)
-            }
-          );
-        }
+        // Cocok dengan routeApiRequest_ di Code.gs: case "simpanPertemuanGuru"
+        const res = await callApiRoute(
+          "simpanPertemuanGuru",
+          { payload: JSON.stringify(payload) },
+          [payload]
+        );
 
         if (res && res.success === false) {
           throw new Error(res.message || "Server gagal menyimpan data.");
@@ -1778,16 +1672,18 @@
       const kelasAktifLower = String(APP_STATE.kelasAktif || "").trim().toLowerCase();
       const keyword = (document.getElementById("searchRiwayatSetoran")?.value || "").trim().toLowerCase();
 
-      // Filter mutaba'ah khusus kelas aktif
-      const logsKelas = APP_STATE.riwayatMutabaah.filter(m =>
-        !kelasAktifLower || String(m.kelas || "").trim().toLowerCase() === kelasAktifLower
-      );
+      const santriIdSet = new Set(APP_STATE.santriKelasAktif.map(s => String(s.id).trim()));
 
-      // Batasi maksimal 5 setoran terbaru per santri
+      const logsKelas = APP_STATE.riwayatMutabaah.filter(m => {
+        const kLog = String(m.kelas || "").trim().toLowerCase();
+        if (kLog && kelasAktifLower) return kLog === kelasAktifLower;
+        return santriIdSet.has(String(m.idSantri || "").trim());
+      });
+
       const counterPerSantri = {};
       const logsDibatasi = [];
       logsKelas.forEach(item => {
-        const key = String(item.idSantri || item.namaSantri || "").trim();
+        const key = String(item.idSantri || item.nama || item.namaSantri || "").trim();
         counterPerSantri[key] = (counterPerSantri[key] || 0) + 1;
         if (counterPerSantri[key] <= 5) {
           logsDibatasi.push(item);
@@ -1796,7 +1692,8 @@
 
       const filtered = logsDibatasi.filter(item => {
         if (!keyword) return true;
-        const gabung = `${item.namaSantri || ""} ${item.capaian || ""} ${item.catatan || ""}`.toLowerCase();
+        const namaDisp = item.nama || item.namaSantri || "";
+        const gabung = `${namaDisp} ${item.capaian || ""} ${item.catatan || ""}`.toLowerCase();
         return gabung.includes(keyword);
       });
 
@@ -1813,7 +1710,7 @@
       tbody.innerHTML = filtered.map(item => `
         <tr class="hover:bg-dust-50/60 transition">
           <td class="py-3 px-4 font-semibold text-slate-600">${escapeHtml(normalisasiTanggal(item.tanggal))}</td>
-          <td class="py-3 px-4 font-extrabold text-navy-800">${escapeHtml(item.namaSantri || item.idSantri || "-")}</td>
+          <td class="py-3 px-4 font-extrabold text-navy-800">${escapeHtml(item.nama || item.namaSantri || item.idSantri || "-")}</td>
           <td class="py-3 px-4 font-bold text-dust-700">${escapeHtml(item.capaian || "-")}</td>
           <td class="py-3 px-4">
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -1861,13 +1758,18 @@
           ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-lock mr-1"></i>Finalized</span>`
           : `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-pen mr-1"></i>Draft</span>`;
 
-        const rekapStr = `${s.hadir ?? 0}H / ${s.izin ?? 0}I / ${s.sakit ?? 0}S / ${s.alpa ?? 0}A`;
+        const rek = s.rekap || {};
+        const h = s.hadir ?? rek.H ?? 0;
+        const iz = s.izin ?? rek.I ?? 0;
+        const sk = s.sakit ?? rek.S ?? 0;
+        const al = s.alpa ?? rek.A ?? 0;
+        const rekapStr = `${h}H / ${iz}I / ${sk}S / ${al}A`;
 
         return `
           <tr class="hover:bg-dust-50/60 transition">
             <td class="py-3 px-4 font-bold text-navy-800">${escapeHtml(tgl)}</td>
             <td class="py-3 px-4 font-bold text-slate-700">${escapeHtml(s.kelas || "-")}</td>
-            <td class="py-3 px-4 text-slate-600">${escapeHtml(s.guruNama || s.guruId || "-")}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(s.guruNama || s.idGuru || "-")}</td>
             <td class="py-3 px-4 text-center font-semibold text-slate-700">${escapeHtml(s.jamMasukGuru || "-")}</td>
             <td class="py-3 px-4 text-center font-bold text-navy-800">${escapeHtml(rekapStr)}</td>
             <td class="py-3 px-4 text-center">${badgeHtml}</td>
@@ -1904,16 +1806,12 @@
 
       const kelasSet = new Set(APP_STATE.kelasAmpuanList.map(k => k.toLowerCase()));
 
-      // Filter santri sesuai kelas ranking
       const kandidatSantri = APP_STATE.semuaSantri.filter(s => {
         const kLower = String(s.kelas || "").trim().toLowerCase();
-        if (kelasFilter && kelasFilter !== "ALL") {
-          return kLower === kelasFilter.toLowerCase();
-        }
+        if (kelasFilter && kelasFilter !== "ALL") return kLower === kelasFilter.toLowerCase();
         return kelasSet.size === 0 || kelasSet.has(kLower);
       });
 
-      // Kumpulkan sesi Finalized yang cocok periode
       const sesiFinalizedSet = new Set();
       APP_STATE.riwayatSesi.forEach(s => {
         if (String(s.status || "").trim().toLowerCase() !== "finalized") return;
@@ -1926,15 +1824,7 @@
 
       const statsMap = {};
       kandidatSantri.forEach(s => {
-        statsMap[s.id] = {
-          id: s.id,
-          nama: s.nama,
-          kelas: s.kelas,
-          hadir: 0,
-          izin: 0,
-          sakit: 0,
-          alpa: 0
-        };
+        statsMap[s.id] = { id: s.id, nama: s.nama, kelas: s.kelas, hadir: 0, izin: 0, sakit: 0, alpa: 0 };
       });
 
       APP_STATE.riwayatPresensi.forEach(p => {
@@ -1949,11 +1839,11 @@
         const sid = String(p.idSantri || p.id || "").trim();
         if (!statsMap[sid]) return;
 
-        const st = String(p.status || "").trim().toLowerCase();
-        if (st === "hadir") statsMap[sid].hadir++;
-        else if (st === "izin") statsMap[sid].izin++;
-        else if (st === "sakit") statsMap[sid].sakit++;
-        else if (st === "alpa") statsMap[sid].alpa++;
+        const st = String(p.status || p.keterangan || "").trim().toLowerCase();
+        if (st === "hadir" || st === "h") statsMap[sid].hadir++;
+        else if (st === "izin" || st === "i") statsMap[sid].izin++;
+        else if (st === "sakit" || st === "s") statsMap[sid].sakit++;
+        else if (st === "alpa" || st === "a") statsMap[sid].alpa++;
       });
 
       const rankingList = Object.values(statsMap).map(item => {
@@ -1962,7 +1852,6 @@
         return { ...item, totalPertemuan, persen };
       }).sort((a, b) => (b.hadir - a.hadir) || (b.persen - a.persen) || a.nama.localeCompare(b.nama));
 
-      // Render Podium Top 3
       const podiumEl = document.getElementById("podiumRankingContainer");
       if (podiumEl) {
         const top3 = rankingList.slice(0, 3);
@@ -1988,7 +1877,6 @@
         `).join("");
       }
 
-      // Render Tabel Ranking Lengkap
       const tbody = document.getElementById("tbodyRankingKehadiran");
       if (!tbody) return;
 
@@ -2087,21 +1975,13 @@
       }
     }
 
-    // =========================================================================
-    // HELPER FORMAT TEKS & TANGGAL
-    // =========================================================================
     function normalisasiTanggal(rawTgl) {
       if (!rawTgl) return "";
       const str = String(rawTgl).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-        return str.substring(0, 10);
-      }
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.substring(0, 10);
       const d = new Date(str);
       if (!isNaN(d.getTime())) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
       return str;
     }
