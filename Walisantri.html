@@ -64,7 +64,115 @@
                 text-align: center;
             }
         }
+        /* ========================================================================== */
+/* STYLING GAME SUSUN HALAMAN MUSHAF AL-QUR'AN (WALISANTRI.HTML)              */
+/* ========================================================================== */
+.sm-mushaf-frame {
+  background-color: #FFFDF6;
+  background-image: radial-gradient(#E8D8B5 0.65px, transparent 0.65px);
+  background-size: 18px 18px;
+  border: 2.5px solid #D6B982;
+  box-shadow:
+    0 14px 32px -10px rgba(30, 48, 75, 0.14),
+    inset 0 0 0 5px #FFFDF6,
+    inset 0 0 0 7px #E6CFA0;
+}
+
+.sm-word-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 42px;
+  padding: 0 11px;
+  margin: 3px 4px;
+  border-radius: 12px;
+  vertical-align: middle;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  user-select: none;
+}
+
+.sm-slot-empty {
+  background: #FEF3C7;
+  border: 2px dashed #F59E0B;
+  color: #B45309;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sm-slot-active {
+  background: #E7EEF7;
+  border: 2.5px solid #5878A8;
+  color: #1E304B;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 4px rgba(144, 171, 208, 0.35);
+  animation: smPulseSlot 1.4s infinite;
+}
+
+.sm-slot-filled {
+  background: linear-gradient(135deg, #DCFCE7, #D1FAE5);
+  border: 2px solid #10B981;
+  color: #065F46;
+  font-family: 'Amiri', serif;
+  font-size: 25px;
+  line-height: 1.4;
+  box-shadow: 0 3px 8px rgba(16, 185, 129, 0.16);
+  animation: smPopIn 0.26s ease-out;
+}
+
+.sm-slot-missed {
+  background: #FFE4E6;
+  border: 2px solid #F43F5E;
+  color: #9F1239;
+  font-family: 'Amiri', serif;
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.sm-bank-chip {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sm-bank-chip:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 14px -4px rgba(30, 48, 75, 0.16);
+}
+
+.sm-bank-chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@keyframes smPulseSlot {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(144, 171, 208, 0.35); }
+  50% { box-shadow: 0 0 0 7px rgba(144, 171, 208, 0.12); }
+}
+
+@keyframes smPopIn {
+  0% { transform: scale(0.75); opacity: 0.4; }
+  70% { transform: scale(1.07); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes smShakeWrong {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.sm-shake-wrong {
+  animation: smShakeWrong 0.35s ease-in-out !important;
+  background-color: #FFE4E6 !important;
+  border-color: #E11D48 !important;
+  color: #9F1239 !important;
+}
     </style>
+    
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -198,6 +306,15 @@
                     <i class="fa-solid fa-brain"></i>
                     <span>5. Kuis Muraja'ah</span>
                 </button>
+                <button
+  type="button"
+  id="tab-btn-susun-mushaf"
+  onclick="switchTab('susun-mushaf')"
+  class="px-4 py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:text-arba-900 transition inline-flex items-center gap-1.5 whitespace-nowrap"
+>
+  <i class="fa-solid fa-puzzle-piece text-arba-500"></i>
+  <span>Susun Mushaf</span>
+</button>
                 <button type="button" onclick="switchWaliTab('rank')" id="tab-btn-rank" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-arba-50 hover:text-arba-900 text-xs font-bold transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-trophy"></i>
                     <span>6. Leaderboard</span>
@@ -637,7 +754,418 @@
                 </div>
             </div>
         </section>
+<!-- ======================================================================== -->
+<!-- TAB 7: GAME SUSUN HALAMAN MUSHAF + LEADERBOARD PENCAPAIAN SELURUH SANTRI -->
+<!-- ======================================================================== -->
+<section id="tab-panel-susun-mushaf" class="hidden space-y-6">
 
+  <!-- Sub-Navigasi Arena Game vs Papan Peringkat Seluruh Santri -->
+  <div class="bg-white rounded-2xl p-2 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="sm-subnav-play"
+        onclick="smSwitchSubView('play')"
+        class="px-4 py-2 rounded-xl text-xs font-extrabold bg-arba-900 text-white shadow-xs transition flex items-center gap-1.5"
+      >
+        <i class="fa-solid fa-book-quran text-arba-300"></i>
+        <span>Arena Susun Mushaf</span>
+      </button>
+
+      <button
+        type="button"
+        id="sm-subnav-board"
+        onclick="smSwitchSubView('board')"
+        class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-arba-50 transition flex items-center gap-1.5"
+      >
+        <i class="fa-solid fa-trophy text-amber-500"></i>
+        <span>Leaderboard Seluruh Santri</span>
+      </button>
+    </div>
+
+    <div class="px-3 py-1.5 rounded-xl bg-arba-50 border border-arba-200/80 text-[11px] font-bold text-arba-900 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span>Peserta Aktif: <strong id="sm-active-santri-badge">Santri Al Arba</strong></span>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW A: ARENA PERMAINAN SUSUN HALAMAN MUSHAF                           -->
+  <!-- ====================================================================== -->
+  <div id="sm-view-play" class="space-y-6">
+
+    <!-- A1. Layar Pengaturan Juz, Halaman & Tingkat Kesulitan -->
+    <div id="sm-setup-box" class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-arba-100 text-arba-800 text-[11px] font-extrabold">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Latihan Memori Visual Halaman Mushaf
+          </span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-arba-900 mt-2">
+            Susun Potongan Kata pada 1 Halaman Mushaf
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">
+            Pilih Juz dan tingkat kesulitan. Klik potongan kata berwarna di bagian bawah agar langsung tertempel ke kotak kosong pada halaman mushaf sebelum waktu habis.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pilih Juz & Nomor Halaman -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-arba-50/70 p-4 sm:p-5 rounded-2xl border border-arba-200/70">
+        <div class="space-y-2">
+          <label for="sm-select-juz" class="block text-xs font-extrabold uppercase tracking-wider text-arba-900">
+            1. Pilih Juz Hafalan (1 – 30)
+          </label>
+          <select
+            id="sm-select-juz"
+            onchange="smOnJuzChange()"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-arba-400 bg-white text-sm font-extrabold text-arba-900 focus:outline-none"
+          ></select>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="smQuickJuz(30)" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-extrabold transition">Juz 30</button>
+            <button type="button" onclick="smQuickJuz(29)" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-extrabold transition">Juz 29</button>
+            <button type="button" onclick="smQuickJuz(28)" class="px-2.5 py-1 rounded-lg bg-violet-100 hover:bg-violet-200 text-violet-800 text-[11px] font-extrabold transition">Juz 28</button>
+            <button type="button" onclick="smQuickJuz(1)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-extrabold transition">Juz 1</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="sm-select-page" class="block text-xs font-extrabold uppercase tracking-wider text-arba-900">
+            2. Pilih 1 Halaman Mushaf
+          </label>
+          <select
+            id="sm-select-page"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none"
+          >
+            <option value="random">🎲 Acak 1 Halaman di Juz Terpilih</option>
+          </select>
+          <p id="sm-juz-page-info" class="text-[11px] text-slate-500 font-medium pt-1">
+            Memuat daftar nomor halaman mushaf...
+          </p>
+        </div>
+      </div>
+
+      <!-- Pilih Tingkat Kesulitan -->
+      <div class="space-y-2.5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-arba-900">
+          3. Pilih Tingkat Kesulitan &amp; Waktu Hitung Mundur
+        </label>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <button
+            type="button"
+            onclick="smSelectDifficulty('mudah')"
+            data-smdiff="mudah"
+            class="sm-diff-card text-left p-4 rounded-2xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-50 to-teal-50/70 shadow-xs transition"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">LEVEL 1 • MUDAH</span>
+              <span class="text-xs font-extrabold text-emerald-800 bg-white px-2 py-0.5 rounded-lg border border-emerald-200">
+                <i class="fa-regular fa-clock mr-1"></i>03:00
+              </span>
+            </div>
+            <p class="text-sm font-extrabold text-emerald-950">Pemula / Muraja'ah Dasar</p>
+            <p class="text-[11px] text-emerald-800/85 mt-1">±28% kata dikosongkan pada halaman mushaf (3x bantuan).</p>
+          </button>
+
+          <button
+            type="button"
+            onclick="smSelectDifficulty('sedang')"
+            data-smdiff="sedang"
+            class="sm-diff-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-sky-50/50 to-indigo-50/40 hover:border-sky-400 transition"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-extrabold">LEVEL 2 • SEDANG</span>
+              <span class="text-xs font-extrabold text-sky-800 bg-white px-2 py-0.5 rounded-lg border border-sky-200">
+                <i class="fa-regular fa-clock mr-1"></i>02:15
+              </span>
+            </div>
+            <p class="text-sm font-extrabold text-sky-950">Menengah / Lancar</p>
+            <p class="text-[11px] text-sky-900/85 mt-1">50% kata dikosongkan pada halaman mushaf (2x bantuan).</p>
+          </button>
+
+          <button
+            type="button"
+            onclick="smSelectDifficulty('sulit')"
+            data-smdiff="sulit"
+            class="sm-diff-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-violet-50/50 to-amber-50/50 hover:border-violet-400 transition"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-extrabold">LEVEL 3 • SULIT</span>
+              <span class="text-xs font-extrabold text-violet-800 bg-white px-2 py-0.5 rounded-lg border border-violet-200">
+                <i class="fa-regular fa-clock mr-1"></i>01:30
+              </span>
+            </div>
+            <p class="text-sm font-extrabold text-violet-950">Mutqin + Kata Pengecoh</p>
+            <p class="text-[11px] text-violet-900/85 mt-1">75% kata kosong + 3 kata pengecoh dalam 90 detik.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
+        <p class="text-xs text-slate-500">
+          <i class="fa-solid fa-trophy text-amber-500 mr-1"></i>
+          Hasil pengerjaan otomatis dicatat ke <strong>Leaderboard Pencapaian Seluruh Santri</strong>.
+        </p>
+        <button
+          type="button"
+          id="sm-btn-start"
+          onclick="smStartGame()"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-xs sm:text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-play text-arba-400"></i>
+          <span>Mulai Susun Halaman Mushaf</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- A2. Papan Permainan Aktif (1 Halaman Mushaf + Bank Kata di Bawah) -->
+    <div id="sm-play-arena" class="hidden space-y-4">
+      <!-- Bar Status & Hitung Mundur -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="sm-timer-badge" class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900">
+            <i class="fa-solid fa-stopwatch text-base text-emerald-600"></i>
+            <div>
+              <span class="block text-[9px] font-extrabold uppercase tracking-wider opacity-75">Sisa Waktu</span>
+              <span id="sm-timer-display" class="text-lg font-mono font-extrabold leading-none">03:00</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="text-center">
+              <span class="block text-[10px] font-extrabold uppercase text-slate-400">Tertempel</span>
+              <span id="sm-progress-count" class="text-sm font-extrabold text-arba-900">0 / 0</span>
+            </div>
+            <div class="text-center px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200">
+              <span class="block text-[10px] font-extrabold uppercase text-amber-700">Combo</span>
+              <span id="sm-combo-display" class="text-sm font-extrabold text-amber-600">🔥 0x</span>
+            </div>
+            <div class="text-center">
+              <span class="block text-[10px] font-extrabold uppercase text-slate-400">Skor</span>
+              <span id="sm-live-score" class="text-sm font-extrabold text-emerald-600">0</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="sm-btn-hint"
+              onclick="smUseHint()"
+              class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-arba-900 text-xs font-extrabold transition flex items-center gap-1"
+            >
+              <i class="fa-solid fa-lightbulb"></i>
+              <span>Bantuan (<span id="sm-hint-count">3</span>)</span>
+            </button>
+            <button
+              type="button"
+              onclick="smReturnToSetup()"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold transition"
+            >
+              <i class="fa-solid fa-arrow-left mr-1"></i> Ganti Halaman
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="sm-timer-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Lembar 1 Halaman Mushaf -->
+      <div class="sm-mushaf-frame rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b-2 border-[#D6B982]/70 text-xs font-extrabold text-[#B88933]">
+          <span id="sm-mushaf-juz-label" class="px-3 py-1 rounded-full bg-amber-100/80 border border-[#D6B982]">Juz 30</span>
+          <span id="sm-mushaf-surah-label" class="text-sm text-arba-900 font-extrabold">QS. Al-Ikhlas – An-Nas</span>
+          <span id="sm-mushaf-page-label" class="px-3 py-1 rounded-full bg-amber-100/80 border border-[#D6B982]">Halaman 604</span>
+        </div>
+
+        <div
+          id="sm-mushaf-content"
+          dir="rtl"
+          lang="ar"
+          class="font-arabic text-2xl sm:text-[28px] text-slate-900 text-justify leading-loose select-none"
+        ></div>
+
+        <div class="mt-5 pt-3 border-t border-[#D6B982]/50 text-center">
+          <span id="sm-mushaf-footer-page" class="inline-block px-4 py-0.5 rounded-full bg-[#FBF5E6] border border-[#D6B982] text-xs font-extrabold text-[#B88933]">
+            — 604 —
+          </span>
+        </div>
+      </div>
+
+      <!-- Banner Hasil Selesai (Tampil Otomatis Setelah Selesai / Waktu Habis) -->
+      <div id="sm-finish-banner" class="hidden bg-white rounded-3xl border-2 border-emerald-400 shadow-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="sm-finish-icon" class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+              🏆
+            </div>
+            <div>
+              <h4 id="sm-finish-title" class="text-lg font-extrabold text-arba-900">Mumtaz! Halaman Mushaf Selesai</h4>
+              <p id="sm-finish-subtitle" class="text-xs text-slate-600 mt-0.5">Skor ananda telah tercatat ke Leaderboard Pencapaian Seluruh Santri.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center shrink-0">
+            <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="block text-[9px] font-extrabold uppercase text-emerald-700">Skor</span>
+              <span id="sm-res-score" class="text-base font-extrabold text-emerald-900">0</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200">
+              <span class="block text-[9px] font-extrabold uppercase text-sky-700">Kata Tepat</span>
+              <span id="sm-res-words" class="text-base font-extrabold text-sky-900">0/0</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200">
+              <span class="block text-[9px] font-extrabold uppercase text-amber-700">Durasi</span>
+              <span id="sm-res-duration" class="text-base font-extrabold text-amber-900">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="smReplaySamePage()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Halaman Ini
+          </button>
+          <button type="button" onclick="smPlayNextPage()" class="px-4 py-2 rounded-xl bg-arba-100 hover:bg-arba-200 text-arba-900 text-xs font-extrabold transition">
+            Halaman Lain <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+          <button type="button" onclick="smSwitchSubView('board')" class="px-5 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-xs transition">
+            <i class="fa-solid fa-trophy text-amber-300 mr-1"></i> Lihat Peringkat Santri
+          </button>
+        </div>
+      </div>
+
+      <!-- Bank Potongan Kata di Bawah (Klik Langsung Tertempel) -->
+      <div id="sm-bank-wrapper" class="sticky bottom-3 z-30 bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-2 border-arba-400/70 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-extrabold text-arba-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-arba-600 animate-ping"></span>
+            <span>Klik Potongan Kata di Bawah (Langsung Tertempel ke Kotak Aktif):</span>
+          </p>
+          <button
+            type="button"
+            onclick="smReshuffleBank()"
+            class="text-[11px] font-extrabold text-arba-700 hover:text-arba-950 px-2.5 py-1 rounded-lg bg-arba-50 transition"
+          >
+            <i class="fa-solid fa-shuffle mr-1"></i> Acak Kata
+          </button>
+        </div>
+
+        <div
+          id="sm-word-bank"
+          dir="rtl"
+          lang="ar"
+          class="flex flex-wrap items-center justify-center gap-2 max-h-40 overflow-y-auto py-1"
+        ></div>
+      </div>
+    </div>
+
+    <!-- A3. Ringkasan Mini Top 5 Santri di Bawah Arena Game -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h4 class="text-sm sm:text-base font-extrabold text-arba-900 flex items-center gap-2">
+            <i class="fa-solid fa-ranking-star text-amber-500"></i>
+            <span>5 Besar Pencapaian Susun Mushaf Santri</span>
+          </h4>
+          <p class="text-[11px] text-slate-500">Diurutkan berdasarkan ketepatan kata terbanyak, skor tertinggi &amp; durasi tercepat</p>
+        </div>
+        <button type="button" onclick="smSwitchSubView('board')" class="text-xs font-extrabold text-arba-700 hover:text-arba-950 underline">
+          Lihat Semua Peringkat &rarr;
+        </button>
+      </div>
+      <div id="sm-mini-leaderboard" class="divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW B: LEADERBOARD LENGKAP PENCAPAIAN SELURUH SANTRI                  -->
+  <!-- ====================================================================== -->
+  <div id="sm-view-board" class="hidden space-y-5">
+
+    <!-- Kartu Capaian Pribadi Santri yang Sedang Login -->
+    <div class="bg-gradient-to-r from-arba-900 via-arba-800 to-arba-900 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-arba-300">Capaian Pribadi Ananda</span>
+          <h3 id="sm-my-rank-name" class="text-lg sm:text-xl font-extrabold mt-0.5">Ahmad Zayd Al-Fatih</h3>
+          <p id="sm-my-rank-sub" class="text-xs text-arba-200 mt-0.5">Rekap terbaik dari seluruh sesi Susun Halaman Mushaf</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5">
+            <span class="block text-[10px] text-arba-200">Peringkat</span>
+            <span id="sm-my-pos" class="text-lg font-extrabold text-amber-300">#1</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5">
+            <span class="block text-[10px] text-arba-200">Sesi Tuntas</span>
+            <span id="sm-my-sessions" class="text-lg font-extrabold text-white">0</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5">
+            <span class="block text-[10px] text-arba-200">Skor Terbaik</span>
+            <span id="sm-my-best-score" class="text-lg font-extrabold text-emerald-300">0</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5">
+            <span class="block text-[10px] text-arba-200">Waktu Tercepat</span>
+            <span id="sm-my-best-time" class="text-lg font-extrabold text-sky-300">--:--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Kategori Juz & Tingkat Kesulitan -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-5 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-arba-900">
+            Papan Peringkat Pencapaian Seluruh Santri
+          </h3>
+          <p class="text-xs text-slate-500">
+            Urutan berdasarkan <strong>Kata Tepat Terbanyak</strong>, <strong>Skor Tertinggi</strong>, dan <strong>Durasi Tercepat</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="sm-lb-filter-juz" onchange="smRenderLeaderboard()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-arba-900">
+            <option value="all">Semua Juz</option>
+            <option value="30">Juz 30</option>
+            <option value="29">Juz 29</option>
+            <option value="28">Juz 28</option>
+            <option value="other">Juz 1 – 27</option>
+          </select>
+
+          <select id="sm-lb-filter-diff" onchange="smRenderLeaderboard()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-arba-900">
+            <option value="all">Semua Tingkat</option>
+            <option value="mudah">Level 1 • Mudah</option>
+            <option value="sedang">Level 2 • Sedang</option>
+            <option value="sulit">Level 3 • Sulit</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Podium Top 3 Santri -->
+      <div id="sm-podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+
+      <!-- Tabel Lengkap Peringkat Seluruh Santri -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-arba-50 text-arba-900 border-b border-slate-200 font-extrabold uppercase text-[10px] tracking-wider">
+              <th class="py-3 px-4 text-center w-14">Rank</th>
+              <th class="py-3 px-4">Nama Santri &amp; Halaqah</th>
+              <th class="py-3 px-4">Halaman &amp; Juz</th>
+              <th class="py-3 px-4">Kesulitan</th>
+              <th class="py-3 px-4 text-center">Kata Tepat</th>
+              <th class="py-3 px-4 text-center">Durasi</th>
+              <th class="py-3 px-4 text-right">Skor Akhir</th>
+            </tr>
+          </thead>
+          <tbody id="sm-leaderboard-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
     </main>
 
     <!-- =================================================================== -->
