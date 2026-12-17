@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rumah Tahfidz Al Arba — Pendidikan Al-Qur'an &amp; Pembinaan Adab</title>
-  <meta name="description" content="Portal resmi Rumah Tahfidz Al Arba Dago, Bandung. Program Kelas Dasar Iqra', Tahsin Tilawah &amp; Tajwid, Tahfizh Al-Qur'an, Pembinaan Adab, Mutaba'ah Digital, dan Kuis Al Quran.">
+  <title>Rumah Tahfidz Al Arba — Pendidikan Al-Qur'an & Pembinaan Adab</title>
+  <meta name="description" content="Portal resmi Rumah Tahfidz Al Arba Dago, Bandung. Program Kelas Dasar Iqra', Tahsin Tilawah & Tajwid, Tahfizh Al-Qur'an, Pembinaan Adab, Mutaba'ah Digital, dan Kuis Muraja'ah.">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,14 +95,12 @@
     }
 
     .hero-fade {
-      transition: opacity 0.5s ease, transform 6.5s ease;
+      transition: opacity 0.55s ease, transform 6.5s ease;
     }
 
-    /* Sembunyikan scrollbar bawaan pada carousel horizontal */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Mockup iPhone Pro Max Burgundy Titanium */
     .iphone-chassis {
       position: relative;
       background: linear-gradient(145deg, #6e2f3e 0%, #441b25 48%, #2e1118 100%);
@@ -150,15 +148,13 @@
       height: 8px;
       border-radius: 9999px;
       background: radial-gradient(circle at 35% 35%, #3d5a80, #0d1321 70%);
-      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 0 2px rgba(255,255,255,0.25);
     }
 
-    /* Transisi akordeon FAQ */
     .faq-content {
       transition: max-height 0.3s ease, opacity 0.25s ease;
     }
 
-    /* Transisi notifikasi toast */
     #app-toast {
       transition: transform 0.3s ease, opacity 0.3s ease;
     }
@@ -166,16 +162,13 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-arba-200 selection:text-arba-950">
 
-  <!-- ======================================================================
-       1. TOP BAR — ALAMAT BANDUNG, MOTTO ARAB, JAM WIB & COUNTDOWN ADZAN
-       ====================================================================== -->
+  <!-- 1. TOP BAR -->
   <div id="topbar-section" class="bg-cms-navy-deep text-slate-200 border-b border-white/10 text-[11px]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row items-center justify-between gap-2">
-      <!-- Kiri: Alamat & Motto -->
       <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1">
         <span id="topbar-address" class="inline-flex items-center gap-1.5 text-slate-300 font-medium">
           <i class="fa-solid fa-location-dot text-cms-dust"></i>
-          <span>Dago, Coblong, Kota Bandung, Jawa Barat</span>
+          <span>Dago, Kota Bandung, Jawa Barat</span>
         </span>
         <span class="hidden sm:inline text-white/20">|</span>
         <span id="topbar-motto" class="hidden sm:inline-flex items-center gap-2 text-arba-200">
@@ -183,7 +176,6 @@
         </span>
       </div>
 
-      <!-- Kanan: Jam Digital WIB & Hitung Mundur Waktu Adzan -->
       <div class="flex flex-wrap items-center justify-center gap-2.5">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-white font-bold tracking-wide">
           <i class="fa-regular fa-clock text-cms-dust"></i>
@@ -205,13 +197,10 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       2. HEADER & NAVIGASI UTAMA (STICKY)
-       ====================================================================== -->
+  <!-- 2. HEADER & NAVIGASI UTAMA -->
   <header id="main-header" class="sticky top-0 z-40 glass-nav border-b border-slate-200/90 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-[72px]">
-        <!-- Brand Logo -->
         <a href="#beranda" class="flex items-center gap-3 group shrink-0">
           <img
             data-media-key="logo_lembaga"
@@ -229,7 +218,6 @@
           </div>
         </a>
 
-        <!-- Navigasi Desktop -->
         <nav class="hidden xl:flex items-center gap-5 text-xs font-bold text-slate-600">
           <a href="#beranda" class="hover:text-cms-navy transition">Beranda</a>
           <a href="#visi" class="hover:text-cms-navy transition">Visi &amp; Misi</a>
@@ -238,17 +226,12 @@
           <a href="#galeri" class="hover:text-cms-navy transition">Galeri</a>
           <a href="#testimoni" class="hover:text-cms-navy transition">Testimoni</a>
           <a href="#faq" class="hover:text-cms-navy transition">FAQ</a>
-          <a
-            href="KuisAlQuran.html"
-            onclick="event.preventDefault(); openKuisAlQuranPage();"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-arba-50 border border-arba-200 text-arba-800 hover:bg-arba-100 hover:text-cms-navy transition"
-          >
+          <a href="#kuis" class="inline-flex items-center gap-1 text-arba-700 hover:text-cms-navy transition">
             <i class="fa-solid fa-trophy text-amber-500 text-[10px]"></i>
-            <span>Kuis Al Quran</span>
+            <span>Kuis</span>
           </a>
         </nav>
 
-        <!-- Tombol Aksi Desktop -->
         <div class="hidden sm:flex items-center gap-2.5">
           <button
             id="btn-nav-daftar"
@@ -269,7 +252,6 @@
           </button>
         </div>
 
-        <!-- Tombol Menu Mobile -->
         <button
           type="button"
           onclick="toggleMobileMenu()"
@@ -281,29 +263,24 @@
       </div>
     </div>
 
-    <!-- Dropdown Mobile -->
     <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-1.5 shadow-lg">
       <div class="grid grid-cols-2 gap-1.5">
-        <a href="#beranda" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Beranda</a>
-        <a href="#visi" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Visi &amp; Misi</a>
-        <a href="#program" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Program Kelas</a>
-        <a href="#portal-wali" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Mutaba'ah Digital</a>
-        <a href="#galeri" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Galeri Kegiatan</a>
-        <a href="#testimoni" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Testimoni Wali</a>
-        <a href="#faq" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">FAQ</a>
-        <a
-          href="KuisAlQuran.html"
-          onclick="event.preventDefault(); toggleMobileMenu(false); openKuisAlQuranPage();"
-          class="px-3 py-2 rounded-lg text-xs font-bold text-arba-800 bg-arba-50 hover:bg-arba-100"
-        >
-          <i class="fa-solid fa-trophy text-amber-500 mr-1"></i>Kuis Al Quran
+        <a href="#beranda" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Beranda</a>
+        <a href="#visi" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Visi &amp; Misi</a>
+        <a href="#program" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Program Kelas</a>
+        <a href="#portal-wali" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Mutaba'ah Digital</a>
+        <a href="#galeri" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Galeri Kegiatan</a>
+        <a href="#testimoni" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">Testimoni Wali</a>
+        <a href="#faq" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-arba-50">FAQ</a>
+        <a href="#kuis" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg text-xs font-bold text-arba-800 bg-arba-50 hover:bg-arba-100">
+          <i class="fa-solid fa-trophy text-amber-500 mr-1"></i>Kuis &amp; Ranking
         </a>
       </div>
       <div class="pt-3 grid grid-cols-2 gap-2 border-t border-slate-100">
-        <button type="button" onclick="toggleMobileMenu(false); openDaftarModal();" class="py-2.5 rounded-xl border border-arba-300 bg-arba-50 text-cms-navy text-xs font-extrabold">
+        <button type="button" onclick="toggleMobileMenu(); openDaftarModal();" class="py-2.5 rounded-xl border border-arba-300 bg-arba-50 text-cms-navy text-xs font-extrabold">
           Daftar Santri
         </button>
-        <button type="button" onclick="toggleMobileMenu(false); openLoginModal();" class="py-2.5 rounded-xl bg-cms-navy text-white text-xs font-extrabold">
+        <button type="button" onclick="toggleMobileMenu(); openLoginModal();" class="py-2.5 rounded-xl bg-cms-navy text-white text-xs font-extrabold">
           Masuk Portal
         </button>
       </div>
@@ -311,9 +288,7 @@
   </header>
 
   <main>
-    <!-- ====================================================================
-         3. HERO BANNER SLIDESHOW (4 SLIDE)
-         ==================================================================== -->
+    <!-- 3. HERO BANNER SLIDESHOW -->
     <section id="beranda" data-section-key="hero" class="relative overflow-hidden bg-cms-navy-deep min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] flex items-center">
       <img
         id="hero-slide-img"
@@ -323,8 +298,6 @@
         class="hero-fade absolute inset-0 w-full h-full object-cover opacity-70"
       >
       <div class="absolute inset-0 hero-overlay"></div>
-
-      <!-- Dekorasi halus Dust Blue -->
       <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-arba-dust/15 blur-3xl"></div>
       <div class="pointer-events-none absolute bottom-0 left-0 w-72 h-72 rounded-full bg-arba-500/15 blur-3xl"></div>
 
@@ -367,7 +340,6 @@
           </div>
         </div>
 
-        <!-- Baris Bawah Hero: Statistik Ringkas + Navigasi 4 Slide -->
         <div class="mt-14 pt-6 border-t border-white/15 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div id="hero-stats-row" class="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-4">
             <div>
@@ -417,14 +389,10 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         4. PROFIL, VISI, MISI (01–06) & 4 NILAI DASAR
-         ==================================================================== -->
+    <!-- 4. PROFIL, VISI, MISI (01–06) & 4 NILAI DASAR -->
     <section id="visi" data-section-key="visi" class="py-20 bg-slate-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Baris Atas: Foto + Visi vs Misi 01–06 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <!-- Kolom Kiri: Foto Halaqah & Visi -->
           <div class="lg:col-span-5 space-y-6">
             <div class="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-cms-navy">
               <img
@@ -453,7 +421,6 @@
             </div>
           </div>
 
-          <!-- Kolom Kanan: Narasi Profil & Daftar Misi 01–06 -->
           <div class="lg:col-span-7 space-y-6">
             <div>
               <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-arba-100 text-cms-navy text-[11px] font-extrabold uppercase tracking-wider">
@@ -463,7 +430,7 @@
                 Membangun Kedekatan Santri dengan Al-Qur'an Sejak Dini
               </h2>
               <p id="visi-intro" class="mt-3 text-sm text-slate-600 leading-relaxed">
-                <strong>Rumah Tahfidz Al Arba</strong> hadir di Jl. Sangkuriang Dalam No.40/160A, Dago, Coblong, Kota Bandung sebagai ruang belajar Al-Qur'an yang hangat, tertib, dan terukur. Kami memadukan metode talaqqi musyafahah kelompok kecil dengan pencatatan perkembangan harian secara transparan bersama orang tua.
+                <strong>Rumah Tahfidz Al Arba</strong> hadir di Dago, Kota Bandung sebagai ruang belajar Al-Qur'an yang hangat, tertib, dan terukur. Kami memadukan metode talaqqi musyafahah kelompok kecil dengan pencatatan perkembangan harian secara transparan bersama orang tua.
               </p>
             </div>
 
@@ -501,7 +468,6 @@
           </div>
         </div>
 
-        <!-- Baris Bawah: 4 Nilai Dasar -->
         <div class="mt-16 pt-12 border-t border-slate-200">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
@@ -560,17 +526,13 @@
       </div>
     </section>
 
-    <!-- === AKHIR TAHAP 1 | TEMPEL KODE TAHAP 2 TEPAT DI BAWAH BARIS INI === -->
-    <!-- ====================================================================
-         5. PROGRAM KELAS (CAROUSEL GESER) + RUANG UPLOAD KURIKULUM & MODUL
-         ==================================================================== -->
+    <!-- LANJUTKAN TEMPEL KODE TAHAP 2 DI BAWAH BARIS INI -->
+    <!-- 5. PROGRAM KELAS (CAROUSEL GESER) + RUANG UPLOAD KURIKULUM & MODUL -->
     <section id="program" data-section-key="program" class="py-20 bg-cms-navy text-white relative overflow-hidden">
-      <!-- Dekorasi halus latar navy -->
       <div class="pointer-events-none absolute -top-28 right-0 w-96 h-96 rounded-full bg-arba-dust/10 blur-3xl"></div>
       <div class="pointer-events-none absolute bottom-0 -left-20 w-80 h-80 rounded-full bg-arba-500/10 blur-3xl"></div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <!-- Header Program & Tombol Geser Carousel -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
           <div class="max-w-2xl">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-arba-dust/20 border border-arba-dust/35 text-arba-100 text-[11px] font-extrabold uppercase tracking-wider">
@@ -605,7 +567,6 @@
           </div>
         </div>
 
-        <!-- Track Carousel Horizontal (4 Program + 2 Kartu Kurikulum & Buku Modul) -->
         <div
           id="program-carousel-track"
           class="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-3 cursor-grab"
@@ -758,7 +719,7 @@
             </div>
           </article>
 
-          <!-- Kartu Slide 05: Kurikulum (Pintasan ke Panel Upload & Pratinjau) -->
+          <!-- Kartu Slide 05: Kurikulum -->
           <article class="snap-start shrink-0 w-[290px] sm:w-[320px] bg-gradient-to-br from-arba-800/90 to-arba-950 border border-arba-dust/40 rounded-3xl p-6 flex flex-col justify-between gap-5">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
@@ -811,7 +772,7 @@
           </article>
         </div>
 
-        <!-- Panel Dedicated: Ruang Upload & Pratinjau Ringkasan Kurikulum & Daftar Isi Buku Modul -->
+        <!-- Panel Upload & Pratinjau Kurikulum & Buku Modul -->
         <div id="ruang-kurikulum" class="pt-6 border-t border-white/15 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -992,13 +953,10 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         6. MOCKUP HP INTERAKTIF — PORTAL WALI SANTRI (6 TAB WALISANTRI.HTML)
-         ==================================================================== -->
+    <!-- 6. MOCKUP HP INTERAKTIF — PORTAL WALI SANTRI (6 TAB) -->
     <section id="portal-wali" class="py-20 bg-arba-50/75 border-y border-slate-200/80 overflow-hidden">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <!-- Kolom Kiri: Deskripsi Fitur Transparansi -->
           <div class="lg:col-span-6 space-y-6">
             <div>
               <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-arba-100 text-cms-navy text-[11px] font-extrabold uppercase tracking-wider">
@@ -1009,7 +967,7 @@
                 Pantau Perkembangan Hafalan &amp; Kehadiran Ananda Langsung dari Ponsel
               </h2>
               <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-                Klik langsung ke-6 tab pada simulasi layar ponsel di samping untuk merasakan tampilan asli <strong>Walisantri.html</strong>: mulai dari catatan Mutaba'ah, rekap Presensi, Infaq bulanan, Rapor A4, Kuis Al Quran, hingga Papan Peringkat Santri.
+                Klik langsung ke-6 tab pada simulasi layar ponsel di samping untuk merasakan tampilan asli <strong>Walisantri.html</strong>: mulai dari catatan Mutaba'ah, rekap Presensi, Infaq bulanan, Rapor A4, Kuis Muraja'ah, hingga Papan Peringkat Santri.
               </p>
             </div>
 
@@ -1066,31 +1024,26 @@
                 <i class="fa-solid fa-arrow-right text-[11px]"></i>
               </button>
               <a
-                href="KuisAlQuran.html"
-                onclick="event.preventDefault(); openKuisAlQuranPage();"
+                href="#kuis"
                 class="px-5 py-3.5 rounded-2xl bg-white hover:bg-arba-50 border border-arba-300 text-cms-navy text-xs font-extrabold transition inline-flex items-center gap-2"
               >
                 <i class="fa-solid fa-play text-arba-600 text-[10px]"></i>
-                <span>Coba Kuis Al Quran</span>
+                <span>Coba Kuis Muraja'ah</span>
               </a>
             </div>
           </div>
 
-          <!-- Kolom Kanan: Mockup iPhone Pro Max Burgundy Titanium (Full-Scale 380px) -->
           <div class="lg:col-span-6 flex justify-center">
             <div class="relative w-full max-w-[380px] select-none">
               <div class="pointer-events-none absolute -inset-4 rounded-[3.8rem] bg-gradient-to-tr from-burgundy-700/25 via-arba-dust/25 to-amber-400/15 blur-2xl"></div>
 
-              <!-- Rangka Titanium Burgundy -->
               <div class="iphone-chassis">
                 <span class="iphone-btn-left-1"></span>
                 <span class="iphone-btn-left-2"></span>
                 <span class="iphone-btn-left-3"></span>
                 <span class="iphone-btn-right"></span>
 
-                <!-- Layar Ponsel -->
                 <div class="iphone-screen flex flex-col">
-                  <!-- Status Bar iOS + Dynamic Island -->
                   <div class="bg-cms-navy-deep text-white px-5 pt-2.5 pb-2 flex items-center justify-between text-[10px] font-bold">
                     <span id="mockup-live-clock" class="tracking-tight w-14">09:41</span>
                     <div class="dynamic-island">
@@ -1103,7 +1056,6 @@
                     </div>
                   </div>
 
-                  <!-- Header Portal Wali Santri -->
                   <div class="bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 text-white px-4 pt-2 pb-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2 min-w-0">
@@ -1125,12 +1077,11 @@
                       </span>
                     </div>
 
-                    <!-- Kartu Profil Santri -->
                     <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5 border border-white/15 space-y-2">
                       <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                           <p class="text-xs font-extrabold text-white truncate">Ahmad Fauzan</p>
-                          <p class="text-[9px] text-arba-200 truncate">NIS: S-001 &bull; Tahfizh Juz 30</p>
+                          <p class="text-[9px] text-arba-200 truncate">NIS: SNT-001 &bull; Tahfizh Juz 30</p>
                         </div>
                         <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[9px] font-extrabold shrink-0">
                           Aktif
@@ -1147,7 +1098,6 @@
                       </div>
                     </div>
 
-                    <!-- 3 Kotak Ringkasan KPI -->
                     <div class="grid grid-cols-3 gap-1.5 text-center">
                       <div class="rounded-xl bg-black/25 border border-white/10 py-1.5 px-1">
                         <p class="text-[8px] text-arba-200 font-semibold">Setoran</p>
@@ -1163,7 +1113,6 @@
                       </div>
                     </div>
 
-                    <!-- Navigasi 6 Tab Atas -->
                     <div class="flex gap-1 overflow-x-auto no-scrollbar bg-black/30 p-1 rounded-xl text-[9px] font-extrabold">
                       <button type="button" id="mockup-tab-mutabaah" onclick="switchMockupTab('mutabaah')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white text-cms-navy shadow-sm transition">Mutaba'ah</button>
                       <button type="button" id="mockup-tab-presensi" onclick="switchMockupTab('presensi')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-arba-200 hover:text-white transition">Presensi</button>
@@ -1174,9 +1123,7 @@
                     </div>
                   </div>
 
-                  <!-- Isi Layar Dinamis -->
                   <div class="h-[255px] overflow-y-auto no-scrollbar bg-slate-50 p-3.5 space-y-2.5">
-                    <!-- Tab 1: Mutaba'ah -->
                     <div id="mockup-body-mutabaah" class="space-y-2.5">
                       <div class="p-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
                         <div class="flex items-center justify-between text-[9px] text-slate-400 font-bold">
@@ -1200,7 +1147,6 @@
                       </div>
                     </div>
 
-                    <!-- Tab 2: Presensi -->
                     <div id="mockup-body-presensi" class="hidden space-y-2.5">
                       <div class="grid grid-cols-4 gap-1.5 text-center">
                         <div class="rounded-xl bg-emerald-50 border border-emerald-200 py-2">
@@ -1240,12 +1186,11 @@
                       </div>
                     </div>
 
-                    <!-- Tab 3: Infaq -->
                     <div id="mockup-body-infaq" class="hidden space-y-2.5">
                       <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
                         <div>
                           <p class="text-[9px] font-bold text-slate-400">Desember 2026</p>
-                          <p class="text-xs font-extrabold text-cms-navy">Rp 70.000</p>
+                          <p class="text-xs font-extrabold text-cms-navy">Rp 150.000</p>
                           <p class="text-[9px] text-slate-400 mt-0.5">Konfirmasi: 05 Des 2026</p>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
@@ -1255,7 +1200,7 @@
                       <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
                         <div>
                           <p class="text-[9px] font-bold text-slate-400">November 2026</p>
-                          <p class="text-xs font-extrabold text-cms-navy">Rp 70.000</p>
+                          <p class="text-xs font-extrabold text-cms-navy">Rp 150.000</p>
                           <p class="text-[9px] text-slate-400 mt-0.5">Konfirmasi: 04 Nov 2026</p>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
@@ -1267,7 +1212,6 @@
                       </div>
                     </div>
 
-                    <!-- Tab 4: Rapor View-Only -->
                     <div id="mockup-body-rapor" class="hidden space-y-2.5">
                       <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
@@ -1303,7 +1247,6 @@
                       </button>
                     </div>
 
-                    <!-- Tab 5: Kuis Muraja'ah -->
                     <div id="mockup-body-kuis" class="hidden space-y-2.5">
                       <div class="p-3 rounded-2xl bg-gradient-to-br from-cms-navy to-arba-700 text-white space-y-1.5">
                         <span class="inline-block px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-300 text-[8px] font-extrabold">TIMER 5 MENIT</span>
@@ -1315,21 +1258,16 @@
                         <div class="p-2 rounded-xl bg-white border border-slate-200 text-cms-navy">Juz 29</div>
                         <div class="p-2 rounded-xl bg-white border border-slate-200 text-cms-navy">Juz 28</div>
                       </div>
-                      <a
-                        href="KuisAlQuran.html"
-                        onclick="event.preventDefault(); openKuisAlQuranPage();"
-                        class="w-full py-2.5 rounded-xl bg-arba-dust text-arba-950 text-[10px] font-extrabold flex items-center justify-center gap-1.5"
-                      >
+                      <a href="#kuis" class="w-full py-2.5 rounded-xl bg-arba-dust text-arba-950 text-[10px] font-extrabold flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-play text-[9px]"></i>
-                        <span>Buka Kuis Al Quran</span>
+                        <span>Mulai Kuis 10 Soal Sekarang</span>
                       </a>
                     </div>
 
-                    <!-- Tab 6: Live Leaderboard -->
                     <div id="mockup-body-rank" class="hidden space-y-2">
                       <div class="flex items-center justify-between px-1">
                         <p class="text-[10px] font-extrabold text-cms-navy">Top Santri Tercepat &amp; Tertinggi</p>
-                        <span class="text-[8px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">&bull; Live</span>
+                        <span class="text-[8px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">● Live</span>
                       </div>
                       <div id="mockup-rank-list" class="space-y-1.5">
                         <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-center text-[10px] text-slate-400">
@@ -1339,7 +1277,6 @@
                     </div>
                   </div>
 
-                  <!-- Bottom Navigation Bar (6 Tab Sinkron) -->
                   <div class="bg-white border-t border-slate-200 px-1.5 py-2 grid grid-cols-6 gap-0.5 text-center">
                     <button type="button" id="mockup-bnav-mutabaah" onclick="switchMockupTab('mutabaah')" class="flex flex-col items-center gap-0.5 text-cms-navy">
                       <i class="fa-solid fa-book-quran text-[11px]"></i>
@@ -1367,7 +1304,6 @@
                     </button>
                   </div>
 
-                  <!-- Home Indicator iOS -->
                   <div class="bg-white pb-2 pt-0.5 flex justify-center">
                     <span class="w-24 h-1 rounded-full bg-slate-900/75"></span>
                   </div>
@@ -1379,10 +1315,7 @@
       </div>
     </section>
 
-    <!-- === AKHIR TAHAP 2 | TEMPEL KODE TAHAP 3 TEPAT DI BAWAH BARIS INI === -->
-    <!-- ====================================================================
-         7. GALERI KEGIATAN SANTRI (6 SLOT MEDIA KANONIK + LIGHTBOX)
-         ==================================================================== -->
+    <!-- 7. GALERI KEGIATAN SANTRI -->
     <section id="galeri" data-section-key="galeri" class="py-20 bg-slate-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1401,7 +1334,6 @@
         </div>
 
         <div id="galeri-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Galeri 01 -->
           <button
             type="button"
             onclick="openLightbox(0)"
@@ -1425,7 +1357,6 @@
             </div>
           </button>
 
-          <!-- Galeri 02 -->
           <button
             type="button"
             onclick="openLightbox(1)"
@@ -1435,7 +1366,7 @@
               <img
                 data-media-key="galeri_2"
                 src="https://images.unsplash.com/photo-1584286595398-a59f21d310f5?auto=format&fit=crop&w=900&q=80"
-                alt="Perbaikan Makhraj &amp; Tajwid"
+                alt="Perbaikan Makhraj & Tajwid"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
               >
               <span id="galeri-tag-1" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-arba-950/80 text-arba-100 text-[10px] font-bold">02 &bull; Tahsin</span>
@@ -1449,7 +1380,6 @@
             </div>
           </button>
 
-          <!-- Galeri 03 -->
           <button
             type="button"
             onclick="openLightbox(2)"
@@ -1473,7 +1403,6 @@
             </div>
           </button>
 
-          <!-- Galeri 04 -->
           <button
             type="button"
             onclick="openLightbox(3)"
@@ -1497,7 +1426,6 @@
             </div>
           </button>
 
-          <!-- Galeri 05 -->
           <button
             type="button"
             onclick="openLightbox(4)"
@@ -1507,7 +1435,7 @@
               <img
                 data-media-key="galeri_5"
                 src="https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=80"
-                alt="Pembinaan Adab &amp; Doa"
+                alt="Pembinaan Adab & Doa"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
               >
               <span id="galeri-tag-4" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-arba-950/80 text-arba-100 text-[10px] font-bold">05 &bull; Adab</span>
@@ -1521,7 +1449,6 @@
             </div>
           </button>
 
-          <!-- Galeri 06 -->
           <button
             type="button"
             onclick="openLightbox(5)"
@@ -1531,7 +1458,7 @@
               <img
                 data-media-key="galeri_6"
                 src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=900&q=80"
-                alt="Pertemuan Wali &amp; Rapor"
+                alt="Pertemuan Wali & Rapor"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
               >
               <span id="galeri-tag-5" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-arba-950/80 text-emerald-300 text-[10px] font-bold">06 &bull; Sinergi Wali</span>
@@ -1548,12 +1475,9 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         8. TESTIMONI WALI SANTRI (7 ULASAN GESER KANAN + FORM TAMBAH PESAN)
-         ==================================================================== -->
+    <!-- 8. TESTIMONI WALI SANTRI -->
     <section id="testimoni" data-section-key="testimoni" class="py-20 bg-white border-y border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <!-- Header & Kontrol Carousel -->
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div class="space-y-2">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-arba-100 text-cms-navy text-[11px] font-extrabold">
@@ -1599,7 +1523,6 @@
           </div>
         </div>
 
-        <!-- Form Tambah Testimoni (Tersembunyi Default) -->
         <div id="form-tambah-testimoni-box" class="hidden p-5 sm:p-6 rounded-3xl bg-arba-50 border border-arba-300 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-arba-200 pb-3">
             <div>
@@ -1670,20 +1593,17 @@
           </form>
         </div>
 
-        <!-- Track Carousel Testimoni -->
         <div
           id="testimoni-carousel-track"
           class="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-3 cursor-grab"
         ></div>
 
-        <!-- Indikator Halaman Testimoni -->
         <div id="testi-dots" class="flex items-center justify-center gap-1.5 pt-1"></div>
       </div>
     </section>
 
-    <!-- ====================================================================
-         9. FAQ — PERTANYAAN YANG SERING DIAJUKAN (AKORDEON)
-         ==================================================================== -->
+    <!-- LANJUTKAN TEMPEL KODE TAHAP 3 DI BAWAH BARIS INI -->
+    <!-- 9. FAQ — PERTANYAAN YANG SERING DIAJUKAN (AKORDEON) -->
     <section id="faq" data-section-key="faq" class="py-20 bg-slate-50">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="text-center space-y-2.5">
@@ -1704,13 +1624,10 @@
     </section>
   </main>
 
-  <!-- ======================================================================
-       10. FOOTER 4 KOLOM (ALAMAT, TAUTAN CEPAT, PORTAL & KONTAK)
-       ====================================================================== -->
+  <!-- 10. FOOTER 4 KOLOM -->
   <footer id="footer-section" data-section-key="footer" class="bg-cms-navy-deep text-slate-300 border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-        <!-- Kolom 1: Identitas Lembaga -->
         <div class="space-y-4">
           <div class="flex items-center gap-3">
             <img
@@ -1732,7 +1649,6 @@
           </p>
         </div>
 
-        <!-- Kolom 2: Navigasi Halaman -->
         <div class="space-y-3.5">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Navigasi</h3>
           <ul class="space-y-2 text-xs text-slate-400">
@@ -1756,7 +1672,6 @@
           </ul>
         </div>
 
-        <!-- Kolom 3: Akses Portal Sistem -->
         <div class="space-y-3.5">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Akses Portal</h3>
           <ul class="space-y-2 text-xs text-slate-400">
@@ -1788,17 +1703,16 @@
           </ul>
         </div>
 
-        <!-- Kolom 4: Lokasi & Kontak -->
         <div class="space-y-3.5">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Lokasi &amp; Kontak</h3>
           <ul class="space-y-2.5 text-xs text-slate-400">
             <li class="flex items-start gap-2.5">
               <i class="fa-solid fa-location-dot text-cms-dust mt-0.5 shrink-0"></i>
-              <span id="footer-address">Jl. Sangkuriang Dalam No.40/160A, Dago, Coblong, Kota Bandung, Jawa Barat</span>
+              <span id="footer-address">Jl. Sangkuriang Dalam, Dago, Kota Bandung, Jawa Barat</span>
             </li>
             <li class="flex items-start gap-2.5">
               <i class="fa-brands fa-whatsapp text-emerald-400 mt-0.5 shrink-0"></i>
-              <span id="footer-phone">0822-1674-5411</span>
+              <span id="footer-phone">Hubungi Admin (atur nomor WA di CMS Footer)</span>
             </li>
             <li class="flex items-start gap-2.5">
               <i class="fa-regular fa-clock text-cms-dust mt-0.5 shrink-0"></i>
@@ -1826,9 +1740,7 @@
     </div>
   </footer>
 
-  <!-- ======================================================================
-       MODAL 1: LOGIN 3 PERAN (WALI/SANTRI, GURU/PENGAJAR, ADMIN)
-       ====================================================================== -->
+  <!-- MODAL 1: LOGIN 3 PERAN -->
   <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleModalBackdrop(event, 'login-modal')">
     <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-cms-navy text-white px-6 py-5 flex items-center justify-between">
@@ -1860,7 +1772,7 @@
 
         <div class="space-y-1">
           <label for="login-username" class="block text-xs font-extrabold text-cms-navy">ID Pengguna / NIS</label>
-          <input id="login-username" type="text" required autocomplete="username" placeholder="Contoh: S-001 atau G-001" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-arba-600">
+          <input id="login-username" type="text" required autocomplete="username" placeholder="Contoh: SNT-001 atau G-001" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-arba-600">
         </div>
 
         <div class="space-y-1">
@@ -1888,9 +1800,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 2: PENDAFTARAN SANTRI BARU (TERHUBUNG KE WHATSAPP)
-       ====================================================================== -->
+  <!-- MODAL 2: PENDAFTARAN SANTRI BARU -->
   <div id="daftar-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleModalBackdrop(event, 'daftar-modal')">
     <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
       <div class="bg-cms-navy text-white px-6 py-5 flex items-center justify-between sticky top-0 z-10">
@@ -1949,9 +1859,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 3: JADWAL SHALAT 5 WAKTU KOTA BANDUNG
-       ====================================================================== -->
+  <!-- MODAL 3: JADWAL SHALAT 5 WAKTU KOTA BANDUNG -->
   <div id="prayer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleModalBackdrop(event, 'prayer-modal')">
     <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-cms-navy text-white px-5 py-4 flex items-center justify-between">
@@ -1970,15 +1878,13 @@
         <div id="prayer-modal-date" class="text-[11px] font-bold text-slate-500 text-center"></div>
         <div id="prayer-modal-list" class="space-y-2"></div>
         <p class="text-[10px] text-slate-400 text-center leading-relaxed pt-1">
-          Jadwal dapat diperbarui langsung melalui CMS Pengaturan_Homepage (<code>cfg_prayer</code>).
+          Jadwal dapat diperbarui langsung melalui CMS Pengaturan_Homepage (`cfg_prayer`).
         </p>
       </div>
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 4: LIGHTBOX GALERI KEGIATAN
-       ====================================================================== -->
+  <!-- MODAL 4: LIGHTBOX GALERI KEGIATAN -->
   <div id="lightbox-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm" onclick="handleModalBackdrop(event, 'lightbox-modal')">
     <div class="relative w-full max-w-4xl bg-slate-900 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
       <button type="button" onclick="closeModal('lightbox-modal')" aria-label="Tutup Galeri" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center">
@@ -2003,9 +1909,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 5: PRATINJAU LAYAR PENUH KURIKULUM & BUKU MODUL
-       ====================================================================== -->
+  <!-- MODAL 5: PRATINJAU LAYAR PENUH KURIKULUM & BUKU MODUL -->
   <div id="doc-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm" onclick="handleModalBackdrop(event, 'doc-modal')">
     <div class="w-full max-w-5xl h-[88vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col">
       <div class="px-5 py-3.5 bg-cms-navy text-white flex items-center justify-between shrink-0">
@@ -2029,37 +1933,22 @@
     <span id="app-toast-text">Siap!</span>
   </div>
 
-  <!-- === AKHIR TAHAP 3 | TEMPEL KODE TAHAP 4 TEPAT DI BAWAH BARIS INI === -->
-  <!-- ======================================================================
-       JAVASCRIPT UTAMA (TERINTEGRASI CODE.GS, CMS, KURIKULUM & KUIS AL QURAN)
-       ====================================================================== -->
+  <!-- JAVASCRIPT UTAMA (SINKRON DENGAN CODE.GS V2.1) -->
   <script>
-    /* ------------------------------------------------------------------
-     * 1. KONFIGURASI API GOOGLE APPS SCRIPT & DETEKSI HOSTING
-     * ------------------------------------------------------------------ */
     const SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec";
     const isAppsScriptHost = (typeof google !== "undefined" && google.script && google.script.run);
-    const ALLOWED_PORTAL_PAGES = ["Walisantri", "Guru", "Admin", "KuisAlQuran"];
-    let WA_ADMIN_NUMBER = "6282216745411"; // Dapat ditimpa otomatis via CMS cfg_footer.wa
+    let WA_ADMIN_NUMBER = "6281200000000";
 
     const STORAGE_KEY_DOCS = "alarba_academic_docs_v1";
     const STORAGE_KEY_TESTI = "alarba_custom_testimonials_v1";
     const academicSessionUrls = { kurikulum: null, modul: null };
     const academicDocMemory = { kurikulum: null, modul: null };
 
-    function safeStorageGet(store, key) {
-      try { return store.getItem(key); } catch (e) { return null; }
-    }
-
-    function safeStorageSet(store, key, value) {
-      try { store.setItem(key, value); return true; } catch (e) { return false; }
-    }
-
     function getExecUrl() {
-      if (SCRIPT_WEBAPP_URL && /^https:\/\//i.test(SCRIPT_WEBAPP_URL) && !SCRIPT_WEBAPP_URL.includes("GANTI_DENGAN_DEPLOYMENT_ID_ANDA")) {
+      if (SCRIPT_WEBAPP_URL && SCRIPT_WEBAPP_URL.startsWith("http") && !SCRIPT_WEBAPP_URL.includes("GANTI_DENGAN_DEPLOYMENT_ID_ANDA")) {
         return SCRIPT_WEBAPP_URL;
       }
-      return safeStorageGet(localStorage, "alarba_gas_url") || safeStorageGet(sessionStorage, "alarba_gas_url") || "";
+      return localStorage.getItem("alarba_gas_url") || sessionStorage.getItem("alarba_gas_url") || "";
     }
 
     function escapeHtml(str) {
@@ -2117,48 +2006,20 @@
       }, 3200);
     }
 
-    /* ------------------------------------------------------------------
-     * 2. HELPER KOMUNIKASI BACKEND (GOOGLE.SCRIPT.RUN / FETCH / JSONP)
-     * ------------------------------------------------------------------ */
     function callBackendGet(actionName, paramsObj) {
       if (isAppsScriptHost) {
-        return new Promise((resolve) => {
-          const runner = google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(() => resolve(null));
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
           if (typeof runner[actionName] === "function") {
-            if (paramsObj && typeof paramsObj === "object" && Object.keys(paramsObj).length > 0) {
-              runner[actionName](paramsObj);
-            } else {
-              runner[actionName]();
-            }
+            runner[actionName]();
           } else {
             resolve(null);
           }
         });
       }
-
       const execUrl = getExecUrl();
       if (!execUrl) return Promise.resolve(null);
 
-      // Coba fetch JSON biasa terlebih dahulu, lalu fallback ke JSONP jika diblokir CORS
-      const qsPlain = new URLSearchParams(Object.assign({ action: actionName }, paramsObj || {}));
-      return fetch(`${execUrl}?${qsPlain.toString()}`, { method: "GET", redirect: "follow" })
-        .then(r => {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.text();
-        })
-        .then(txt => {
-          try {
-            return JSON.parse(txt);
-          } catch (e) {
-            return callBackendJsonp(execUrl, actionName, paramsObj);
-          }
-        })
-        .catch(() => callBackendJsonp(execUrl, actionName, paramsObj));
-    }
-
-    function callBackendJsonp(execUrl, actionName, paramsObj) {
       return new Promise((resolve) => {
         const cbName = "cb_alarba_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
         const script = document.createElement("script");
@@ -2171,28 +2032,35 @@
         window[cbName] = (res) => { cleanup(); resolve(res); };
         script.onerror = () => { cleanup(); resolve(null); };
         const qs = new URLSearchParams(Object.assign({ action: actionName, callback: cbName }, paramsObj || {}));
-        script.src = `${execUrl}?${qs.toString()}`;
+        script.src = execUrl + "?" + qs.toString();
         document.body.appendChild(script);
       });
     }
 
-    /* ------------------------------------------------------------------
-     * 3. NAVIGASI LINTAS HALAMAN & MENU MOBILE
-     * ------------------------------------------------------------------ */
-    function getGasBaseUrl() {
-      const configured = getExecUrl();
-      if (configured) return configured.split("?")[0];
-      return window.location.href.split("?")[0];
-    }
-
     function openKuisAlQuranPage() {
       if (isAppsScriptHost) {
-        const dest = `${getGasBaseUrl()}?page=KuisAlQuran`;
-        try { window.top.location.href = dest; }
-        catch (e) { window.location.href = dest; }
+        const baseUrl = window.location.href.split("?")[0];
+        try { window.top.location.href = baseUrl + "?page=KuisAlQuran"; }
+        catch (e) { window.location.href = baseUrl + "?page=KuisAlQuran"; }
       } else {
         window.location.href = "KuisAlQuran.html";
       }
+    }
+
+    function patchLegacyKuisLinks() {
+      document.querySelectorAll('a[href="#kuis"]').forEach(link => {
+        link.setAttribute("href", "KuisAlQuran.html");
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          openKuisAlQuranPage();
+        });
+        const labelSpan = link.querySelector("span");
+        if (labelSpan) {
+          labelSpan.textContent = "Kuis Al Quran";
+        } else {
+          link.innerHTML = '<i class="fa-solid fa-gamepad text-amber-500 mr-1"></i>Kuis Al Quran';
+        }
+      });
     }
 
     function toggleMobileMenu(forceState) {
@@ -2204,9 +2072,6 @@
       if (icon) icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
     }
 
-    /* ------------------------------------------------------------------
-     * 4. JAM DIGITAL WIB & HITUNG MUNDUR WAKTU ADZAN KOTA BANDUNG
-     * ------------------------------------------------------------------ */
     let bandungPrayerTimes = [
       { name: "Subuh", time: "04:33" },
       { name: "Dzuhur", time: "11:57" },
@@ -2303,9 +2168,6 @@
       openModal("prayer-modal");
     }
 
-    /* ------------------------------------------------------------------
-     * 5. HERO SLIDESHOW (4 FOTO)
-     * ------------------------------------------------------------------ */
     let currentHeroIdx = 0;
     let heroSlidesData = [
       {
@@ -2374,9 +2236,6 @@
       setHeroSlide(currentHeroIdx + delta);
     }
 
-    /* ------------------------------------------------------------------
-     * 6. CAROUSEL PROGRAM, UPLOAD KURIKULUM & BUKU MODUL
-     * ------------------------------------------------------------------ */
     function initHorizontalCarousel(trackId, prevBtnId, nextBtnId, stepPx) {
       const track = document.getElementById(trackId);
       const prevBtn = document.getElementById(prevBtnId);
@@ -2407,7 +2266,7 @@
 
     function loadSavedAcademicDocs() {
       let saved = {};
-      try { saved = JSON.parse(safeStorageGet(localStorage, STORAGE_KEY_DOCS) || "{}"); } catch (e) {}
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCS) || "{}"); } catch (e) {}
       ["kurikulum", "modul"].forEach(slot => {
         if (saved[slot]) {
           academicDocMemory[slot] = saved[slot];
@@ -2419,14 +2278,12 @@
     function saveAcademicDocState(slot, obj) {
       academicDocMemory[slot] = obj;
       try {
-        const saved = JSON.parse(safeStorageGet(localStorage, STORAGE_KEY_DOCS) || "{}");
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCS) || "{}");
         if (obj) saved[slot] = obj;
         else delete saved[slot];
-        if (!safeStorageSet(localStorage, STORAGE_KEY_DOCS, JSON.stringify(saved))) {
-          showToast("Berkas besar aktif untuk sesi ini (melebihi kuota simpan lokal browser).", "info");
-        }
+        localStorage.setItem(STORAGE_KEY_DOCS, JSON.stringify(saved));
       } catch (e) {
-        showToast("Berkas aktif sementara untuk sesi ini.", "info");
+        showToast("Berkas besar aktif untuk sesi ini (melebihi kuota simpan lokal browser).", "info");
       }
       renderAcademicDocSlot(slot, obj);
     }
@@ -2545,16 +2402,13 @@
       openModal("doc-modal");
     }
 
-    /* ------------------------------------------------------------------
-     * 7. MOCKUP HP INTERAKTIF (6 TAB) & MINI LIVE LEADERBOARD
-     * ------------------------------------------------------------------ */
     const MOCKUP_TABS = ["mutabaah", "presensi", "infaq", "rapor", "kuis", "rank"];
     const SEED_LEADERBOARD = [
-      { nama: "Muhammad Fatih Al-Ghazali", kelas: "Tahfizh Juz 30", juz: 30, correctWords: 38, totalWords: 38, elapsedSeconds: 54, score: 4180 },
-      { nama: "Aisyah Humaira Azzahra", kelas: "Tahfizh Juz 30", juz: 30, correctWords: 29, totalWords: 29, elapsedSeconds: 68, score: 3395 },
-      { nama: "Zayd Abdurrahman", kelas: "Tahfizh Juz 29", juz: 29, correctWords: 41, totalWords: 42, elapsedSeconds: 79, score: 4310 },
-      { nama: "Maryam Khadijah", kelas: "Tahfizh Juz 30", juz: 30, correctWords: 18, totalWords: 18, elapsedSeconds: 42, score: 2590 },
-      { nama: "Umar Al-Faruq", kelas: "Tahfizh Juz 28", juz: 28, correctWords: 31, totalWords: 32, elapsedSeconds: 83, score: 3440 }
+      { nama: "Muhammad Fatih Al-Ghazali", kelas: "Tahfizh Juz 30", juz: 30, diff: "sulit", correctWords: 38, totalWords: 38, elapsedSeconds: 54, score: 4180 },
+      { nama: "Aisyah Humaira Azzahra", kelas: "Tahfizh Juz 30", juz: 30, diff: "sedang", correctWords: 29, totalWords: 29, elapsedSeconds: 68, score: 3395 },
+      { nama: "Zayd Abdurrahman", kelas: "Tahfizh Juz 29", juz: 29, diff: "sulit", correctWords: 41, totalWords: 42, elapsedSeconds: 79, score: 4310 },
+      { nama: "Maryam Khadijah", kelas: "Tahfizh Juz 30", juz: 30, diff: "mudah", correctWords: 18, totalWords: 18, elapsedSeconds: 42, score: 2590 },
+      { nama: "Umar Al-Faruq", kelas: "Tahfizh Juz 28", juz: 28, diff: "sedang", correctWords: 31, totalWords: 32, elapsedSeconds: 83, score: 3440 }
     ];
 
     function switchMockupTab(tabName) {
@@ -2609,9 +2463,6 @@
       }).join("");
     }
 
-    /* ------------------------------------------------------------------
-     * 8. LIGHTBOX GALERI (6 FOTO)
-     * ------------------------------------------------------------------ */
     let currentLightboxIdx = 0;
     function getGaleriItems() {
       const items = [];
@@ -2647,9 +2498,6 @@
       openLightbox(currentLightboxIdx + delta);
     }
 
-    /* ------------------------------------------------------------------
-     * 9. TESTIMONI WALI SANTRI (7 ULASAN + FORM TAMBAH PESAN)
-     * ------------------------------------------------------------------ */
     let testimoniList = [
       { nama: "Ibu Rina Wulandari", kelas: "Wali Santri Tahfizh Juz 30", rating: 5, pesan: "Alhamdulillah, sejak belajar di Al Arba, anak saya lebih bersemangat muraja'ah di rumah. Catatan mutaba'ah digital sangat membantu kami memantau perkembangan setiap pekannya." },
       { nama: "Bapak Hendra Kusuma", kelas: "Wali Santri Kelas Dasar Iqra'", rating: 5, pesan: "Pengajarnya sabar dan ramah anak. Dalam beberapa bulan ananda sudah lancar dari Iqra' 2 menuju Iqra' 5 tanpa merasa terbebani." },
@@ -2662,7 +2510,7 @@
 
     function getAllTestimonials() {
       let custom = [];
-      try { custom = JSON.parse(safeStorageGet(localStorage, STORAGE_KEY_TESTI) || "[]"); } catch (e) {}
+      try { custom = JSON.parse(localStorage.getItem(STORAGE_KEY_TESTI) || "[]"); } catch (e) {}
       return [...testimoniList, ...(Array.isArray(custom) ? custom : [])];
     }
 
@@ -2676,8 +2524,7 @@
       if (badge) badge.textContent = `${all.length} Ulasan Wali Santri`;
 
       track.innerHTML = all.map(t => {
-        const rating = Math.min(5, Math.max(1, Number(t.rating) || 5));
-        const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+        const stars = "★".repeat(Math.min(5, Math.max(1, Number(t.rating) || 5))) + "☆".repeat(Math.max(0, 5 - (Number(t.rating) || 5)));
         const initial = String(t.nama || "W").trim().charAt(0).toUpperCase();
         return `
           <article class="snap-start shrink-0 w-[290px] sm:w-[340px] bg-slate-50 hover:bg-arba-50/70 border border-slate-200 hover:border-arba-dust rounded-3xl p-5 flex flex-col justify-between gap-4 transition">
@@ -2727,9 +2574,9 @@
       if (!nama || !kelas || !pesan) return;
 
       try {
-        const saved = JSON.parse(safeStorageGet(localStorage, STORAGE_KEY_TESTI) || "[]");
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_TESTI) || "[]");
         saved.push({ nama, kelas, rating, pesan });
-        safeStorageSet(localStorage, STORAGE_KEY_TESTI, JSON.stringify(saved));
+        localStorage.setItem(STORAGE_KEY_TESTI, JSON.stringify(saved));
       } catch (err) {}
 
       e.target.reset();
@@ -2740,9 +2587,6 @@
       showToast("Terima kasih! Kesan Anda sudah ditambahkan.", "success");
     }
 
-    /* ------------------------------------------------------------------
-     * 10. FAQ AKORDEON
-     * ------------------------------------------------------------------ */
     let faqItems = [
       { q: "Bagaimana alur pendaftaran santri baru di Rumah Tahfidz Al Arba?", a: "Klik tombol Daftar Santri, isi data singkat calon santri dan pilihan program kelas, lalu kirimkan ke WhatsApp admin kami untuk penjadwalan observasi bacaan awal (penempatan halaqah)." },
       { q: "Apakah tersedia kelas untuk anak yang belum bisa membaca Al-Qur'an?", a: "Tersedia. Kelas Dasar Iqra' dirancang mulai dari Jilid 1 untuk mengenal huruf hijaiyah dengan pendekatan yang ramah anak dan bertahap." },
@@ -2778,9 +2622,6 @@
       if (icon) icon.classList.toggle("rotate-180", opening);
     }
 
-    /* ------------------------------------------------------------------
-     * 11. MODAL HANDLER, LOGIN 3 PERAN & PENDAFTARAN WHATSAPP
-     * ------------------------------------------------------------------ */
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -2826,25 +2667,18 @@
       if (icon) icon.className = show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
     }
 
-    function resolveTargetPage(rawTarget, role) {
-      const clean = String(rawTarget || "").replace(/\.html$/i, "").trim();
-      if (ALLOWED_PORTAL_PAGES.includes(clean)) return clean;
-      if (/admin/i.test(role)) return "Admin";
-      if (/guru|pengajar/i.test(role)) return "Guru";
-      return "Walisantri";
-    }
-
     function navigateToPortal(targetPage, userObj) {
-      const safePage = resolveTargetPage(targetPage, userObj && userObj.role);
-      safeStorageSet(sessionStorage, "alarba_user", JSON.stringify(userObj || {}));
-      safeStorageSet(localStorage, "alarba_user", JSON.stringify(userObj || {}));
+      try {
+        sessionStorage.setItem("alarba_user", JSON.stringify(userObj));
+        localStorage.setItem("alarba_user", JSON.stringify(userObj));
+      } catch (e) {}
 
       if (isAppsScriptHost) {
-        const uid = encodeURIComponent((userObj && (userObj.relasiId || userObj.username)) || "");
-        const dest = `${getGasBaseUrl()}?page=${encodeURIComponent(safePage)}&u=${uid}`;
+        const baseUrl = window.location.href.split("?")[0];
+        const dest = `${baseUrl}?page=${encodeURIComponent(targetPage)}&u=${encodeURIComponent(userObj.relasiId || userObj.idPengguna || userObj.username || "")}`;
         try { window.top.location.href = dest; } catch (e) { window.location.href = dest; }
       } else {
-        window.location.href = `${safePage}.html`;
+        window.location.href = `${targetPage}.html`;
       }
     }
 
@@ -2864,39 +2698,53 @@
         let res = null;
         if (isAppsScriptHost) {
           res = await new Promise((resolve, reject) => {
-            google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(reject)
-              .processLogin(username, password, role);
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).processLogin(username, password, role);
           });
         } else {
           const execUrl = getExecUrl();
           if (!execUrl) {
-            throw new Error("URL Web App Apps Script belum diatur pada SCRIPT_WEBAPP_URL di index.html.");
+            throw new Error("URL Web App Apps Script belum diisi pada konstanta SCRIPT_WEBAPP_URL di index.html.");
           }
           const resp = await fetch(execUrl, {
             method: "POST",
             redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "login", username, password, role })
+            body: JSON.stringify({
+              action: "login",
+              id_pengguna: username,
+              username: username,
+              password: password,
+              role: role
+            })
           });
-          const rawText = await resp.text();
-          try {
-            res = JSON.parse(rawText);
-          } catch (parseErr) {
-            throw new Error("Respons server bukan JSON valid. Pastikan Deployment Web App disetel 'Who has access: Anyone'.");
-          }
+          res = await resp.json();
         }
 
-        if (res && res.success && res.user) {
+        const isOk = Boolean(res && (res.success || res.ok));
+        const userObj = isOk ? (res.user || (res.data && res.data.user)) : null;
+        const token = isOk ? (res.token || (res.data && res.data.token)) : "";
+
+        if (isOk && userObj) {
+          if (role && userObj.peran && role.toLowerCase() !== userObj.peran.toLowerCase()) {
+            throw new Error(`Peran yang dipilih (${role}) tidak sesuai dengan akun (${userObj.peran}).`);
+          }
+          if (token) {
+            try {
+              sessionStorage.setItem("alarba_token", token);
+              localStorage.setItem("alarba_token", token);
+            } catch (errStore) {}
+          }
+          const targetPage = res.targetPage || (
+            userObj.peran === "Admin" ? "Admin" : (userObj.peran === "Guru/Pengajar" ? "Guru" : "Walisantri")
+          );
           showToast("Login berhasil! Mengarahkan ke portal...", "success");
-          navigateToPortal(res.targetPage, res.user);
+          navigateToPortal(targetPage, userObj);
         } else {
-          errBox.textContent = (res && res.message) ? res.message : "ID Pengguna, Kata Sandi, atau Peran tidak cocok.";
+          errBox.textContent = (res && (res.message || res.error)) ? (res.message || res.error) : "ID Pengguna, Kata Sandi, atau Peran tidak cocok.";
           errBox.classList.remove("hidden");
         }
       } catch (err) {
-        errBox.textContent = "Gagal menghubungi server: " + (err && err.message ? err.message : String(err));
+        errBox.textContent = "Gagal masuk: " + err.message;
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -2933,14 +2781,14 @@
         "Mohon informasi jadwal observasi & langkah selanjutnya. Terima kasih."
       ].join("\n");
 
-      const cleanAdminWa = String(WA_ADMIN_NUMBER || "6282216745411").replace(/[^\d]/g, "");
+      const cleanAdminWa = String(WA_ADMIN_NUMBER || "").replace(/[^\d]/g, "");
+      if (!cleanAdminWa || cleanAdminWa === "6281200000000") {
+        showToast("Atur nomor WA admin resmi terlebih dahulu pada CMS Footer / WA_ADMIN_NUMBER.", "info");
+      }
       window.open(`https://wa.me/${cleanAdminWa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
       closeModal("daftar-modal");
     }
 
-    /* ------------------------------------------------------------------
-     * 12. SINKRONISASI CMS PENGATURAN_HOMEPAGE (16 SLOT FOTO + CONFIG)
-     * ------------------------------------------------------------------ */
     function applyCmsConfig(cfg) {
       if (!cfg || typeof cfg !== "object") return;
       const hexOk = (v) => /^#[0-9a-fA-F]{3,8}$/.test(String(v || "").trim());
@@ -2972,11 +2820,7 @@
       }
 
       if (Array.isArray(cfg.prayer) && cfg.prayer.length === 5) {
-        const validPrayer = cfg.prayer.filter(p => p && p.name && /^\d{2}:\d{2}$/.test(p.time));
-        if (validPrayer.length === 5) {
-          bandungPrayerTimes = validPrayer;
-          updateBandungPrayerClock();
-        }
+        bandungPrayerTimes = cfg.prayer.filter(p => p && p.name && /^\d{2}:\d{2}$/.test(p.time));
       }
 
       if (cfg.hero) {
@@ -2991,7 +2835,6 @@
         }
         if (Array.isArray(cfg.hero.stats)) {
           cfg.hero.stats.forEach((st, i) => {
-            if (!st) return;
             const vEl = document.getElementById(`hero-stat-${i}-val`);
             const lEl = document.getElementById(`hero-stat-${i}-lbl`);
             if (vEl && st.val) vEl.textContent = st.val;
@@ -3009,14 +2852,7 @@
 
       if (cfg.program && Array.isArray(cfg.program.items)) {
         cfg.program.items.forEach((p, i) => {
-          if (!p) return;
-          const map = {
-            badge: `prog-badge-${i}`,
-            title: `prog-title-${i}`,
-            desc: `prog-desc-${i}`,
-            schedule: `prog-schedule-${i}`,
-            target: `prog-target-${i}`
-          };
+          const map = { badge: `prog-badge-${i}`, title: `prog-title-${i}`, desc: `prog-desc-${i}`, schedule: `prog-schedule-${i}`, target: `prog-target-${i}` };
           Object.keys(map).forEach(k => {
             const el = document.getElementById(map[k]);
             if (el && p[k]) el.textContent = p[k];
@@ -3026,7 +2862,6 @@
 
       if (cfg.galeri && Array.isArray(cfg.galeri.items)) {
         cfg.galeri.items.forEach((g, i) => {
-          if (!g) return;
           const tEl = document.getElementById(`galeri-title-${i}`);
           const dEl = document.getElementById(`galeri-desc-${i}`);
           const tagEl = document.getElementById(`galeri-tag-${i}`);
@@ -3049,13 +2884,8 @@
       if (cfg.footer) {
         if (cfg.footer.wa) WA_ADMIN_NUMBER = String(cfg.footer.wa);
         const fMap = {
-          brandName: "footer-brand-name",
-          brandSub: "footer-brand-sub",
-          desc: "footer-desc",
-          address: "footer-address",
-          phone: "footer-phone",
-          hours: "footer-hours",
-          copyright: "footer-copyright"
+          brandName: "footer-brand-name", brandSub: "footer-brand-sub", desc: "footer-desc",
+          address: "footer-address", phone: "footer-phone", hours: "footer-hours", copyright: "footer-copyright"
         };
         Object.keys(fMap).forEach(k => {
           const el = document.getElementById(fMap[k]);
@@ -3066,7 +2896,7 @@
 
     async function loadHomepageMediaAndConfig() {
       const res = await callBackendGet("getHomepageMedia");
-      if (!res || !res.success) return;
+      if (!res || !(res.success || res.ok)) return;
 
       const media = res.media || {};
       Object.keys(media).forEach(key => {
@@ -3084,15 +2914,13 @@
     async function loadMockupLeaderboard() {
       renderMockupRank(SEED_LEADERBOARD);
       const res = await callBackendGet("getLeaderboardSusunMushaf");
-      if (res && res.success && Array.isArray(res.records) && res.records.length > 0) {
+      if (res && (res.success || res.ok) && Array.isArray(res.records) && res.records.length > 0) {
         renderMockupRank(res.records);
       }
     }
 
-    /* ------------------------------------------------------------------
-     * 13. INISIALISASI HALAMAN SAAT DOM SIAP
-     * ------------------------------------------------------------------ */
     document.addEventListener("DOMContentLoaded", () => {
+      patchLegacyKuisLinks();
       updateBandungPrayerClock();
       setInterval(updateBandungPrayerClock, 1000);
 
@@ -3111,12 +2939,10 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           ["login-modal", "daftar-modal", "prayer-modal", "lightbox-modal", "doc-modal"].forEach(closeModal);
-        } else if (e.key === "ArrowRight") {
-          const lb = document.getElementById("lightbox-modal");
-          if (lb && !lb.classList.contains("hidden")) stepLightbox(1);
-        } else if (e.key === "ArrowLeft") {
-          const lb = document.getElementById("lightbox-modal");
-          if (lb && !lb.classList.contains("hidden")) stepLightbox(-1);
+        } else if (e.key === "ArrowRight" && !document.getElementById("lightbox-modal").classList.contains("hidden")) {
+          stepLightbox(1);
+        } else if (e.key === "ArrowLeft" && !document.getElementById("lightbox-modal").classList.contains("hidden")) {
+          stepLightbox(-1);
         }
       });
     });
