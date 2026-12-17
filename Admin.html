@@ -59,7 +59,7 @@
           </div>
           <div class="min-w-0">
             <p class="text-sm font-extrabold text-white leading-none truncate">Al Arba Admin</p>
-            <p class="text-[10px] font-semibold text-arba-200 mt-1 truncate">Panel Pengelola v2.1</p>
+            <p class="text-[10px] font-semibold text-arba-200 mt-1 truncate">Panel Pengelola v2.2</p>
           </div>
         </div>
         <button type="button" onclick="toggleSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center">
@@ -202,17 +202,17 @@
                 <button type="button" onclick="openSantriModal()" class="p-4 rounded-2xl bg-arba-50 hover:bg-arba-100 border border-arba-200 text-arba-900 flex flex-col items-center gap-2 transition">
                   <i class="fa-solid fa-user-plus text-lg text-arba-700"></i><span>Tambah Santri</span>
                 </button>
+                <button type="button" onclick="openPresensiModal()" class="p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 flex flex-col items-center gap-2 transition">
+                  <i class="fa-solid fa-clipboard-check text-lg text-sky-600"></i><span>Input Presensi</span>
+                </button>
                 <button type="button" onclick="openInfaqModal()" class="p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 flex flex-col items-center gap-2 transition">
                   <i class="fa-solid fa-money-bill-wave text-lg text-emerald-600"></i><span>Catat Infaq</span>
                 </button>
                 <button type="button" onclick="openKasModal()" class="p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 flex flex-col items-center gap-2 transition">
                   <i class="fa-solid fa-receipt text-lg text-amber-600"></i><span>Catat Kas</span>
                 </button>
-                <button type="button" onclick="switchTab('presensi')" class="p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 flex flex-col items-center gap-2 transition">
-                  <i class="fa-solid fa-clipboard-check text-lg text-sky-600"></i><span>Rekap Presensi</span>
-                </button>
-                <button type="button" onclick="switchTab('rapor')" class="p-4 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 flex flex-col items-center gap-2 transition">
-                  <i class="fa-solid fa-award text-lg text-purple-600"></i><span>Kelola Rapor</span>
+                <button type="button" onclick="openRaporModal()" class="p-4 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 flex flex-col items-center gap-2 transition">
+                  <i class="fa-solid fa-award text-lg text-purple-600"></i><span>Input Rapor</span>
                 </button>
                 <button type="button" onclick="openPengumumanModal()" class="p-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 flex flex-col items-center gap-2 transition">
                   <i class="fa-solid fa-bullhorn text-lg text-rose-600"></i><span>Pengumuman</span>
@@ -271,17 +271,15 @@
           </div>
         </section>
 
-        <!-- TAB 3: PENGGUNA / AKUN -->
+        <!-- TAB 3: PENGGUNA -->
         <section id="tab-pengguna" class="tab-pane space-y-4">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="user-filter-role" onchange="loadUsers()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white">
-                <option value="">Semua Peran</option>
-                <option value="Admin">Admin</option>
-                <option value="Guru/Pengajar">Guru/Pengajar</option>
-                <option value="Wali/Santri">Wali/Santri</option>
-              </select>
-            </div>
+            <select id="user-filter-role" onchange="loadUsers()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white w-fit">
+              <option value="">Semua Peran</option>
+              <option value="Admin">Admin</option>
+              <option value="Guru/Pengajar">Guru/Pengajar</option>
+              <option value="Wali/Santri">Wali/Santri</option>
+            </select>
             <button type="button" onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 shrink-0">
               <i class="fa-solid fa-user-plus text-amber-300"></i><span>Tambah Akun</span>
             </button>
@@ -317,9 +315,14 @@
               <input id="presensi-bulan" type="month" onchange="loadPresensiRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white">
               <input id="presensi-kelas" type="text" placeholder="Filter kelas (opsional)" onchange="loadPresensiRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white">
             </div>
-            <button type="button" onclick="loadPresensiRekap()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold">
-              Tampilkan Rekap
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="loadPresensiRekap()" class="px-4 py-2 rounded-xl bg-arba-50 hover:bg-arba-100 border border-arba-200 text-arba-900 text-xs font-extrabold">
+                Muat Rekap
+              </button>
+              <button type="button" onclick="openPresensiModal()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold flex items-center gap-2">
+                <i class="fa-solid fa-plus text-amber-300"></i><span>Input Presensi</span>
+              </button>
+            </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
@@ -353,8 +356,8 @@
               <input id="mutabaah-bulan" type="month" onchange="loadMutabaah()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white">
               <input id="mutabaah-kelas" type="text" placeholder="Filter kelas..." onchange="loadMutabaah()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white">
             </div>
-            <button type="button" onclick="loadMutabaah()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold">
-              Muat Mutaba'ah
+            <button type="button" onclick="openMutabaahModal()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold flex items-center gap-2">
+              <i class="fa-solid fa-plus text-amber-300"></i><span>Input Setoran</span>
             </button>
           </div>
 
@@ -494,8 +497,8 @@
               <input id="rapor-filter-semester" type="text" placeholder="Semester (mis. 1)" onchange="loadRapor()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white w-44">
               <input id="rapor-filter-tahun" type="text" placeholder="Tahun (mis. 2026/2027)" onchange="loadRapor()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white w-44">
             </div>
-            <button type="button" onclick="loadRapor()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold">
-              Muat Rapor
+            <button type="button" onclick="openRaporModal()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold flex items-center gap-2">
+              <i class="fa-solid fa-plus text-amber-300"></i><span>Tambah / Nilai Rapor</span>
             </button>
           </div>
 
@@ -609,11 +612,11 @@
         </section>
 
         <!-- LANJUTKAN TEMPEL KODE TAHAP 3 DI BAWAH BARIS INI -->
-        </main>
+      </main>
     </div>
   </div>
 
-  <!-- MODAL 1: FORM SANTRI -->
+  <!-- MODAL SANTRI -->
   <div id="modal-santri" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-santri')">
     <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
       <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
@@ -623,7 +626,7 @@
       <form onsubmit="handleSaveSantri(event)" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
         <div class="space-y-1">
           <label class="font-extrabold text-arba-900">ID Santri *</label>
-          <input id="s-id" type="text" required placeholder="SNT-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          <input id="s-id" type="text" required placeholder="30 0440 024" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
         </div>
         <div class="space-y-1">
           <label class="font-extrabold text-arba-900">Status Santri</label>
@@ -654,7 +657,7 @@
         </div>
         <div class="space-y-1">
           <label class="font-extrabold text-arba-900">Kelompok Kelas</label>
-          <input id="s-kelas" type="text" placeholder="Tahfizh Juz 30 / Iqra 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          <input id="s-kelas" type="text" placeholder="Kls 1A / Tahfizh Juz 30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
         </div>
         <div class="space-y-1">
           <label class="font-extrabold text-arba-900">Nama Orang Tua</label>
@@ -666,7 +669,7 @@
         </div>
         <div class="sm:col-span-2 space-y-1">
           <label class="font-extrabold text-arba-900">Capaian Saat Ini</label>
-          <input id="s-capaian" type="text" placeholder="Contoh: QS. An-Naba' : 1-20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          <input id="s-capaian" type="text" placeholder="Iqra 1 (Hal. 1 - 10)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
         </div>
         <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-santri')" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600">Batal</button>
@@ -676,7 +679,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: FORM PENGGUNA -->
+  <!-- MODAL PENGGUNA -->
   <div id="modal-user" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-user')">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between">
@@ -687,7 +690,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
             <label class="font-extrabold text-arba-900">ID Pengguna *</label>
-            <input id="u-id" type="text" required placeholder="G-001 / SNT-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+            <input id="u-id" type="text" required placeholder="G-001 / S-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
           </div>
           <div class="space-y-1">
             <label class="font-extrabold text-arba-900">Peran *</label>
@@ -705,11 +708,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
             <label class="font-extrabold text-arba-900">Relasi ID</label>
-            <input id="u-relasi" type="text" placeholder="SNT-001 / G-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+            <input id="u-relasi" type="text" placeholder="30 0440 024 / G-01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
           </div>
           <div class="space-y-1">
             <label class="font-extrabold text-arba-900">Kelas Ampuan</label>
-            <input id="u-kelas" type="text" placeholder="Khusus Guru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+            <input id="u-kelas" type="text" placeholder="Kls 1A / Kls 3A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -733,7 +736,101 @@
     </div>
   </div>
 
-  <!-- MODAL 3: FORM INFAQ -->
+  <!-- MODAL INPUT PRESENSI -->
+  <div id="modal-presensi" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-presensi')">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">Input Presensi Santri</h3>
+        <button type="button" onclick="closeModal('modal-presensi')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSavePresensi(event)" class="p-6 space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Tanggal *</label>
+            <input id="pr-tgl" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          </div>
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Kode Guru (Opsional)</label>
+            <input id="pr-guru" type="text" placeholder="G-01 s.d. G-08" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">ID Santri *</label>
+          <input id="pr-id-santri" type="text" required placeholder="30 0440 024" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Status Hadir *</label>
+            <select id="pr-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold bg-white">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Alpa">Alpa</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Catatan</label>
+            <input id="pr-catatan" type="text" placeholder="-" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-presensi')" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white font-extrabold">Simpan Presensi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INPUT MUTABAAH -->
+  <div id="modal-mutabaah" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-mutabaah')">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">Input Mutaba'ah Hafalan</h3>
+        <button type="button" onclick="closeModal('modal-mutabaah')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveMutabaah(event)" class="p-6 space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Tanggal *</label>
+            <input id="mt-tgl" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          </div>
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Jenis Setoran</label>
+            <select id="mt-jenis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold bg-white">
+              <option value="Ziyadah">Ziyadah</option>
+              <option value="Murajaah">Muraja'ah</option>
+              <option value="Iqra">Iqra'</option>
+              <option value="Tahsin">Tahsin</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">ID Santri *</label>
+          <input id="mt-id-santri" type="text" required placeholder="30 0440 024" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Capaian Hafalan *</label>
+          <input id="mt-capaian" type="text" required placeholder="Contoh: QS. An-Naba' : 1-15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Nilai / Kelancaran</label>
+            <input id="mt-nilai" type="text" placeholder="Mumtaz / 90" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          </div>
+          <div class="space-y-1">
+            <label class="font-extrabold text-arba-900">Catatan Ustaz</label>
+            <input id="mt-catatan" type="text" placeholder="Lancar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-mutabaah')" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white font-extrabold">Simpan Setoran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INFAQ -->
   <div id="modal-infaq" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-infaq')">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-emerald-700 text-white px-6 py-4 flex items-center justify-between">
@@ -743,7 +840,7 @@
       <form onsubmit="handleSaveInfaq(event)" class="p-6 space-y-3.5 text-xs">
         <div class="space-y-1">
           <label class="font-extrabold text-arba-900">ID Santri *</label>
-          <input id="inf-id-santri" type="text" required placeholder="Contoh: SNT-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+          <input id="inf-id-santri" type="text" required placeholder="30 0440 024" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
@@ -784,7 +881,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: FORM KAS -->
+  <!-- MODAL KAS -->
   <div id="modal-kas" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-kas')">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between">
@@ -827,7 +924,68 @@
     </div>
   </div>
 
-  <!-- MODAL 5: FORM PENGUMUMAN -->
+  <!-- MODAL RAPOR -->
+  <div id="modal-rapor" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-rapor')">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <h3 id="modal-rapor-title" class="text-sm sm:text-base font-extrabold">Input / Edit Nilai Rapor</h3>
+        <button type="button" onclick="closeModal('modal-rapor')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveRapor(event)" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+        <input id="rp-id" type="hidden">
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">ID Santri *</label>
+          <input id="rp-id-santri" type="text" required placeholder="30 0440 024" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Wali Kelas</label>
+          <input id="rp-wali" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Semester *</label>
+          <input id="rp-sem" type="text" required value="Semester 1 (Ganjil)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Tahun Pelajaran *</label>
+          <input id="rp-thn" type="text" required value="2026/2027" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Nilai Iqra' Harian</label>
+          <input id="rp-iqra-h" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Nilai Iqra' Ujian</label>
+          <input id="rp-iqra-u" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Nilai Ziyadah</label>
+          <input id="rp-ziyadah" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Nilai Muraja'ah</label>
+          <input id="rp-murojaah" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Nilai Doa</label>
+          <input id="rp-doa" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="space-y-1">
+          <label class="font-extrabold text-arba-900">Nilai Tauhid</label>
+          <input id="rp-tauhid" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+        </div>
+        <div class="sm:col-span-2 space-y-1">
+          <label class="font-extrabold text-arba-900">Catatan Guru</label>
+          <textarea id="rp-catatan" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium"></textarea>
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-rapor')" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white font-extrabold">Simpan Rapor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PENGUMUMAN -->
   <div id="modal-pengumuman" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdrop(event, 'modal-pengumuman')">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between">
@@ -884,11 +1042,11 @@
       dashboard: { title: "Dashboard Ringkasan", sub: "Statistik harian & aktivitas Rumah Tahfidz Al Arba" },
       santri: { title: "Data Santri", sub: "Kelola profil, kelas, capaian, dan status santri" },
       pengguna: { title: "Akun Pengguna", sub: "Kelola akun Admin, Guru/Pengajar, dan Wali/Santri" },
-      presensi: { title: "Rekap Presensi", sub: "Laporan kehadiran bulanan seluruh halaqah" },
-      mutabaah: { title: "Mutaba'ah Hafalan", sub: "Riwayat setoran ziyadah, muraja'ah, dan Iqra'" },
+      presensi: { title: "Presensi & Rekap", sub: "Input presensi & laporan kehadiran bulanan halaqah" },
+      mutabaah: { title: "Mutaba'ah Hafalan", sub: "Input & riwayat setoran ziyadah, muraja'ah, dan Iqra'" },
       infaq: { title: "Infaq & Tunggakan", sub: "Pencatatan pembayaran infaq & daftar belum lunas" },
       kas: { title: "Keuangan Kas", sub: "Buku kas pemasukan dan pengeluaran lembaga" },
-      rapor: { title: "Nilai Rapor", sub: "Monitoring nilai & penerbitan rapor semester" },
+      rapor: { title: "Nilai Rapor", sub: "Input nilai, hitung otomatis & penerbitan rapor semester" },
       pengumuman: { title: "Pengumuman", sub: "Kelola informasi untuk guru dan wali santri" },
       pengaturan: { title: "Pengaturan Lembaga", sub: "Identitas resmi, tahun pelajaran, infaq, & mudir" },
       log: { title: "Log Aktivitas", sub: "Audit trail seluruh aksi pengguna di sistem" }
@@ -934,10 +1092,8 @@
     }
 
     function toggleSidebar(open) {
-      const sb = document.getElementById("admin-sidebar");
-      const bd = document.getElementById("sidebar-backdrop");
-      sb.classList.toggle("-translate-x-full", !open);
-      bd.classList.toggle("hidden", !open);
+      document.getElementById("admin-sidebar").classList.toggle("-translate-x-full", !open);
+      document.getElementById("sidebar-backdrop").classList.toggle("hidden", !open);
     }
 
     function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
@@ -1090,8 +1246,7 @@
     async function loadUsers() {
       const peran = document.getElementById("user-filter-role").value;
       const rows = await apiCall("listUsers", { peran: peran });
-      const tb = document.getElementById("user-tbody");
-      tb.innerHTML = rows.length ? rows.map(u => `
+      document.getElementById("user-tbody").innerHTML = rows.length ? rows.map(u => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-mono font-bold text-arba-900">${escapeHtml(u.id_pengguna)}</td>
           <td class="px-4 py-3 font-extrabold">${escapeHtml(u.nama_lengkap)}</td>
@@ -1141,8 +1296,7 @@
       const bulan = document.getElementById("presensi-bulan").value || thisMonth();
       const kelas = document.getElementById("presensi-kelas").value.trim();
       const rows = await apiCall("getRekapPresensi", { bulan: bulan, kelas: kelas });
-      const tb = document.getElementById("presensi-tbody");
-      tb.innerHTML = rows.length ? rows.map(r => `
+      document.getElementById("presensi-tbody").innerHTML = rows.length ? rows.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-mono font-bold">${escapeHtml(r.id_santri)}</td>
           <td class="px-4 py-3 font-extrabold">${escapeHtml(r.nama_lengkap)}</td>
@@ -1156,12 +1310,36 @@
       `).join("") : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada data presensi pada bulan ini.</td></tr>';
     }
 
+    function openPresensiModal() {
+      document.getElementById("pr-tgl").value = todayIso();
+      document.getElementById("pr-id-santri").value = "";
+      document.getElementById("pr-catatan").value = "";
+      openModal("modal-presensi");
+    }
+
+    async function handleSavePresensi(e) {
+      e.preventDefault();
+      try {
+        await apiCall("savePresensiBatch", {
+          tanggal: document.getElementById("pr-tgl").value,
+          guru_code: document.getElementById("pr-guru").value.trim(),
+          items: [{
+            id_santri: document.getElementById("pr-id-santri").value.trim(),
+            status_hadir: document.getElementById("pr-status").value,
+            catatan: document.getElementById("pr-catatan").value.trim() || "-"
+          }]
+        });
+        closeModal("modal-presensi");
+        showToast("Presensi berhasil disimpan!");
+        loadPresensiRekap();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
     async function loadMutabaah() {
       const bulan = document.getElementById("mutabaah-bulan").value || thisMonth();
       const kelas = document.getElementById("mutabaah-kelas").value.trim();
       const rows = await apiCall("listMutabaah", { bulan: bulan, kelas: kelas, limit: 100 });
-      const tb = document.getElementById("mutabaah-tbody");
-      tb.innerHTML = rows.length ? rows.map(m => `
+      document.getElementById("mutabaah-tbody").innerHTML = rows.length ? rows.map(m => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(m.tanggal)}</td>
           <td class="px-4 py-3 font-extrabold">${escapeHtml(m.nama)}</td>
@@ -1175,6 +1353,32 @@
           </td>
         </tr>
       `).join("") : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada setoran mutaba\'ah pada bulan ini.</td></tr>';
+    }
+
+    function openMutabaahModal() {
+      document.getElementById("mt-tgl").value = todayIso();
+      document.getElementById("mt-id-santri").value = "";
+      document.getElementById("mt-capaian").value = "";
+      document.getElementById("mt-nilai").value = "";
+      document.getElementById("mt-catatan").value = "";
+      openModal("modal-mutabaah");
+    }
+
+    async function handleSaveMutabaah(e) {
+      e.preventDefault();
+      try {
+        await apiCall("saveMutabaah", {
+          tanggal: document.getElementById("mt-tgl").value,
+          jenis_setoran: document.getElementById("mt-jenis").value,
+          id_santri: document.getElementById("mt-id-santri").value.trim(),
+          capaian_hafalan: document.getElementById("mt-capaian").value.trim(),
+          nilai_kelancaran: document.getElementById("mt-nilai").value.trim(),
+          catatan_ustaz: document.getElementById("mt-catatan").value.trim()
+        });
+        closeModal("modal-mutabaah");
+        showToast("Setoran mutaba'ah berhasil disimpan!");
+        loadMutabaah();
+      } catch (err) { showToast(err.message, "error"); }
     }
 
     async function deleteMutabaah(id) {
@@ -1319,13 +1523,54 @@
           <td class="px-4 py-3 text-center font-extrabold text-arba-900">${escapeHtml(r.nilai_akhir || "-")}</td>
           <td class="px-4 py-3 font-semibold">${escapeHtml(r.predikat_akhir || "-")}</td>
           <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${r.status_rapor === "Terbit" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}">${escapeHtml(r.status_rapor)}</span></td>
-          <td class="px-4 py-3 text-right">
+          <td class="px-4 py-3 text-right space-x-1">
+            <button type="button" onclick='openRaporModal(${JSON.stringify(r).replace(/'/g,"&#39;")})' class="px-2.5 py-1 rounded-lg bg-arba-50 hover:bg-arba-100 text-arba-900 font-bold">Edit</button>
             <button type="button" onclick="publishRapor('${escapeHtml(r.id_rapor)}', '${r.status_rapor === "Terbit" ? "Draft" : "Terbit"}')" class="px-2.5 py-1 rounded-lg bg-arba-900 text-white text-[11px] font-bold">
               ${r.status_rapor === "Terbit" ? "Tarik" : "Terbitkan"}
             </button>
           </td>
         </tr>
       `).join("") : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada data rapor.</td></tr>';
+    }
+
+    function openRaporModal(r) {
+      document.getElementById("modal-rapor-title").textContent = r ? "Edit Nilai Rapor" : "Tambah Nilai Rapor";
+      document.getElementById("rp-id").value = r ? r.id_rapor : "";
+      document.getElementById("rp-id-santri").value = r ? r.id_santri : "";
+      document.getElementById("rp-wali").value = r ? r.wali_kelas : (currentUser ? currentUser.namaLengkap : "");
+      document.getElementById("rp-sem").value = r ? r.semester : "Semester 1 (Ganjil)";
+      document.getElementById("rp-thn").value = r ? r.tahun_pelajaran : "2026/2027";
+      document.getElementById("rp-iqra-h").value = r ? r.iqra_harian_nilai : "";
+      document.getElementById("rp-iqra-u").value = r ? r.iqra_ujian_nilai : "";
+      document.getElementById("rp-ziyadah").value = r ? r.ziyadah_nilai : "";
+      document.getElementById("rp-murojaah").value = r ? r.murojaah_nilai : "";
+      document.getElementById("rp-doa").value = r ? r.nilai_doa : "";
+      document.getElementById("rp-tauhid").value = r ? r.nilai_tauhid : "";
+      document.getElementById("rp-catatan").value = r ? r.catatan_guru : "";
+      openModal("modal-rapor");
+    }
+
+    async function handleSaveRapor(e) {
+      e.preventDefault();
+      try {
+        await apiCall("saveRapor", {
+          id_rapor: document.getElementById("rp-id").value.trim(),
+          id_santri: document.getElementById("rp-id-santri").value.trim(),
+          wali_kelas: document.getElementById("rp-wali").value.trim(),
+          semester: document.getElementById("rp-sem").value.trim(),
+          tahun_pelajaran: document.getElementById("rp-thn").value.trim(),
+          iqra_harian_nilai: document.getElementById("rp-iqra-h").value,
+          iqra_ujian_nilai: document.getElementById("rp-iqra-u").value,
+          ziyadah_nilai: document.getElementById("rp-ziyadah").value,
+          murojaah_nilai: document.getElementById("rp-murojaah").value,
+          nilai_doa: document.getElementById("rp-doa").value,
+          nilai_tauhid: document.getElementById("rp-tauhid").value,
+          catatan_guru: document.getElementById("rp-catatan").value.trim()
+        });
+        closeModal("modal-rapor");
+        showToast("Nilai rapor berhasil disimpan!");
+        loadRapor();
+      } catch (err) { showToast(err.message, "error"); }
     }
 
     async function publishRapor(id, status) {
