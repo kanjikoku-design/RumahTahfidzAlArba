@@ -1,6 +1,7 @@
 /**
  * =========================================================================
- * KONFIGURASI FRONTEND — RUMAH TAHFIDZ AL ARBA (VERCEL)
+ * KONFIGURASI FRONTEND — RUMAH TAHFIDZ AL ARBA (VERCEL v3.2)
+ * Satu-satunya tempat untuk mengatur URL Web App Apps Script & rute portal
  * =========================================================================
  */
 
@@ -9,12 +10,12 @@
 
   const ALARBA_CONFIG = Object.freeze({
     APP_NAME: 'Rumah Tahfidz Al Arba',
-    APP_VERSION: '3.0.0',
+    APP_VERSION: '3.2.0',
 
-    // Tempel URL Web App Google Apps Script (/exec) terbaru di sini
+    // Pastikan URL ini sama persis dengan deployment Web App Kode.gs v3.2 (/exec)
     API_URL: 'https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec',
 
-    // Batas waktu tunggu request (ms) — Apps Script cold start butuh ~3-8 detik
+    // Batas waktu tunggu request (ms) — mengantisipasi cold start Apps Script
     TIMEOUT_MS: 25000,
 
     // Kunci penyimpanan sesi di browser
@@ -23,7 +24,7 @@
       USER: 'alarba_user'
     }),
 
-    // Pemetaan halaman portal di Vercel
+    // Pemetaan halaman portal di Vercel (semua huruf kecil)
     ROUTES: Object.freeze({
       HOME: 'index.html',
       ADMIN: 'admin.html',
