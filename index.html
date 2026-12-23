@@ -1554,32 +1554,19 @@
       return { user, token, roleLabel };
     }
 
-    function syncAuthButtons() {
-      const session = getActiveSession();
-      const navLbl = document.getElementById('btn-nav-login-label');
-      const mobLbl = document.getElementById('btn-mobile-login-label');
-      const heroLbl = document.getElementById('hero-cta-login-label');
+function syncAuthButtons() {
+  const navLbl = document.getElementById('btn-nav-login-label');
+  const mobLbl = document.getElementById('btn-mobile-login-label');
+  const heroLbl = document.getElementById('hero-cta-login-label');
 
-      if (session) {
-        const label = `Portal ${session.roleLabel}`;
-        if (navLbl) navLbl.textContent = label;
-        if (mobLbl) mobLbl.textContent = label;
-        if (heroLbl) heroLbl.textContent = `Buka ${label}`;
-      } else {
-        if (navLbl) navLbl.textContent = 'Masuk Portal';
-        if (mobLbl) mobLbl.textContent = 'Masuk Portal';
-        if (heroLbl) heroLbl.textContent = 'Masuk Portal';
-      }
-    }
+  if (navLbl) navLbl.textContent = 'Masuk Portal';
+  if (mobLbl) mobLbl.textContent = 'Masuk Portal';
+  if (heroLbl) heroLbl.textContent = 'Masuk Portal';
+}
 
-    function handleAuthButtonClick() {
-      const session = getActiveSession();
-      if (session) {
-        window.location.href = AlArbaAPI.getRouteByRole(session.user.peran);
-      } else {
-        openLoginModal('Wali/Santri');
-      }
-    }
+function handleAuthButtonClick() {
+  openLoginModal('Wali/Santri');
+}
 
     function toggleMobileMenu(forceState) {
       const menu = document.getElementById('mobile-menu');
