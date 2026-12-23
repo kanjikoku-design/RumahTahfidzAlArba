@@ -1,6 +1,6 @@
 /**
  * =========================================================================
- * API CLIENT & AUTH GUARD — RUMAH TAHFIDZ AL ARBA (VERCEL)
+ * API CLIENT, AUTH GUARD & UTILITAS — RUMAH TAHFIDZ AL ARBA (VERCEL v3.2)
  * Membutuhkan: assets/js/config.js dimuat lebih dulu
  * =========================================================================
  */
@@ -67,28 +67,37 @@
     return CFG.ROLE_ROUTES[peran] || CFG.ROUTES.HOME;
   }
 
+  function getRoleShortLabel(peran) {
+    const r = String(peran || '').toLowerCase();
+    if (r.includes('admin')) return 'Admin';
+    if (r.includes('guru') || r.includes('pengajar')) return 'Guru';
+    if (r.includes('wali') || r.includes('santri')) return 'Wali';
+    return '';
+  }
+
   /* -----------------------------------------------------------------------
    * 2. CORE HTTP REQUEST (POST TEXT/PLAIN + GET + JSONP FALLBACK)
    * ----------------------------------------------------------------------- */
 
   /**
-   * Memanggil endpoint kode.gs v3.0
-   * @param {string} action - Nama action di backend (mis. 'listSantri', 'savePresensiBatch')
+   * Memanggil endpoint Kode.gs v3.2
+   * @param {string} action - Nama action di backend (mis. 'listSantri')
    * @param {Object} [payload={}] - Parameter tambahan
-   * @param {Object} [options={}] - { method: 'POST'|'GET', auth: true, timeout: ms }
+   * @param {Object} [options={}] - { method: 'POST'|'GET', auth: true, timeout: ms, redirectOnAuthFail: true }
    */
   async function call(action, payload = {}, options = {}) {
     const {
       method = 'POST',
       auth = true,
-      timeout = CFG.TIMEOUT_MS
+      timeout = CFG.TIMEOUT_MS,
+      redirectOnAuthFail = true
     } = options;
 
     if (!CFG.API_URL) {
       throw new Error('URL API belum diatur di assets/js/config.js.');
     }
 
-    const bodyObj = { action, ...payload };
+    const bodyObj = { ...payload, action };
     if (auth) {
       const token = getToken();
       if (token && !bodyObj.token) {
@@ -104,7 +113,9 @@
       if (method.toUpperCase() === 'GET') {
         const qs = new URLSearchParams();
         Object.entries(bodyObj).forEach(([k, v]) => {
-          if (v !== undefined && v !== null) qs.append(k, String(v));
+          if (v !== undefined && v !== null) {
+            qs.append(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+          }
         });
         response = await fetch(`${CFG.API_URL}?${qs.toString()}`, {
           method: 'GET',
@@ -126,13 +137,20 @@
         throw new Error(`HTTP ${response.status}: Gagal terhubung ke server.`);
       }
 
-      const json = await response.json();
+      const rawText = await response.text();
+      let json;
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        throw new Error('Server mengembalikan halaman non-JSON. Pastikan deployment Web App disetel ke "Siapa saja" dan API_URL di config.js sudah benar.');
+      }
 
-      if (json && json.ok === false) {
+      // Tangani error baik dari format baru (ok: false) maupun format lama (success: false)
+      if (json && (json.ok === false || json.success === false)) {
         const code = json.code || 'API_ERROR';
         if (code === 'UNAUTHORIZED' || code === 'SESSION_EXPIRED') {
           clearSession();
-          if (options.redirectOnAuthFail !== false) {
+          if (redirectOnAuthFail) {
             global.location.replace(`${CFG.ROUTES.HOME}?expired=1`);
           }
         }
@@ -196,20 +214,22 @@
    * ----------------------------------------------------------------------- */
 
   async function login(idPengguna, password, expectedRole = '') {
+    const cleanId = String(idPengguna || '').trim();
     const res = await call('login', {
-      id_pengguna: String(idPengguna || '').trim(),
-      username: String(idPengguna || '').trim(),
-      password: String(password || '')
+      id_pengguna: cleanId,
+      username: cleanId,
+      password: String(password || ''),
+      role: String(expectedRole || '').trim()
     }, { auth: false, redirectOnAuthFail: false });
 
     const user = res.user || (res.data && res.data.user);
     const token = res.token || (res.data && res.data.token);
 
     if (!user || !token) {
-      throw new Error('Respons login tidak valid dari server.');
+      throw new Error('Respons login tidak valid dari server. Pastikan API_URL di config.js mengarah ke deployment Kode.gs v3.2 Versi baru.');
     }
 
-    if (expectedRole && user.peran.toLowerCase() !== expectedRole.toLowerCase()) {
+    if (expectedRole && String(user.peran || '').toLowerCase() !== expectedRole.toLowerCase()) {
       throw new Error(`Peran yang dipilih (${expectedRole}) tidak sesuai dengan akun (${user.peran}).`);
     }
 
@@ -223,7 +243,7 @@
         await call('logout', {}, { redirectOnAuthFail: false });
       }
     } catch {
-      // Tetap lanjut hapus sesi lokal meski offline
+      // Tetap lanjut hapus sesi lokal meski sedang offline
     } finally {
       clearSession();
       global.location.replace(CFG.ROUTES.HOME);
@@ -233,8 +253,6 @@
   /**
    * Panggil di awal setiap halaman portal (Admin / Guru / Walisantri).
    * Memastikan token valid di server & peran sesuai halaman.
-   * @param {string[]} allowedRoles - Contoh: ['Admin'] atau ['Guru/Pengajar']
-   * @returns {Promise<{ user: Object, pengaturan: Object }>}
    */
   async function requireAuth(allowedRoles = []) {
     const token = getToken();
@@ -270,7 +288,7 @@
   }
 
   /* -----------------------------------------------------------------------
-   * 4. UTILITAS UI, FORMATTER & GOOGLE DRIVE MEDIA
+   * 4. UTILITAS UI, FORMATTER (WIB) & GOOGLE DRIVE MEDIA
    * ----------------------------------------------------------------------- */
 
   function escapeHtml(str) {
@@ -292,9 +310,10 @@
   }
 
   function formatTanggal(dateStr) {
-    if (!dateStr) return '-';
-    const d = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00+07:00`);
-    if (isNaN(d.getTime())) return dateStr;
+    const raw = String(dateStr || '').trim();
+    if (!raw) return '-';
+    const d = new Date(raw.includes('T') ? raw : `${raw}T00:00:00+07:00`);
+    if (isNaN(d.getTime())) return raw;
     return new Intl.DateTimeFormat('id-ID', {
       day: '2-digit',
       month: 'short',
@@ -303,6 +322,21 @@
   }
 
   function todayISO() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const map = {};
+      parts.forEach((p) => { map[p.type] = p.value; });
+      if (map.year && map.month && map.day) {
+        return `${map.year}-${map.month}-${map.day}`;
+      }
+    } catch {
+      // Fallback ke waktu lokal browser
+    }
     const now = new Date();
     const offset = now.getTimezoneOffset() * 60000;
     return new Date(now.getTime() - offset).toISOString().slice(0, 10);
@@ -323,7 +357,7 @@
   }
 
   /**
-   * Notifikasi toast ringan tanpa ketergantungan library tambahan
+   * Notifikasi toast global tanpa library tambahan
    */
   function showToast(message, type = 'info') {
     let el = document.getElementById('alarba-global-toast');
@@ -376,6 +410,7 @@
     setSession,
     clearSession,
     getRouteByRole,
+    getRoleShortLabel,
 
     // Request
     call,
