@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Kuis Al-Qur'an — Rumah Tahfidz Al Arba</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            arab: ['"Amiri"', '"Traditional Arabic"', 'serif']
+          },
+          colors: {
+            arba: {
+              50: '#f4f7fb',
+              100: '#e6eef8',
+              200: '#cbd5e1',
+              300: '#90ABD0',
+              dust: '#7ea1c4',
+              500: '#5b7ba6',
+              700: '#273f63',
+              800: '#1e304b',
+              900: '#121f33',
+              950: '#0b1320'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --arba-navy: #121f33;
+      --arba-dust: #7ea1c4;
+      --mushaf-bg-1: #fffdf7;
+      --mushaf-bg-2: #fbf4e2;
+      --mushaf-border: #e2cfa3;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #f4f7fb;
+      color: var(--arba-navy);
+      overflow-x: hidden;
+    }
+
+    .arab-text {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+
+    .mushaf-paper {
+      background: linear-gradient(180deg, var(--mushaf-bg-1) 0%, var(--mushaf-bg-2) 100%);
+      border: 2px solid var(--mushaf-border);
+      box-shadow: inset 0 0 24px rgba(180, 145, 75, 0.12), 0 8px 24px rgba(18, 31, 51, 0.06);
+    }
+
+    .surah-banner {
+      background: linear-gradient(90deg, #f4e6c3 0%, #faefd5 50%, #f4e6c3 100%);
+      border: 1.5px solid #d5b878;
+      border-radius: 12px;
+    }
+
+    .sm-blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      height: 38px;
+      padding: 0 10px;
+      margin: 3px 3px;
+      border-radius: 10px;
+      border: 2px dashed var(--arba-dust);
+      background-color: #ffffff;
+      color: var(--arba-navy);
+      font-size: 1.2rem;
+      font-weight: 700;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .sm-blank-slot {
+        min-width: 88px;
+        height: 42px;
+        padding: 0 14px;
+        margin: 3px 4px;
+        font-size: 1.32rem;
+      }
+    }
+
+    .sm-blank-slot:hover {
+      border-color: var(--arba-navy);
+      background-color: #f0f5fc;
+    }
+
+    .sm-blank-slot.sm-slot-active {
+      border-style: solid;
+      border-color: var(--arba-navy);
+      background-color: #e6eef8;
+      box-shadow: 0 0 0 3px rgba(126, 161, 196, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .sm-blank-slot.sm-slot-filled {
+      border-style: solid;
+      border-color: #10b981;
+      background-color: #ecfdf5;
+      color: #065f46;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .sm-blank-slot.sm-slot-wrong {
+      border-style: solid;
+      border-color: #ef4444;
+      background-color: #fef2f2;
+      animation: shakeAnim 0.35s ease;
+    }
+
+    .sm-word-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      color: var(--arba-navy);
+      font-size: 1.28rem;
+      font-weight: 700;
+      cursor: grab;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .sm-word-chip {
+        padding: 9px 18px;
+        border-radius: 14px;
+        font-size: 1.45rem;
+      }
+    }
+
+    .sm-word-chip:hover {
+      border-color: var(--arba-navy);
+      background-color: #f1f5fb;
+      transform: translateY(-2px);
+    }
+
+    .lb-tab.active {
+      background-color: #121f33;
+      color: #ffffff;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    @keyframes popAnim {
+      0% { transform: scale(0.97); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .anim-pop {
+      animation: popAnim 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER UTAMA PORTAL KUIS AL-QUR'AN                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Kiri: Tombol Kembali, Brand & Status Akun -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button type="button" id="btnHeaderBackLobby" aria-label="Kembali ke Daftar Game"
+          class="hidden px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-arba-900 text-xs font-extrabold items-center gap-1.5 transition cursor-pointer shrink-0">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span class="hidden sm:inline">Daftar Game</span>
+        </button>
+
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-arba-900 text-amber-300 flex items-center justify-center font-extrabold text-sm sm:text-base shadow-sm shrink-0">
+          <i class="fa-solid fa-book-quran"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="headerPageTitle" class="text-sm sm:text-base font-extrabold text-arba-900 truncate">
+              Kuis Al-Qur'an
+            </h1>
+            <span id="userModeBadge" class="px-2 py-0.5 rounded-full bg-arba-100 text-arba-900 text-[10px] font-extrabold shrink-0">
+              Mode Anonim
+            </span>
+          </div>
+          <p id="headerSubInfo" class="text-[11px] text-slate-500 truncate">
+            Rumah Tahfidz Al Arba &bull; Arena Latihan Interaktif
+          </p>
+        </div>
+      </div>
+
+      <!-- Kanan: Suara, Layar Penuh & Portal/Beranda -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="btnToggleSound" title="Suara Efek Kuis" aria-label="Aktifkan atau matikan suara"
+          class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 text-arba-900 text-xs flex items-center justify-center transition cursor-pointer">
+          <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+        <button type="button" id="btnToggleFullscreen" title="Tampilan Layar Penuh" aria-label="Layar Penuh"
+          class="px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-arba-900 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-expand"></i>
+          <span class="hidden md:inline">Layar Penuh</span>
+        </button>
+        <a id="headerHomeLink" href="index.html"
+          class="px-3 sm:px-3.5 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-house text-amber-300"></i>
+          <span id="headerHomeLabel">Beranda</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 0: LOBI UTAMA (4 KARTU PERMAINAN + LIVE LEADERBOARD)         -->
+  <!-- ===================================================================== -->
+  <main id="view-hub-lobby" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-8 anim-pop">
+    <!-- Banner Sambutan Lobi -->
+    <section class="rounded-3xl bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 text-white p-6 sm:p-9 shadow-lg relative overflow-hidden">
+      <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-arba-dust/20 blur-3xl"></div>
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-2xl space-y-2.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-300 text-xs font-extrabold">
+            <i class="fa-solid fa-sparkles"></i> Portal Gamifikasi Al Arba
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Pilih Permainan Kuis Al-Qur'an
+          </h2>
+          <p id="lobbyBannerDesc" class="text-xs sm:text-sm text-arba-100 leading-relaxed">
+            Latih hafalan Juz 1–30, susun ayat langsung pada Mushaf Madinah, dan uji pemahaman Tajwid serta Doa Harian dalam tampilan interaktif yang nyaman di HP maupun laptop.
+          </p>
+        </div>
+
+        <!-- Kartu Status Pemain di Banner -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:w-72 shrink-0 space-y-1.5 text-xs">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-arba-300">Status Peserta</p>
+          <p id="bannerPlayerName" class="text-sm font-extrabold text-white truncate">Tamu Anonim</p>
+          <p id="bannerPlayerHint" class="text-[11px] text-slate-300 leading-relaxed">
+            Masuk lewat Portal Santri agar skor otomatis tercatat di Papan Peringkat Resmi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid 4 Kartu Permainan -->
+    <section aria-label="Daftar Permainan Kuis" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <!-- KARTU 1: KUIS MURAJA'AH (AKTIF) -->
+      <article class="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-arba-900 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="w-12 h-12 rounded-2xl bg-arba-900 text-amber-300 flex items-center justify-center text-xl shadow-sm">
+              <i class="fa-solid fa-book-open-reader"></i>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+              ● Tersedia
+            </span>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-arba-900 group-hover:text-arba-700">
+              1. Kuis Muraja'ah Al-Qur'an
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Uji ketepatan hafalan Juz 28, 29, dan 30 melalui 10 soal interaktif sambung ayat, tebak nama surat, urutan surat, serta tantangan ayat mirip (<em>Mutasyabihat</em>).
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Juz 28 – 30</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Level 1 – 3</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Koreksi Otomatis</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="openGameView('kuis')"
+          class="w-full py-3.5 px-5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-play text-amber-300"></i>
+          <span>Mainkan Kuis Muraja'ah</span>
+        </button>
+      </article>
+
+      <!-- KARTU 2: SUSUN MUSHAF (AKTIF) -->
+      <article class="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-arba-900 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="w-12 h-12 rounded-2xl bg-arba-900 text-emerald-300 flex items-center justify-center text-xl shadow-sm">
+              <i class="fa-solid fa-puzzle-piece"></i>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+              ● Tersedia
+            </span>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-arba-900 group-hover:text-arba-700">
+              2. Susun &amp; Tempatkan Ayat di Mushaf
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Lengkapi potongan kata Arab yang rumpang langsung pada tata letak 604 halaman Mushaf Madinah (Juz 1 – 30) lengkap dengan audio tilawah dan 3 tingkat kesulitan.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">604 Halaman</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Audio Tilawah</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Klik / Geser</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="openGameView('mushaf')"
+          class="w-full py-3.5 px-5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-play text-emerald-300"></i>
+          <span>Mainkan Susun Mushaf</span>
+        </button>
+      </article>
+
+      <!-- KARTU 3: KUIS BANK SOAL MA'HAD (AKTIF — TERHUBUNG KE 04_DB_Gamifikasi_Kuis) -->
+      <article class="group bg-white rounded-3xl border-2 border-slate-200/90 hover:border-arba-900 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="w-12 h-12 rounded-2xl bg-arba-900 text-sky-300 flex items-center justify-center text-xl shadow-sm">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+              ● Baru &amp; Tersedia
+            </span>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-arba-900 group-hover:text-arba-700">
+              3. Kuis Tajwid, Doa &amp; Adab
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Latihan soal pilihan ganda langsung dari <strong>Bank Soal Ustaz/Ustazah Al Arba</strong> mencakup Tajwid, Doa Harian, Adab, Tauhid, dan Tebak Surat disertai pembahasan.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Bank Soal Guru</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Ada Pembahasan</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Multi Kategori</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="openGameView('banksoal')"
+          class="w-full py-3.5 px-5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-play text-sky-300"></i>
+          <span>Mainkan Kuis Tajwid &amp; Doa</span>
+        </button>
+      </article>
+
+      <!-- KARTU 4: COMING SOON -->
+      <article class="bg-white/80 rounded-3xl border border-dashed border-slate-300 p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-mosque"></i>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+              ⏳ Coming Soon
+            </span>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-700">
+              4. Tebak Arti &amp; Mufrodat Al-Qur'an
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+              Permainan mencocokkan makna kosakata pilihan dalam Al-Qur'an untuk memperdalam tadabbur dan pemahaman arti setiap ayat yang dihafal.
+            </p>
+          </div>
+        </div>
+
+        <button type="button" disabled
+          class="w-full py-3.5 px-5 rounded-2xl bg-slate-100 text-slate-400 text-xs sm:text-sm font-extrabold cursor-not-allowed">
+          Segera Hadir pada Pembaruan Berikutnya
+        </button>
+      </article>
+    </section>
+
+    <!-- PAPAN PERINGKAT LANGSUNG (04_DB_Gamifikasi_Kuis) -->
+    <section aria-label="Papan Peringkat Santri" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-arba-900 flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-500"></i>
+            <span>Papan Peringkat Resmi Santri</span>
+          </h3>
+          <p class="text-xs text-slate-500">Top 10 skor tertinggi &amp; tercepat dari seluruh permainan Al Arba.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+          <button type="button" data-lb="" onclick="loadLobbyLeaderboard('')" class="lb-tab active px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 transition cursor-pointer">Semua</button>
+          <button type="button" data-lb="SUSUN_MUSHAF" onclick="loadLobbyLeaderboard('SUSUN_MUSHAF')" class="lb-tab px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 transition cursor-pointer">Susun Mushaf</button>
+          <button type="button" data-lb="MURAJAAH" onclick="loadLobbyLeaderboard('MURAJAAH')" class="lb-tab px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 transition cursor-pointer">Muraja'ah</button>
+          <button type="button" data-lb="KUIS_TAJWID" onclick="loadLobbyLeaderboard('KUIS_TAJWID')" class="lb-tab px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 transition cursor-pointer">Tajwid &amp; Doa</button>
+        </div>
+      </div>
+
+      <div id="lobbyLeaderboardList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+        <div class="md:col-span-2 p-6 rounded-2xl bg-slate-50 text-center text-slate-400">Memuat papan peringkat...</div>
+      </div>
+    </section>
+
+    <!-- Info Mode Anonim & Tautan Portal -->
+    <section id="anonInfoBanner" class="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <p class="text-slate-600 leading-relaxed">
+        <strong>Catatan Mode Anonim:</strong> Skor tamu hanya ditampilkan sebagai evaluasi latihan pribadi. Santri terdaftar dapat masuk lewat <strong>Beranda / Portal Wali Santri</strong> agar setiap rekor otomatis masuk ke Papan Peringkat resmi Ma'had.
+      </p>
+      <a href="index.html" class="px-4 py-2.5 rounded-xl bg-arba-100 hover:bg-arba-300/40 text-arba-900 font-extrabold whitespace-nowrap text-center transition">
+        Masuk Akun Santri →
+      </a>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 1: GAME 1 — KUIS MURAJA'AH AL-QUR'AN                         -->
+  <!-- ===================================================================== -->
+  <section id="view-game-kuis" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5 anim-pop">
+    <!-- Bar Navigasi & Status -->
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="backToLobby()"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-arba-900 text-xs font-extrabold transition cursor-pointer">
+          ← Daftar Game
+        </button>
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-arba-900">Kuis Muraja'ah Al-Qur'an</h2>
+          <p id="wqPointScaleBadge" class="text-[11px] font-bold text-amber-700">Level 1: 10 Poin / Soal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-arba-900 font-mono text-xs font-extrabold flex items-center gap-1.5">
+          <span>⏱️</span>
+          <span id="wqTimerText" class="text-sm">05:00</span>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl bg-arba-900 text-white text-xs font-extrabold flex items-center gap-1.5">
+          <span class="text-slate-300">Poin:</span>
+          <span id="wqLiveScoreText" class="text-sm text-amber-300 tabular-nums">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL A: PENGATURAN KUIS -->
+    <div id="wqSetupPanel" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="space-y-2.5">
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-arba-900">1. Pilih Kategori Juz Hafalan</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <button type="button" data-juz="30" class="wq-juz-card p-3.5 rounded-2xl border-2 border-arba-900 bg-arba-50 text-left transition cursor-pointer">
+            <span class="block text-sm font-extrabold text-arba-900">Juz 30</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">An-Naba' – An-Nas</span>
+          </button>
+          <button type="button" data-juz="29" class="wq-juz-card p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer">
+            <span class="block text-sm font-extrabold text-arba-900">Juz 29</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">Al-Mulk – Al-Mursalat</span>
+          </button>
+          <button type="button" data-juz="28" class="wq-juz-card p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer">
+            <span class="block text-sm font-extrabold text-arba-900">Juz 28</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">Al-Mujadilah – At-Tahrim</span>
+          </button>
+          <button type="button" data-juz="all" class="wq-juz-card p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer">
+            <span class="block text-sm font-extrabold text-arba-900">Campuran</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">Juz 28, 29 &amp; 30</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-arba-900">2. Pilih Tingkat Kesulitan</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" data-level="1" class="wq-level-card p-4 rounded-2xl border-2 border-arba-900 bg-arba-50 text-left transition cursor-pointer space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-arba-900">Level 1 — Dasar</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">+10 Poin</span>
+            </div>
+            <p class="text-[11px] text-slate-600">Ayat populer dengan pilihan jawaban dari surat berbeda.</p>
+          </button>
+
+          <button type="button" data-level="2" class="wq-level-card p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-arba-900">Level 2 — Menengah</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">+18 Poin</span>
+            </div>
+            <p class="text-[11px] text-slate-600">Ayat lebih panjang dengan rima dan akhir kata serupa.</p>
+          </button>
+
+          <button type="button" data-level="3" class="wq-level-card p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-arba-900">Level 3 — Mutasyabihat</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">+30 Poin</span>
+            </div>
+            <p class="text-[11px] text-slate-600">Potongan ayat mirip yang sering tertukar saat hafalan.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label for="wqSelectType" class="block text-xs font-extrabold uppercase tracking-wider text-arba-900">
+          3. Bentuk Latihan Soal (10 Soal Pilihan Ganda)
+        </label>
+        <select id="wqSelectType" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-arba-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-arba-300">
+          <option value="mixed">Campuran Lengkap (Sambung Ayat, Tebak Surat &amp; Urutan Surat)</option>
+          <option value="sambung_ayat">Sambung Ayat (Melanjutkan Ayat Berikutnya)</option>
+          <option value="tebak_surat">Tebak Nama Surat &amp; Nomor Ayat</option>
+          <option value="sambung_surat">Sambung Surat (Urutan Surat di Mushaf)</option>
+        </select>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">Peserta: <strong id="wqParticipantLabel">Tamu Anonim</strong> &bull; Waktu: <strong>5 Menit</strong></span>
+        <button type="button" id="wqBtnStart"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-xs sm:text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-play text-amber-300"></i>
+          <span>Mulai Kuis Muraja'ah</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL B: LAYAR SOAL AKTIF -->
+    <div id="wqActivePanel" class="hidden bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-sm space-y-5">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+          <span id="wqProgressLabel" class="text-arba-900">Soal 1 dari 10</span>
+          <div class="flex items-center gap-2">
+            <span id="wqStreakBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px]">🔥 Beruntun 2x</span>
+            <span id="wqCategoryPill" class="px-2.5 py-0.5 rounded-full bg-arba-100 text-arba-900 text-[11px]">Juz 30 • Level 1</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+          <div id="wqProgressBar" class="h-full bg-arba-900 rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="wqQuestionTag" class="px-3 py-1 rounded-lg bg-arba-900 text-white text-[11px] font-extrabold">Sambung Ayat</span>
+          <span id="wqQuestionHint" class="text-xs font-semibold text-slate-500">Pilih jawaban yang tepat</span>
+        </div>
+        <p id="wqQuestionInstruction" class="text-xs sm:text-sm font-bold text-slate-700">Pilihlah lanjutan ayat berikutnya yang tepat:</p>
+        <div id="wqArabicPrompt" dir="rtl"
+          class="arab-text text-2xl sm:text-3xl text-arba-900 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 leading-[2.25] text-right shadow-sm">
+        </div>
+      </div>
+
+      <div id="wqOptionsContainer" class="grid grid-cols-1 gap-3"></div>
+      <div id="wqInstantFeedback" class="hidden rounded-2xl p-3.5 text-xs font-bold flex items-center justify-between gap-3"></div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <button type="button" id="wqBtnRestartInGame"
+            class="px-4 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold transition cursor-pointer">
+            ↻ Ulang Kembali
+          </button>
+          <button type="button" id="wqBtnBackSetup"
+            class="px-3.5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition cursor-pointer">
+            Ganti Pengaturan
+          </button>
+        </div>
+
+        <button type="button" id="wqBtnNext" disabled
+          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-arba-900 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-arba-800 text-white text-xs font-extrabold transition flex items-center justify-center gap-2 cursor-pointer">
+          <span id="wqBtnNextLabel">Soal Berikutnya</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL C: HASIL AKHIR KUIS -->
+    <div id="wqResultPanel" class="hidden bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-sm space-y-6 anim-pop">
+      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 text-white text-center space-y-3 shadow-lg">
+        <span id="wqResultBadge" class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold">
+          Hasil Evaluasi Kuis Muraja'ah
+        </span>
+        <div class="flex items-center justify-center gap-6 py-2">
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-slate-300 font-bold">Jawaban Benar</span>
+            <span class="text-3xl sm:text-4xl font-extrabold text-white"><span id="wqFinalCorrect">0</span>/<span id="wqFinalTotal">10</span></span>
+          </div>
+          <div class="h-10 w-px bg-white/20"></div>
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-slate-300 font-bold">Total Poin</span>
+            <span id="wqFinalScore" class="text-3xl sm:text-4xl font-extrabold text-amber-300">0</span>
+          </div>
+        </div>
+        <p id="wqResultSummary" class="text-xs text-slate-200"></p>
+        <p id="wqLeaderboardSyncMsg" class="text-[11px] font-bold text-emerald-300"></p>
+
+        <div class="pt-3 flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" id="wqBtnRepeatSame"
+            class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-arba-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
+            ↻ Ulang Kembali (Soal Sama)
+          </button>
+          <button type="button" id="wqBtnNewQuiz"
+            class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-arba-900 text-xs font-extrabold shadow-sm transition cursor-pointer">
+            🎲 Soal Acak Baru
+          </button>
+          <button type="button" onclick="backToLobby()"
+            class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold transition cursor-pointer">
+            ← Pilih Game Lain
+          </button>
+        </div>
+      </div>
+
+      <div id="wqMistakesSection" class="space-y-3">
+        <h4 class="text-sm font-extrabold text-rose-700">📋 Tinjauan Ayat yang Perlu Dimuraja'ah Kembali:</h4>
+        <div id="wqMistakesList" class="space-y-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 2: GAME 2 — SUSUN & TEMPATKAN AYAT DI MUSHAF                 -->
+  <!-- ===================================================================== -->
+  <section id="view-game-mushaf" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5 anim-pop">
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="backToLobby()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-arba-900 text-xs font-extrabold transition cursor-pointer">
+            ← Daftar Game
+          </button>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-arba-900">Susun &amp; Tempatkan Ayat di Mushaf</h2>
+            <p id="smPointScaleBadge" class="text-[11px] font-bold text-amber-700">Mudah: 100 Poin / Kata</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+          <span class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-arba-900 tabular-nums">⏱️ <span id="smTimerText">03:00</span></span>
+          <span class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 tabular-nums">✓ <span id="smProgressText">Siap</span></span>
+          <span class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 tabular-nums">🔥 <span id="smComboText">0x</span></span>
+          <span class="px-3.5 py-2 rounded-xl bg-arba-900 text-amber-300 tabular-nums">Poin: <span id="smScoreText">0</span></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 items-end pt-2 border-t border-slate-100">
+        <div class="lg:col-span-3">
+          <label for="smSelectJuz" class="block text-[11px] font-extrabold text-slate-600 mb-1">Pilih Juz (1 – 30)</label>
+          <select id="smSelectJuz" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-bold text-arba-900 focus:outline-none focus:ring-2 focus:ring-arba-300"></select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="smInputPage" class="block text-[11px] font-extrabold text-slate-600 mb-1">Halaman Mushaf (1 – 604)</label>
+          <div class="flex items-center gap-1.5">
+            <input id="smInputPage" type="number" min="1" max="604" value="582"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-arba-900 focus:outline-none focus:ring-2 focus:ring-arba-300" />
+            <button type="button" id="smBtnRandomPage" title="Acak Halaman di Juz Ini"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-arba-900 font-extrabold text-sm transition cursor-pointer shrink-0">
+              ⇄
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label for="smSelectDifficulty" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tingkat Kesulitan</label>
+          <select id="smSelectDifficulty" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-bold text-arba-900 focus:outline-none focus:ring-2 focus:ring-arba-300">
+            <option value="mudah">Mudah (25% Kosong • 100 Poin)</option>
+            <option value="sedang">Sedang (45% Kosong • 175 Poin)</option>
+            <option value="sulit">Sulit (65% Kosong • 280 Poin)</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-3 flex items-center gap-2">
+          <button type="button" id="smBtnStartOrRestart"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span id="smStartBtnIcon">▶</span>
+            <span id="smStartBtnText">Mulai Permainan</span>
+          </button>
+          <button type="button" id="smBtnHint" disabled
+            class="py-2.5 px-3.5 rounded-xl bg-amber-100 disabled:opacity-50 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1 cursor-pointer shrink-0">
+            <span>💡</span>
+            <span>(<span id="smHintCount">3</span>)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <!-- Lembar Mushaf Madinah -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-3 sm:p-5">
+        <div class="mushaf-paper rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e2cfa3]">
+            <span id="smBadgeJuz" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#f3e3be] text-[#5c4314]">Juz 30</span>
+            <span id="smBadgeSurah" class="text-sm sm:text-base font-extrabold text-arba-900">QS. An-Naba'</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="smBtnAudio"
+                class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition cursor-pointer">
+                🔊 Audio
+              </button>
+              <span id="smBadgePage" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#f3e3be] text-[#5c4314]">Hal. 582</span>
+            </div>
+          </div>
+
+          <audio id="smAudioPlayer" preload="none" class="hidden"></audio>
+
+          <!-- Layar Siap Mulai -->
+          <div id="smReadyOverlay" class="py-10 sm:py-14 px-5 rounded-2xl bg-white/95 border border-[#e2cfa3] text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-arba-900 text-amber-300 flex items-center justify-center text-2xl mx-auto">
+              <i class="fa-solid fa-puzzle-piece"></i>
+            </div>
+            <div class="space-y-1">
+              <h3 id="smReadyTitle" class="text-lg font-extrabold text-arba-900">Halaman 582 &bull; Juz 30</h3>
+              <p id="smReadySubtitle" class="text-xs text-slate-600 max-w-md mx-auto">
+                Tekan tombol <strong>Mulai Permainan</strong> untuk menampilkan halaman Mushaf dan mulai menyusun potongan ayat.
+              </p>
+            </div>
+            <button type="button" id="smBtnOverlayStart"
+              class="px-7 py-3.5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-sm font-extrabold shadow-md transition inline-flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-play text-amber-300"></i>
+              <span>Mulai Permainan Sekarang</span>
+            </button>
+          </div>
+
+          <!-- Konten Ayat Mushaf -->
+          <div id="smMushafContainer" class="hidden min-h-[280px] leading-[2.7] text-right text-2xl sm:text-[28px] text-[#1a1a1a] arab-text select-none"></div>
+        </div>
+      </div>
+
+      <!-- Panel Pilihan Potongan Kata (Sticky) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 lg:border lg:border-slate-200/90 shadow-lg lg:shadow-sm p-4 sm:p-6 space-y-3.5 sticky bottom-2 z-30 lg:top-20">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-arba-900">Pilihan Potongan Kata</h3>
+            <p class="text-[11px] text-slate-500">Ketuk atau seret kata Arab ke kotak aktif.</p>
+          </div>
+          <span id="smRemainingBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-arba-100 text-arba-900">Siap</span>
+        </div>
+
+        <div id="smWordBankContainer" dir="rtl"
+          class="max-h-[165px] sm:max-h-none min-h-[110px] sm:min-h-[240px] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/80 p-3 sm:p-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+          <p class="font-sans text-xs text-slate-500 text-center">
+            Potongan kata Arab akan tampil di sini setelah Anda menekan tombol <strong>Mulai Permainan</strong>.
+          </p>
+        </div>
+
+        <div id="smFeedbackBanner" class="hidden rounded-2xl p-4 text-center space-y-2.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 3: GAME 3 — KUIS BANK SOAL (TAJWID, DOA, ADAB & TAUHID)      -->
+  <!-- ===================================================================== -->
+  <section id="view-game-banksoal" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5 anim-pop">
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="backToLobby()"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-arba-900 text-xs font-extrabold transition cursor-pointer">
+          ← Daftar Game
+        </button>
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-arba-900">Kuis Tajwid, Doa &amp; Adab</h2>
+          <p class="text-[11px] font-bold text-sky-700">Soal Kurikulum Ma'had Al Arba</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-arba-900 font-mono text-xs font-extrabold flex items-center gap-1.5">
+          <span>⏱️</span>
+          <span id="bsTimerText" class="text-sm">03:00</span>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl bg-arba-900 text-white text-xs font-extrabold flex items-center gap-1.5">
+          <span class="text-slate-300">Poin:</span>
+          <span id="bsScoreText" class="text-sm text-amber-300 tabular-nums">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Setup Bank Soal -->
+    <div id="bsSetupPanel" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-sm space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="space-y-1.5">
+          <label for="bsSelectKategori" class="font-extrabold uppercase tracking-wider text-arba-900 block">Pilih Kategori Materi</label>
+          <select id="bsSelectKategori" class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 font-bold text-arba-900">
+            <option value="">Semua Kategori (Campuran)</option>
+            <option value="Tajwid">Hukum Tajwid</option>
+            <option value="Doa Harian">Doa Harian</option>
+            <option value="Adab & Akhlak">Adab &amp; Akhlak</option>
+            <option value="Tebak Surat">Tebak Surat</option>
+            <option value="Tauhid">Tauhid</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="bsSelectLevel" class="font-extrabold uppercase tracking-wider text-arba-900 block">Tingkat Kesulitan</label>
+          <select id="bsSelectLevel" class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 font-bold text-arba-900">
+            <option value="">Semua Level</option>
+            <option value="Mudah">Mudah</option>
+            <option value="Sedang">Sedang</option>
+            <option value="Sulit">Sulit</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">Maksimal <strong>10 Soal Acak</strong> &bull; Lengkap dengan Pembahasan</span>
+        <button type="button" id="bsBtnStart" onclick="startBankSoalGame()"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-arba-900 hover:bg-arba-800 text-white text-xs sm:text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-play text-sky-300"></i>
+          <span>Mulai Kuis Bank Soal</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Layar Soal Aktif Bank Soal -->
+    <div id="bsActivePanel" class="hidden bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-sm space-y-5">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span id="bsProgressLabel" class="text-arba-900">Soal 1 dari 10</span>
+          <span id="bsMetaBadge" class="px-2.5 py-0.5 rounded-full bg-arba-100 text-arba-900 text-[11px]">Tajwid • Sedang</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+          <div id="bsProgressBar" class="h-full bg-arba-900 rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+        <p id="bsQuestionText" class="text-sm sm:text-base font-extrabold text-arba-900 leading-relaxed"></p>
+      </div>
+
+      <div id="bsOptionsWrap" class="grid grid-cols-1 gap-3"></div>
+
+      <div id="bsExplainBox" class="hidden rounded-2xl p-4 text-xs leading-relaxed space-y-1"></div>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+        <button type="button" onclick="resetBankSoalToSetup()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 cursor-pointer">
+          Ganti Materi
+        </button>
+        <button type="button" id="bsBtnNext" disabled onclick="nextBankSoalQuestion()"
+          class="px-6 py-3 rounded-xl bg-arba-900 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-arba-800 text-white text-xs font-extrabold transition cursor-pointer">
+          Soal Berikutnya →
+        </button>
+      </div>
+    </div>
+
+    <!-- Hasil Akhir Bank Soal -->
+    <div id="bsResultPanel" class="hidden bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm text-center space-y-4 anim-pop">
+      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 text-white space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-sky-400/20 text-sky-300 text-xs font-extrabold">Hasil Kuis Tajwid &amp; Doa</span>
+        <div class="flex items-center justify-center gap-6 py-2">
+          <div>
+            <span class="block text-[11px] text-slate-300 font-bold">Benar</span>
+            <span id="bsFinalCorrect" class="text-3xl font-extrabold text-white">0/0</span>
+          </div>
+          <div class="h-10 w-px bg-white/20"></div>
+          <div>
+            <span class="block text-[11px] text-slate-300 font-bold">Total Poin</span>
+            <span id="bsFinalScore" class="text-3xl font-extrabold text-amber-300">0</span>
+          </div>
+        </div>
+        <p id="bsResultSummary" class="text-xs text-slate-200"></p>
+        <p id="bsSyncMsg" class="text-[11px] font-bold text-emerald-300"></p>
+        <div class="pt-3 flex flex-wrap justify-center gap-2.5">
+          <button type="button" onclick="startBankSoalGame()" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-arba-950 text-xs font-extrabold cursor-pointer">
+            ↻ Main Lagi
+          </button>
+          <button type="button" onclick="backToLobby()" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold cursor-pointer">
+            ← Pilih Game Lain
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-slate-200/80 bg-white py-4 px-4 text-center text-[11px] text-slate-500">
+    &copy; 2026 Rumah Tahfidz Al Arba Bandung &bull; Portal Kuis Al-Qur'an Interaktif
+  </footer>
+
+  <!-- SCRIPT TERPUSAT VERCEL (CONFIG & API) -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    // =========================================================================
+    // 0. DETEKSI SESI SANTRI, UTILITAS & EFEK SUARA (WEB AUDIO API)
+    // =========================================================================
+    const HAS_API = typeof window.AlArbaAPI !== 'undefined';
+    const CURRENT_USER = HAS_API ? AlArbaAPI.getUser() : null;
+    const HAS_TOKEN = HAS_API ? Boolean(AlArbaAPI.getToken()) : false;
+    const IS_LOGGED_IN = Boolean(CURRENT_USER && HAS_TOKEN);
+
+    let SOUND_ENABLED = true;
+    let audioCtx = null;
+
+    function playSfx(type) {
+      if (!SOUND_ENABLED) return;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);       // D5
+          osc.frequency.setValueAtTime(880.0, now + 0.08); // A5
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.1, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.26);
+          });
+        }
+      } catch {}
+    }
+
+    function esc(str) {
+      return HAS_API
+        ? AlArbaAPI.escapeHtml(str)
+        : String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function shuffleArray(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, sec);
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    // Inisialisasi Identitas Peserta di Header & Lobi
+    function initPlayerProfileUI() {
+      const badge = document.getElementById('userModeBadge');
+      const bannerName = document.getElementById('bannerPlayerName');
+      const bannerHint = document.getElementById('bannerPlayerHint');
+      const homeLink = document.getElementById('headerHomeLink');
+      const homeLabel = document.getElementById('headerHomeLabel');
+      const anonBanner = document.getElementById('anonInfoBanner');
+      const wqParticipant = document.getElementById('wqParticipantLabel');
+
+      if (IS_LOGGED_IN) {
+        const nama = CURRENT_USER.namaLengkap || CURRENT_USER.idPengguna;
+        const roleRoute = AlArbaAPI.getRouteByRole(CURRENT_USER.peran);
+
+        badge.textContent = CURRENT_USER.peran;
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0';
+        bannerName.textContent = nama;
+        bannerHint.textContent = `Tersambung (${CURRENT_USER.kelasAmpuan || CURRENT_USER.peran}). Skor akhir otomatis tercatat di Papan Peringkat Resmi!`;
+        homeLink.href = roleRoute;
+        homeLabel.textContent = 'Portal Saya';
+        if (wqParticipant) wqParticipant.textContent = nama;
+        if (anonBanner) anonBanner.classList.add('hidden');
+      }
+    }
+
+    async function submitOfficialScore(payload) {
+      if (!IS_LOGGED_IN || !HAS_API) {
+        return { saved: false, message: 'Mode Anonim — Skor hanya untuk evaluasi pribadi.' };
+      }
+      try {
+        await AlArbaAPI.call('submitSkorGame', {
+          kode_game: payload.kode_game,
+          id_santri: CURRENT_USER.relasiId || CURRENT_USER.idPengguna || '',
+          nama_pemain: CURRENT_USER.namaLengkap || CURRENT_USER.idPengguna,
+          kelas: CURRENT_USER.kelasAmpuan || CURRENT_USER.peran || 'Santri',
+          juz: payload.juz || 30,
+          level: payload.level || 'sedang',
+          benar: payload.benar || 0,
+          total_soal: payload.total_soal || 0,
+          durasi_detik: payload.durasi_detik || 0,
+          skor_akhir: payload.skor_akhir || 0
+        }, { auth: false });
+        return { saved: true, message: '🏆 Skor berhasil dicatat ke Papan Peringkat Resmi Ma\'had!' };
+      } catch (err) {
+        return { saved: false, message: 'Skor selesai (gagal sinkron ke papan peringkat: ' + err.message + ').' };
+      }
+    }
+
+    async function loadLobbyLeaderboard(kodeGame = '') {
+      const box = document.getElementById('lobbyLeaderboardList');
+      document.querySelectorAll('.lb-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.lb === kodeGame));
+      box.innerHTML = '<div class="md:col-span-2 p-6 rounded-2xl bg-slate-50 text-center text-slate-400">Memuat papan peringkat...</div>';
+
+      if (!HAS_API) {
+        box.innerHTML = '<div class="md:col-span-2 p-5 rounded-2xl bg-slate-50 text-center text-slate-500">Hubungkan ke server Al Arba untuk melihat papan peringkat langsung.</div>';
+        return;
+      }
+
+      try {
+        const res = await AlArbaAPI.call('getLeaderboardGame', { kode_game: kodeGame, limit: 10 }, { method: 'GET', auth: false });
+        const records = res.records || [];
+        if (!records.length) {
+          box.innerHTML = '<div class="md:col-span-2 p-6 rounded-2xl bg-slate-50 text-center text-slate-400">Belum ada rekor permainan tercatat untuk kategori ini. Jadilah yang pertama!</div>';
+          return;
+        }
+        box.innerHTML = records.map((rec, i) => {
+          const medal = i === 0 ? 'bg-amber-400 text-arba-950' : (i === 1 ? 'bg-slate-300 text-arba-950' : (i === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'));
+          return `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-7 h-7 rounded-xl ${medal} flex items-center justify-center text-xs font-extrabold shrink-0">${i + 1}</span>
+                <div class="min-w-0">
+                  <p class="font-extrabold text-arba-900 truncate">${esc(rec.nama)}</p>
+                  <p class="text-[10px] text-slate-500 truncate">${esc(rec.kelas || 'Santri')} &bull; ${esc(rec.kode_game)} &bull; ${rec.elapsedSeconds} dtk</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-arba-900 font-extrabold shrink-0">${rec.score} pts</span>
+            </div>
+          `;
+        }).join('');
+      } catch {
+        box.innerHTML = '<div class="md:col-span-2 p-5 rounded-2xl bg-slate-50 text-center text-slate-400">Papan peringkat sedang tidak dapat dimuat.</div>';
+      }
+    }
+
+    // =========================================================================
+    // 1. NAVIGASI LOBI, SUARA & LAYAR PENUH
+    // =========================================================================
+    function openGameView(gameKey) {
+      ['view-hub-lobby', 'view-game-kuis', 'view-game-mushaf', 'view-game-banksoal'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      const backBtn = document.getElementById('btnHeaderBackLobby');
+      backBtn.classList.remove('hidden');
+      backBtn.classList.add('inline-flex');
+
+      if (gameKey === 'kuis') {
+        document.getElementById('view-game-kuis').classList.remove('hidden');
+        document.getElementById('headerPageTitle').textContent = "Kuis Muraja'ah";
+      } else if (gameKey === 'mushaf') {
+        document.getElementById('view-game-mushaf').classList.remove('hidden');
+        document.getElementById('headerPageTitle').textContent = 'Susun Mushaf';
+        prepareMushafReadyScreen();
+      } else if (gameKey === 'banksoal') {
+        document.getElementById('view-game-banksoal').classList.remove('hidden');
+        document.getElementById('headerPageTitle').textContent = 'Kuis Tajwid & Doa';
+        resetBankSoalToSetup();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToLobby() {
+      clearInterval(wqState.timerHandle);
+      clearInterval(smState.timerHandle);
+      clearInterval(bsState.timerHandle);
+      stopMushafAudio();
+
+      ['view-game-kuis', 'view-game-mushaf', 'view-game-banksoal'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('view-hub-lobby').classList.remove('hidden');
+
+      const backBtn = document.getElementById('btnHeaderBackLobby');
+      backBtn.classList.add('hidden');
+      backBtn.classList.remove('inline-flex');
+      document.getElementById('headerPageTitle').textContent = "Kuis Al-Qur'an";
+      loadLobbyLeaderboard('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btnHeaderBackLobby').addEventListener('click', backToLobby);
+
+    document.getElementById('btnToggleSound').addEventListener('click', () => {
+      SOUND_ENABLED = !SOUND_ENABLED;
+      document.getElementById('soundIcon').className = SOUND_ENABLED ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-400';
+      if (SOUND_ENABLED) playSfx('correct');
+    });
+
+    document.getElementById('btnToggleFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    // =========================================================================
+    // 2. GAME 1: KUIS MURAJA'AH AL-QUR'AN
+    // =========================================================================
+    const QUIZ_POINT_MAP = {
+      1: { perCorrect: 10, timeMult: 1, label: 'Level 1: 10 Poin / Soal' },
+      2: { perCorrect: 18, timeMult: 2, label: 'Level 2: 18 Poin / Soal' },
+      3: { perCorrect: 30, timeMult: 3, label: 'Level 3: 30 Poin / Soal' }
+    };
+
+    const OFFLINE_SURAH_POOL = [
+      { number: 112, name: "Al-Ikhlas", juz: 30, ayahs: [
+        { numberInSurah: 1, text: "قُلْ هُوَ ٱللَّهُ أَحَدٌ" },
+        { numberInSurah: 2, text: "ٱللَّهُ ٱلصَّمَدُ" },
+        { numberInSurah: 3, text: "لَمْ يَلِدْ وَلَمْ يُولَدْ" },
+        { numberInSurah: 4, text: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ" }
+      ]},
+      { number: 113, name: "Al-Falaq", juz: 30, ayahs: [
+        { numberInSurah: 1, text: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ" },
+        { numberInSurah: 2, text: "مِن شَرِّ مَا خَلَقَ" },
+        { numberInSurah: 3, text: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ" },
+        { numberInSurah: 4, text: "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ" },
+        { numberInSurah: 5, text: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ" }
+      ]},
+      { number: 114, name: "An-Nas", juz: 30, ayahs: [
+        { numberInSurah: 1, text: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ" },
+        { numberInSurah: 2, text: "مَلِكِ ٱلنَّاسِ" },
+        { numberInSurah: 3, text: "إِلَٰهِ ٱلنَّاسِ" },
+        { numberInSurah: 4, text: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ" },
+        { numberInSurah: 5, text: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ" },
+        { numberInSurah: 6, text: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ" }
+      ]}
+    ];
+
+    const wqState = {
+      juz: '30', level: 1, questions: [], currentIdx: 0, answers: [],
+      score: 0, streak: 0, timerSec: 300, timerHandle: null, juzCache: {}
+    };
+
+    document.querySelectorAll('.wq-juz-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wqState.juz = btn.getAttribute('data-juz');
+        document.querySelectorAll('.wq-juz-card').forEach(b => {
+          const active = b.getAttribute('data-juz') === wqState.juz;
+          b.className = active
+            ? 'wq-juz-card p-3.5 rounded-2xl border-2 border-arba-900 bg-arba-50 text-left transition cursor-pointer'
+            : 'wq-juz-card p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer';
+        });
+      });
+    });
+
+    document.querySelectorAll('.wq-level-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wqState.level = parseInt(btn.getAttribute('data-level'), 10) || 1;
+        document.getElementById('wqPointScaleBadge').textContent = QUIZ_POINT_MAP[wqState.level].label;
+        document.querySelectorAll('.wq-level-card').forEach(b => {
+          const active = parseInt(b.getAttribute('data-level'), 10) === wqState.level;
+          b.className = active
+            ? 'wq-level-card p-4 rounded-2xl border-2 border-arba-900 bg-arba-50 text-left transition cursor-pointer space-y-1'
+            : 'wq-level-card p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition cursor-pointer space-y-1';
+        });
+      });
+    });
+
+    async function fetchSurahsByJuz(juzVal) {
+      if (wqState.juzCache[juzVal]) return wqState.juzCache[juzVal];
+      const res = await fetch(`https://api.alquran.cloud/v1/juz/${juzVal}/quran-uthmani`);
+      const json = await res.json();
+      const ayahs = json?.data?.ayahs || [];
+      const bySurah = {};
+      ayahs.forEach(a => {
+        const sn = a.surah.number;
+        if (!bySurah[sn]) bySurah[sn] = { number: sn, name: a.surah.englishName, juz: Number(juzVal), ayahs: [] };
+        bySurah[sn].ayahs.push({ numberInSurah: a.numberInSurah, text: a.text });
+      });
+      const list = Object.values(bySurah).sort((a, b) => a.number - b.number);
+      wqState.juzCache[juzVal] = list;
+      return list;
+    }
+
+    function generateQuizQuestions(surahs, level, mode) {
+      const pool = [];
+      surahs.forEach(s => {
+        s.ayahs.forEach((a, i) => {
+          pool.push({
+            surahNumber: s.number, surahName: s.name, juz: s.juz,
+            numberInSurah: a.numberInSurah, text: a.text,
+            nextAyah: i + 1 < s.ayahs.length ? s.ayahs[i + 1] : null
+          });
+        });
+      });
+
+      const contPool = pool.filter(p => p.nextAyah !== null);
+      const nextSurahPool = [];
+      for (let i = 0; i < surahs.length - 1; i++) {
+        if (surahs[i + 1].number === surahs[i].number + 1) nextSurahPool.push({ cur: surahs[i], nxt: surahs[i + 1] });
+      }
+
+      const types = mode === 'mixed' ? ['sambung_ayat', 'tebak_surat', 'sambung_surat'] : [mode];
+      const questions = [];
+      const used = new Set();
+      let guard = 0;
+
+      while (questions.length < 10 && guard < 300) {
+        guard++;
+        const t = types[questions.length % types.length];
+
+        if (t === 'sambung_ayat' && contPool.length >= 4) {
+          const pick = contPool[Math.floor(Math.random() * contPool.length)];
+          const key = `sa-${pick.surahNumber}-${pick.numberInSurah}`;
+          if (used.has(key)) continue;
+          used.add(key);
+
+          let candidates = contPool.filter(x => x.nextAyah.text !== pick.nextAyah.text);
+          if (level === 3) {
+            const similar = candidates.filter(x => x.nextAyah.text.startsWith(pick.nextAyah.text.slice(0, 4)));
+            if (similar.length >= 3) candidates = similar;
+          }
+
+          const distractors = shuffleArray(candidates).slice(0, 3).map(x => ({ label: x.nextAyah.text, isArabic: true }));
+          questions.push({
+            tag: 'Sambung Ayat', juz: pick.juz,
+            instruction: 'Pilihlah lanjutan ayat berikutnya yang tepat:',
+            prompt: pick.text, hint: `QS. ${pick.surahName} • Ayat ${pick.numberInSurah}`,
+            options: shuffleArray([{ label: pick.nextAyah.text, isArabic: true }, ...distractors]),
+            correct: pick.nextAyah.text,
+            detail: `${pick.nextAyah.text} (QS. ${pick.surahName}: ${pick.nextAyah.numberInSurah})`
+          });
+        } else if (t === 'sambung_surat' && nextSurahPool.length >= 2 && surahs.length >= 4) {
+          const pair = nextSurahPool[Math.floor(Math.random() * nextSurahPool.length)];
+          const key = `ss-${pair.cur.number}`;
+          if (used.has(key)) continue;
+          used.add(key);
+
+          const lastAyah = pair.cur.ayahs[pair.cur.ayahs.length - 1];
+          const distractors = shuffleArray(surahs.filter(s => s.name !== pair.nxt.name && s.name !== pair.cur.name))
+            .slice(0, 3).map(s => ({ label: `QS. ${s.name}`, isArabic: false }));
+          if (distractors.length < 3) continue;
+
+          const ans = `QS. ${pair.nxt.name}`;
+          questions.push({
+            tag: 'Urutan Surat', juz: pair.cur.juz,
+            instruction: `Setelah akhir QS. ${pair.cur.name}, surat apakah urutan berikutnya?`,
+            prompt: lastAyah.text, hint: `Akhir QS. ${pair.cur.name} (Ayat ${lastAyah.numberInSurah})`,
+            options: shuffleArray([{ label: ans, isArabic: false }, ...distractors]),
+            correct: ans, detail: `${ans} (Urutan setelah QS. ${pair.cur.name})`
+          });
+        } else if (pool.length >= 4 && surahs.length >= 4) {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          const key = `ts-${pick.surahNumber}-${pick.numberInSurah}`;
+          if (used.has(key)) continue;
+          used.add(key);
+
+          const distractors = shuffleArray(surahs.filter(s => s.name !== pick.surahName))
+            .slice(0, 3).map(s => ({ label: `QS. ${s.name}`, isArabic: false }));
+          if (distractors.length < 3) continue;
+
+          const ans = `QS. ${pick.surahName}`;
+          questions.push({
+            tag: 'Tebak Surat', juz: pick.juz,
+            instruction: 'Potongan ayat berikut terdapat pada surat apa?',
+            prompt: pick.text, hint: `Juz ${pick.juz} • Ayat ke-${pick.numberInSurah}`,
+            options: shuffleArray([{ label: ans, isArabic: false }, ...distractors]),
+            correct: ans, detail: `${ans} Ayat ${pick.numberInSurah}`
+          });
+        }
+      }
+      return questions.slice(0, 10);
+    }
+
+    function startQuizSession() {
+      wqState.currentIdx = 0;
+      wqState.answers = new Array(wqState.questions.length).fill(null);
+      wqState.score = 0;
+      wqState.streak = 0;
+      wqState.timerSec = 300;
+
+      document.getElementById('wqLiveScoreText').textContent = '0';
+      document.getElementById('wqTimerText').textContent = '05:00';
+      document.getElementById('wqSetupPanel').classList.add('hidden');
+      document.getElementById('wqResultPanel').classList.add('hidden');
+      document.getElementById('wqActivePanel').classList.remove('hidden');
+
+      clearInterval(wqState.timerHandle);
+      wqState.timerHandle = setInterval(() => {
+        wqState.timerSec--;
+        document.getElementById('wqTimerText').textContent = formatMMSS(wqState.timerSec);
+        if (wqState.timerSec <= 0) {
+          clearInterval(wqState.timerHandle);
+          finishMurajaahQuiz();
+        }
+      }, 1000);
+
+      renderActiveQuizQuestion();
+    }
+
+    async function launchNewMurajaahQuiz() {
+      const btn = document.getElementById('wqBtnStart');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyiapkan 10 Soal...</span>';
+
+      try {
+        const juzList = wqState.juz === 'all' ? ['30', '29', '28'] : [wqState.juz];
+        const arrays = await Promise.all(juzList.map(fetchSurahsByJuz));
+        wqState.questions = generateQuizQuestions(arrays.flat(), wqState.level, document.getElementById('wqSelectType').value);
+      } catch {
+        wqState.questions = generateQuizQuestions(OFFLINE_SURAH_POOL, wqState.level, 'sambung_ayat');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play text-amber-300"></i><span>Mulai Kuis Muraja\'ah</span>';
+      if (wqState.questions.length > 0) startQuizSession();
+    }
+
+    function renderActiveQuizQuestion() {
+      const q = wqState.questions[wqState.currentIdx];
+      const total = wqState.questions.length;
+      const answered = wqState.answers[wqState.currentIdx];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('wqProgressLabel').textContent = `Soal ${wqState.currentIdx + 1} dari ${total}`;
+      document.getElementById('wqProgressBar').style.width = `${((wqState.currentIdx + 1) / total) * 100}%`;
+      document.getElementById('wqCategoryPill').textContent = `Juz ${q.juz} • Level ${wqState.level}`;
+      document.getElementById('wqQuestionTag').textContent = q.tag;
+      document.getElementById('wqQuestionHint').textContent = q.hint;
+      document.getElementById('wqQuestionInstruction').textContent = q.instruction;
+      document.getElementById('wqArabicPrompt').textContent = q.prompt;
+
+      const streakEl = document.getElementById('wqStreakBadge');
+      streakEl.classList.toggle('hidden', wqState.streak < 2);
+      if (wqState.streak >= 2) streakEl.textContent = `🔥 Beruntun ${wqState.streak}x`;
+
+      const optWrap = document.getElementById('wqOptionsContainer');
+      optWrap.innerHTML = q.options.map((opt, idx) => {
+        let cls = 'w-full p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 flex items-center justify-between gap-3 text-left transition cursor-pointer';
+        let badgeCls = 'bg-slate-100 text-slate-600';
+
+        if (answered !== null) {
+          if (opt.label === q.correct) {
+            cls = 'w-full p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center justify-between gap-3 text-left transition';
+            badgeCls = 'bg-emerald-600 text-white';
+          } else if (opt.label === answered) {
+            cls = 'w-full p-3.5 sm:p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 flex items-center justify-between gap-3 text-left transition';
+            badgeCls = 'bg-rose-600 text-white';
+          } else {
+            cls = 'w-full p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/60 text-slate-400 flex items-center justify-between gap-3 text-left';
+          }
+        }
+
+        const txtCls = opt.isArabic ? 'arab-text text-xl sm:text-2xl leading-relaxed text-right flex-1' : 'text-xs sm:text-sm font-bold flex-1';
+        return `
+          <button type="button" data-opt-idx="${idx}" ${answered !== null ? 'disabled' : ''} class="${cls}">
+            <span class="w-8 h-8 rounded-xl ${badgeCls} text-xs font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span dir="${opt.isArabic ? 'rtl' : 'ltr'}" class="${txtCls}">${esc(opt.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      optWrap.querySelectorAll('button[data-opt-idx]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (wqState.answers[wqState.currentIdx] !== null) return;
+          const chosen = q.options[parseInt(b.getAttribute('data-opt-idx'), 10)].label;
+          wqState.answers[wqState.currentIdx] = chosen;
+
+          const fb = document.getElementById('wqInstantFeedback');
+          const ptsPerCorrect = QUIZ_POINT_MAP[wqState.level].perCorrect;
+
+          if (chosen === q.correct) {
+            playSfx('correct');
+            wqState.streak++;
+            const bonus = wqState.streak >= 2 ? (wqState.streak * 2) : 0;
+            const gained = ptsPerCorrect + bonus;
+            wqState.score += gained;
+            document.getElementById('wqLiveScoreText').textContent = String(wqState.score);
+            fb.className = 'rounded-2xl p-3.5 text-xs font-bold flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 text-emerald-900 anim-pop';
+            fb.innerHTML = `<span>✅ MasyaAllah, Jawaban Tepat!</span><span>+${gained} Poin</span>`;
+          } else {
+            playSfx('wrong');
+            wqState.streak = 0;
+            fb.className = 'rounded-2xl p-3.5 text-xs font-bold flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-900 anim-pop';
+            fb.innerHTML = `<span>❌ Belum Tepat. Jawaban benar ditandai hijau.</span><span>0 Poin</span>`;
+          }
+          fb.classList.remove('hidden');
+          renderActiveQuizQuestion();
+        });
+      });
+
+      if (answered === null) document.getElementById('wqInstantFeedback').classList.add('hidden');
+      const nextBtn = document.getElementById('wqBtnNext');
+      nextBtn.disabled = answered === null;
+      document.getElementById('wqBtnNextLabel').textContent = wqState.currentIdx === total - 1 ? 'Selesai & Lihat Skor' : 'Soal Berikutnya';
+    }
+
+    async function finishMurajaahQuiz() {
+      clearInterval(wqState.timerHandle);
+      playSfx('win');
+      document.getElementById('wqActivePanel').classList.add('hidden');
+      document.getElementById('wqResultPanel').classList.remove('hidden');
+
+      let correctCount = 0;
+      const mistakes = [];
+      wqState.questions.forEach((q, idx) => {
+        const ans = wqState.answers[idx];
+        if (ans === q.correct) correctCount++;
+        else mistakes.push({ num: idx + 1, q, userAns: ans || '(Tidak dijawab)' });
+      });
+
+      const elapsedSec = Math.max(1, 300 - wqState.timerSec);
+      const timeBonus = correctCount > 0 ? Math.floor(wqState.timerSec / 5) * QUIZ_POINT_MAP[wqState.level].timeMult : 0;
+      const finalPoints = wqState.score + timeBonus;
+
+      document.getElementById('wqFinalCorrect').textContent = String(correctCount);
+      document.getElementById('wqFinalTotal').textContent = String(wqState.questions.length);
+      document.getElementById('wqFinalScore').textContent = String(finalPoints);
+      document.getElementById('wqResultSummary').textContent =
+        `Juz ${wqState.juz === 'all' ? 'Campuran' : wqState.juz} • Level ${wqState.level} • Bonus Kecepatan: +${timeBonus} Poin • Waktu: ${formatMMSS(elapsedSec)}`;
+
+      const syncEl = document.getElementById('wqLeaderboardSyncMsg');
+      syncEl.textContent = IS_LOGGED_IN ? '⏳ Menyimpan rekor ke Papan Peringkat...' : 'Mode Anonim — Skor untuk evaluasi pribadi.';
+
+      const mSec = document.getElementById('wqMistakesSection');
+      const mList = document.getElementById('wqMistakesList');
+      mSec.classList.toggle('hidden', mistakes.length === 0);
+      if (mistakes.length > 0) {
+        mList.innerHTML = mistakes.map(m => `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <p class="font-extrabold text-arba-900">Soal #${m.num} • ${esc(m.q.tag)} (${esc(m.q.hint)})</p>
+            <div dir="rtl" class="arab-text text-xl bg-white p-3 rounded-xl border border-slate-200 text-right">${esc(m.q.prompt)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><strong>Jawaban Anda:</strong> ${esc(m.userAns)}</div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>Jawaban Benar:</strong> ${esc(m.q.detail)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (IS_LOGGED_IN) {
+        const res = await submitOfficialScore({
+          kode_game: 'MURAJAAH',
+          juz: wqState.juz === 'all' ? 30 : Number(wqState.juz),
+          level: `Level ${wqState.level}`,
+          benar: correctCount,
+          total_soal: wqState.questions.length,
+          durasi_detik: elapsedSec,
+          skor_akhir: finalPoints
+        });
+        syncEl.textContent = res.message;
+      }
+    }
+
+    document.getElementById('wqBtnStart').addEventListener('click', launchNewMurajaahQuiz);
+    document.getElementById('wqBtnNext').addEventListener('click', () => {
+      if (wqState.currentIdx < wqState.questions.length - 1) { wqState.currentIdx++; renderActiveQuizQuestion(); }
+      else finishMurajaahQuiz();
+    });
+    document.getElementById('wqBtnRestartInGame').addEventListener('click', startQuizSession);
+    document.getElementById('wqBtnRepeatSame').addEventListener('click', startQuizSession);
+    document.getElementById('wqBtnNewQuiz').addEventListener('click', launchNewMurajaahQuiz);
+    document.getElementById('wqBtnBackSetup').addEventListener('click', () => {
+      clearInterval(wqState.timerHandle);
+      document.getElementById('wqActivePanel').classList.add('hidden');
+      document.getElementById('wqResultPanel').classList.add('hidden');
+      document.getElementById('wqSetupPanel').classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // 3. GAME 2: SUSUN & TEMPATKAN AYAT DI MUSHAF
+    // =========================================================================
+    const JUZ_START_PAGES = [
+      1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
+      201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+      402, 422, 442, 462, 482, 502, 522, 542, 562, 582
+    ];
+
+    const MUSHAF_POINT_SCALE = {
+      mudah: { ratio: 0.25, perWord: 100, comboBonus: 15, timeMult: 2, dur: 180, label: 'Mudah: 100 Poin / Kata' },
+      sedang: { ratio: 0.45, perWord: 175, comboBonus: 30, timeMult: 4, dur: 240, label: 'Sedang: 175 Poin / Kata' },
+      sulit: { ratio: 0.65, perWord: 280, comboBonus: 50, timeMult: 6, dur: 300, label: 'Sulit: 280 Poin / Kata' }
+    };
+
+    const OFFLINE_MUSHAF_582 = {
+      juz: 30,
+      ayahs: [
+        { number: 5673, numberInSurah: 1, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "عَمَّ يَتَسَآءَلُونَ" },
+        { number: 5674, numberInSurah: 2, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "عَنِ ٱلنَّبَإِ ٱلْعَظِيمِ" },
+        { number: 5675, numberInSurah: 3, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "ٱلَّذِى هُمْ فِيهِ مُخْتَلِفُونَ" },
+        { number: 5676, numberInSurah: 4, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "كَلَّا سَيَعْلَمُونَ" },
+        { number: 5677, numberInSurah: 5, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "ثُمَّ كَلَّا سَيَعْلَمُونَ" },
+        { number: 5678, numberInSurah: 6, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "أَلَمْ نَجْعَلِ ٱلْأَرْضَ مِهَٰدًا" },
+        { number: 5679, numberInSurah: 7, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "وَٱلْجِبَالَ أَوْتَادًا" },
+        { number: 5680, numberInSurah: 8, surah: { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba'" }, text: "وَخَلَقْنَٰكُمْ أَزْوَٰجًا" }
+      ]
+    };
+
+    const smState = {
+      page: 582, juz: 30, difficulty: 'mudah', started: false, finished: false,
+      blanks: [], chips: [], activeSlotId: null, timerSec: 180, initialSec: 180,
+      timerHandle: null, score: 0, combo: 0, hints: 3, audioList: [], audioIdx: 0, playingAudio: false
+    };
+
+    document.getElementById('smSelectJuz').innerHTML = JUZ_START_PAGES.map((p, i) =>
+      `<option value="${i + 1}" ${i + 1 === 30 ? 'selected' : ''}>Juz ${i + 1} (Hal. ${p})</option>`
+    ).join('');
+
+    function getJuzByPage(p) {
+      let j = 1;
+      for (let i = 0; i < JUZ_START_PAGES.length; i++) if (p >= JUZ_START_PAGES[i]) j = i + 1;
+      return j;
+    }
+
+    function stripHarakat(t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').trim(); }
+    function isArabicWordToken(tok) {
+      const c = stripHarakat(tok);
+      return Boolean(c && !/^[﴿﴾\(\)\d٠-٩ۖۗۘۙۚۛۜ۞۩]+$/.test(c) && /[\u0621-\u064A\u0671]/.test(c) && c.length >= 2);
+    }
+    function toArabicDigits(n) { return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+
+    function prepareMushafReadyScreen() {
+      clearInterval(smState.timerHandle);
+      stopMushafAudio();
+      smState.started = false;
+      smState.finished = false;
+      smState.score = 0;
+      smState.combo = 0;
+      smState.hints = 3;
+
+      const cfg = MUSHAF_POINT_SCALE[smState.difficulty];
+      smState.initialSec = cfg.dur;
+      smState.timerSec = cfg.dur;
+
+      document.getElementById('smPointScaleBadge').textContent = cfg.label;
+      document.getElementById('smBadgeJuz').textContent = `Juz ${smState.juz}`;
+      document.getElementById('smBadgePage').textContent = `Hal. ${smState.page}`;
+      document.getElementById('smTimerText').textContent = formatMMSS(cfg.dur);
+      document.getElementById('smProgressText').textContent = 'Siap';
+      document.getElementById('smComboText').textContent = '0x';
+      document.getElementById('smScoreText').textContent = '0';
+      document.getElementById('smRemainingBadge').textContent = 'Siap';
+
+      document.getElementById('smStartBtnIcon').textContent = '▶';
+      document.getElementById('smStartBtnText').textContent = 'Mulai Permainan';
+      document.getElementById('smBtnStartOrRestart').className =
+        'flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer';
+      document.getElementById('smBtnHint').disabled = true;
+
+      document.getElementById('smReadyTitle').textContent = `Halaman ${smState.page} • Juz ${smState.juz}`;
+      document.getElementById('smReadySubtitle').textContent =
+        `Tingkat ${smState.difficulty.toUpperCase()} (${cfg.perWord} poin per kata + bonus combo & waktu). Waktu berjalan setelah tombol Mulai ditekan.`;
+      document.getElementById('smReadyOverlay').classList.remove('hidden');
+      document.getElementById('smMushafContainer').classList.add('hidden');
+      document.getElementById('smFeedbackBanner').classList.add('hidden');
+      document.getElementById('smWordBankContainer').innerHTML =
+        `<p class="font-sans text-xs text-slate-500 text-center">Potongan kata Arab akan tampil di sini setelah Anda menekan tombol <strong>Mulai Permainan</strong>.</p>`;
+    }
+
+    async function startMushafGame() {
+      clearInterval(smState.timerHandle);
+      stopMushafAudio();
+      smState.started = true;
+      smState.finished = false;
+      smState.score = 0;
+      smState.combo = 0;
+      smState.hints = 3;
+
+      const cfg = MUSHAF_POINT_SCALE[smState.difficulty];
+      smState.initialSec = cfg.dur;
+      smState.timerSec = cfg.dur;
+
+      document.getElementById('smReadyOverlay').classList.add('hidden');
+      const mushafEl = document.getElementById('smMushafContainer');
+      mushafEl.classList.remove('hidden');
+      mushafEl.innerHTML = `<div class="text-center py-14 text-sm font-sans text-slate-500">⏳ Memuat Halaman ${smState.page}...</div>`;
+      document.getElementById('smFeedbackBanner').classList.add('hidden');
+
+      document.getElementById('smStartBtnIcon').textContent = '↻';
+      document.getElementById('smStartBtnText').textContent = 'Ulang Kembali';
+      document.getElementById('smBtnStartOrRestart').className =
+        'flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer';
+      document.getElementById('smBtnHint').disabled = false;
+      document.getElementById('smHintCount').textContent = '3';
+
+      let pageData = OFFLINE_MUSHAF_582;
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/page/${smState.page}/quran-uthmani`);
+        const json = await res.json();
+        if (json?.code === 200 && json?.data?.ayahs?.length) pageData = json.data;
+      } catch {}
+
+      const ayahs = pageData.ayahs;
+      smState.juz = ayahs[0]?.juz || getJuzByPage(smState.page);
+      const surahs = [...new Set(ayahs.map(a => a.surah?.englishName).filter(Boolean))];
+      document.getElementById('smBadgeJuz').textContent = `Juz ${smState.juz}`;
+      document.getElementById('smBadgeSurah').textContent = surahs.length ? `QS. ${surahs.join(' – ')}` : 'Mushaf Madinah';
+      smState.audioList = ayahs.filter(a => a.number).map(a => `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`);
+
+      const parsed = [];
+      const candidates = [];
+      ayahs.forEach((a, aIdx) => {
+        const sNum = a.surah?.number || 0;
+        const inS = a.numberInSurah || 1;
+        let txt = String(a.text || '').trim();
+        if (sNum !== 1 && sNum !== 9 && inS === 1) {
+          txt = txt.replace(/^بِسْمِ\s+ٱللَّهِ\s+ٱلرَّحْمَٰنِ\s+ٱلرَّحِيمِ\s*/u, '');
+        }
+        const tokens = txt.split(/\s+/).filter(Boolean);
+        tokens.forEach((tok, tIdx) => { if (isArabicWordToken(tok)) candidates.push({ aIdx, tIdx, word: tok }); });
+        parsed.push({ sNum, sName: a.surah?.name || '', inS, tokens });
+      });
+
+      const blankCount = candidates.length > 0 ? Math.min(candidates.length, Math.max(3, Math.round(candidates.length * cfg.ratio))) : 0;
+      const chosen = shuffleArray(candidates).slice(0, blankCount).sort((a, b) => (a.aIdx - b.aIdx) || (a.tIdx - b.tIdx));
+      smState.blanks = [];
+      smState.chips = [];
+      const lookup = new Map();
+
+      chosen.forEach((ref, i) => {
+        const slotId = `sm-slot-${i}`;
+        lookup.set(`${ref.aIdx}:${ref.tIdx}`, slotId);
+        smState.blanks.push({ id: slotId, expected: ref.word, filled: false });
+        smState.chips.push({ chipId: `sm-chip-${i}`, word: ref.word, used: false });
+      });
+
+      smState.chips = shuffleArray(smState.chips);
+      smState.activeSlotId = smState.blanks[0]?.id || null;
+
+      let html = '';
+      parsed.forEach((a, aIdx) => {
+        if (a.inS === 1 && a.sName) {
+          html += `<div class="surah-banner my-3.5 py-2 px-4 text-center text-xl sm:text-2xl font-bold text-arba-900">${esc(a.sName)}</div>`;
+          if (a.sNum !== 1 && a.sNum !== 9) {
+            html += `<div class="text-center mb-3 text-xl sm:text-2xl text-arba-900">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+          }
+        }
+        a.tokens.forEach((tok, tIdx) => {
+          const sid = lookup.get(`${aIdx}:${tIdx}`);
+          if (sid) html += `<span id="${sid}" data-slot="${sid}" class="sm-blank-slot ${sid === smState.activeSlotId ? 'sm-slot-active' : ''}">&nbsp;</span> `;
+          else html += `<span class="mx-0.5">${esc(tok)}</span> `;
+        });
+        html += `<span class="inline-block mx-1 text-lg sm:text-xl text-[#8c6b28] font-bold">﴿${toArabicDigits(a.inS)}﴾</span> `;
+      });
+      mushafEl.innerHTML = html;
+
+      mushafEl.querySelectorAll('.sm-blank-slot').forEach(el => {
+        const sid = el.getAttribute('data-slot');
+        el.addEventListener('click', () => {
+          const b = smState.blanks.find(x => x.id === sid);
+          if (!b || b.filled || smState.finished) return;
+          smState.activeSlotId = sid;
+          mushafEl.querySelectorAll('.sm-blank-slot').forEach(s => s.classList.remove('sm-slot-active'));
+          el.classList.add('sm-slot-active');
+        });
+        el.addEventListener('dragover', e => e.preventDefault());
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const cid = e.dataTransfer.getData('text/plain');
+          if (cid) placeMushafChip(cid, sid);
+        });
+      });
+
+      renderMushafChips();
+      updateMushafStats();
+
+      smState.timerHandle = setInterval(() => {
+        if (smState.finished) return clearInterval(smState.timerHandle);
+        smState.timerSec--;
+        document.getElementById('smTimerText').textContent = formatMMSS(smState.timerSec);
+        if (smState.timerSec <= 0) {
+          clearInterval(smState.timerHandle);
+          finishMushafGame(true);
+        }
+      }, 1000);
+    }
+
+    function renderMushafChips() {
+      const bank = document.getElementById('smWordBankContainer');
+      const avail = smState.chips.filter(c => !c.used);
+      document.getElementById('smRemainingBadge').textContent = `${avail.length} kata`;
+
+      if (smState.blanks.length > 0 && avail.length === 0) {
+        bank.innerHTML = `<p class="font-sans text-sm font-extrabold text-emerald-600 py-5">🎉 Seluruh kata telah terpasang!</p>`;
+        return;
+      }
+
+      bank.innerHTML = avail.map(c => `<button type="button" draggable="true" data-cid="${c.chipId}" class="sm-word-chip arab-text">${esc(c.word)}</button>`).join('');
+      bank.querySelectorAll('.sm-word-chip').forEach(btn => {
+        const cid = btn.getAttribute('data-cid');
+        btn.addEventListener('click', () => {
+          if (smState.finished) return;
+          const target = smState.activeSlotId || smState.blanks.find(b => !b.filled)?.id;
+          if (target) placeMushafChip(cid, target);
+        });
+        btn.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', cid));
+      });
+    }
+
+    function placeMushafChip(chipId, slotId) {
+      const chip = smState.chips.find(c => c.chipId === chipId && !c.used);
+      const blank = smState.blanks.find(b => b.id === slotId && !b.filled);
+      if (!chip || !blank) return;
+
+      const cfg = MUSHAF_POINT_SCALE[smState.difficulty];
+      const slotEl = document.getElementById(slotId);
+      const ok = chip.word === blank.expected || stripHarakat(chip.word) === stripHarakat(blank.expected);
+
+      if (ok) {
+        playSfx('correct');
+        chip.used = true;
+        blank.filled = true;
+        smState.combo++;
+        smState.score += cfg.perWord + (smState.combo * cfg.comboBonus);
+
+        if (slotEl) {
+          slotEl.textContent = blank.expected;
+          slotEl.classList.remove('sm-slot-active', 'sm-slot-wrong');
+          slotEl.classList.add('sm-slot-filled');
+        }
+
+        const next = smState.blanks.find(b => !b.filled);
+        smState.activeSlotId = next ? next.id : null;
+        if (next) document.getElementById(next.id)?.classList.add('sm-slot-active');
+
+        renderMushafChips();
+        updateMushafStats();
+
+        if (smState.blanks.length > 0 && smState.blanks.every(b => b.filled)) {
+          finishMushafGame(false);
+        }
+      } else {
+        playSfx('wrong');
+        smState.combo = 0;
+        smState.score = Math.max(0, smState.score - 25);
+        updateMushafStats();
+        if (slotEl) {
+          slotEl.classList.remove('sm-slot-wrong');
+          void slotEl.offsetWidth;
+          slotEl.classList.add('sm-slot-wrong');
+        }
+      }
+    }
+
+    function updateMushafStats() {
+      const done = smState.blanks.filter(b => b.filled).length;
+      document.getElementById('smProgressText').textContent = `${done}/${smState.blanks.length}`;
+      document.getElementById('smComboText').textContent = `${smState.combo}x`;
+      document.getElementById('smScoreText').textContent = String(smState.score);
+    }
+
+    async function finishMushafGame(isTimeout) {
+      if (smState.finished) return;
+      smState.finished = true;
+      clearInterval(smState.timerHandle);
+      playSfx('win');
+
+      const cfg = MUSHAF_POINT_SCALE[smState.difficulty];
+      const elapsedSec = Math.max(1, smState.initialSec - smState.timerSec);
+      const timeBonus = isTimeout ? 0 : (smState.timerSec * cfg.timeMult);
+      smState.score += timeBonus;
+      updateMushafStats();
+
+      const done = smState.blanks.filter(b => b.filled).length;
+      const fb = document.getElementById('smFeedbackBanner');
+      fb.className = 'rounded-2xl p-4 text-center space-y-2.5 bg-emerald-50 border border-emerald-300 text-emerald-950 anim-pop';
+      fb.innerHTML = `
+        <p class="text-sm font-extrabold">${isTimeout ? '⏰ Waktu Habis!' : '🎉 MasyaAllah, Halaman Selesai!'}</p>
+        <p class="text-xs">Terpasang <strong>${done}/${smState.blanks.length} kata</strong> &bull; Bonus Waktu: <strong>+${timeBonus}</strong> &bull; Total Poin: <strong>${smState.score}</strong></p>
+        <p id="smSyncMsg" class="text-[11px] font-bold text-emerald-700">${IS_LOGGED_IN ? '⏳ Menyimpan rekor...' : 'Mode Anonim — Skor untuk evaluasi pribadi.'}</p>
+        <div class="flex flex-wrap justify-center gap-2 pt-1">
+          <button type="button" id="smBtnReplayEnd" class="px-4 py-2 rounded-xl bg-arba-900 text-white text-xs font-extrabold cursor-pointer">↻ Ulang</button>
+          ${smState.page < 604 ? '<button type="button" id="smBtnNextPage" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Hal. Berikutnya →</button>' : ''}
+          <button type="button" onclick="backToLobby()" class="px-4 py-2 rounded-xl bg-amber-400 text-arba-950 text-xs font-extrabold cursor-pointer">← Daftar Game</button>
+        </div>
+      `;
+      fb.classList.remove('hidden');
+      document.getElementById('smBtnReplayEnd')?.addEventListener('click', startMushafGame);
+      document.getElementById('smBtnNextPage')?.addEventListener('click', () => {
+        smState.page = Math.min(604, smState.page + 1);
+        smState.juz = getJuzByPage(smState.page);
+        document.getElementById('smInputPage').value = String(smState.page);
+        document.getElementById('smSelectJuz').value = String(smState.juz);
+        startMushafGame();
+      });
+
+      if (IS_LOGGED_IN) {
+        const res = await submitOfficialScore({
+          kode_game: 'SUSUN_MUSHAF',
+          juz: smState.juz,
+          level: smState.difficulty,
+          benar: done,
+          total_soal: smState.blanks.length,
+          durasi_detik: elapsedSec,
+          skor_akhir: smState.score
+        });
+        const msgEl = document.getElementById('smSyncMsg');
+        if (msgEl) msgEl.textContent = res.message;
+      }
+    }
+
+    function stopMushafAudio() {
+      const p = document.getElementById('smAudioPlayer');
+      const b = document.getElementById('smBtnAudio');
+      smState.playingAudio = false;
+      if (p) { p.pause(); p.currentTime = 0; }
+      if (b) b.textContent = '🔊 Audio';
+    }
+
+    document.getElementById('smSelectJuz').addEventListener('change', e => {
+      smState.juz = parseInt(e.target.value, 10) || 30;
+      smState.page = JUZ_START_PAGES[smState.juz - 1];
+      document.getElementById('smInputPage').value = String(smState.page);
+      prepareMushafReadyScreen();
+    });
+
+    document.getElementById('smInputPage').addEventListener('change', e => {
+      const p = Math.min(604, Math.max(1, parseInt(e.target.value, 10) || 582));
+      e.target.value = String(p);
+      smState.page = p;
+      smState.juz = getJuzByPage(p);
+      document.getElementById('smSelectJuz').value = String(smState.juz);
+      prepareMushafReadyScreen();
+    });
+
+    document.getElementById('smBtnRandomPage').addEventListener('click', () => {
+      const start = JUZ_START_PAGES[smState.juz - 1] || 1;
+      const end = smState.juz < 30 ? (JUZ_START_PAGES[smState.juz] - 1) : 604;
+      smState.page = Math.floor(Math.random() * (end - start + 1)) + start;
+      document.getElementById('smInputPage').value = String(smState.page);
+      prepareMushafReadyScreen();
+    });
+
+    document.getElementById('smSelectDifficulty').addEventListener('change', e => {
+      smState.difficulty = e.target.value || 'mudah';
+      prepareMushafReadyScreen();
+    });
+
+    document.getElementById('smBtnStartOrRestart').addEventListener('click', startMushafGame);
+    document.getElementById('smBtnOverlayStart').addEventListener('click', startMushafGame);
+
+    document.getElementById('smBtnHint').addEventListener('click', () => {
+      if (!smState.started || smState.finished || smState.hints <= 0) return;
+      const target = smState.blanks.find(b => b.id === smState.activeSlotId && !b.filled) || smState.blanks.find(b => !b.filled);
+      const chip = target && smState.chips.find(c => !c.used && (c.word === target.expected || stripHarakat(c.word) === stripHarakat(target.expected)));
+      if (!target || !chip) return;
+      smState.hints--;
+      document.getElementById('smHintCount').textContent = String(smState.hints);
+      placeMushafChip(chip.chipId, target.id);
+    });
+
+    document.getElementById('smBtnAudio').addEventListener('click', () => {
+      const p = document.getElementById('smAudioPlayer');
+      const b = document.getElementById('smBtnAudio');
+      if (smState.playingAudio) return stopMushafAudio();
+      if (!smState.audioList.length) return;
+      smState.playingAudio = true;
+      smState.audioIdx = 0;
+      b.textContent = '⏹ Stop';
+      const nextAudio = () => {
+        if (!smState.playingAudio || smState.audioIdx >= smState.audioList.length) return stopMushafAudio();
+        p.src = smState.audioList[smState.audioIdx++];
+        p.play().catch(stopMushafAudio);
+      };
+      p.onended = nextAudio;
+      nextAudio();
+    });
+
+    // =========================================================================
+    // 4. GAME 3: KUIS BANK SOAL MA'HAD (04_DB_Gamifikasi_Kuis)
+    // =========================================================================
+    const FALLBACK_BANK_SOAL = [
+      { kategori: 'Tajwid', level: 'Mudah', pertanyaan: 'Hukum bacaan apabila Nun Sukun (نْ) atau Tanwin bertemu dengan huruf Ba (ب) disebut...', opsi_a: 'Idzhar Halqi', opsi_b: 'Iqlab', opsi_c: 'Idgham Bilaghunnah', opsi_d: 'Ikhfa Haqiqi', kunci: 'B', pembahasan: 'Iqlab terjadi saat Nun Sukun/Tanwin bertemu huruf Ba (ب), dibaca membalik menjadi bunyi Mim disertai dengung.' },
+      { kategori: 'Tajwid', level: 'Mudah', pertanyaan: 'Berapakah jumlah huruf Qalqalah?', opsi_a: '4 huruf', opsi_b: '5 huruf', opsi_c: '6 huruf', opsi_d: '7 huruf', kunci: 'B', pembahasan: 'Huruf Qalqalah berjumlah 5, yaitu ق ط ب ج د (disingkat Qathbu Jadin).' },
+      { kategori: 'Doa Harian', level: 'Mudah', pertanyaan: 'Lafadz "Bismika Allahumma ahyaa wa bismika amuut" adalah doa ketika...', opsi_a: 'Bangun tidur', opsi_b: 'Hendak tidur', opsi_c: 'Masuk masjid', opsi_d: 'Keluar rumah', kunci: 'B', pembahasan: 'Doa tersebut dibaca sebelum tidur, artinya: Dengan nama-Mu ya Allah aku hidup dan aku mati.' },
+      { kategori: 'Adab & Akhlak', level: 'Mudah', pertanyaan: 'Ketika masuk ke dalam masjid, kita disunnahkan melangkah terlebih dahulu dengan kaki...', opsi_a: 'Kiri', opsi_b: 'Kanan', opsi_c: 'Bebas', opsi_d: 'Melompat', kunci: 'B', pembahasan: 'Masuk masjid disunnahkan mendahulukan kaki kanan sambil membaca doa masuk masjid.' },
+      { kategori: 'Tebak Surat', level: 'Sedang', pertanyaan: 'Surat apakah yang memiliki arti "Berita Besar" dan menjadi pembuka Juz 30?', opsi_a: "An-Nazi'at", opsi_b: "An-Naba'", opsi_c: 'Al-Mulk', opsi_d: 'Al-Fajr', kunci: 'B', pembahasan: "QS. An-Naba' adalah surat ke-78 yang berarti Berita Besar." },
+      { kategori: 'Tauhid', level: 'Sedang', pertanyaan: 'Rukun Iman yang ke-3 adalah beriman kepada...', opsi_a: 'Malaikat-malaikat Allah', opsi_b: 'Kitab-kitab Allah', opsi_c: 'Rasul-rasul Allah', opsi_d: 'Hari Akhir', kunci: 'B', pembahasan: 'Urutan Rukun Iman: 1. Allah, 2. Malaikat, 3. Kitab-kitab Allah, 4. Rasul, 5. Hari Akhir, 6. Qada & Qadar.' }
+    ];
+
+    const bsState = {
+      list: [], idx: 0, score: 0, correct: 0, answered: false, timerSec: 180, timerHandle: null
+    };
+
+    function resetBankSoalToSetup() {
+      clearInterval(bsState.timerHandle);
+      document.getElementById('bsSetupPanel').classList.remove('hidden');
+      document.getElementById('bsActivePanel').classList.add('hidden');
+      document.getElementById('bsResultPanel').classList.add('hidden');
+      document.getElementById('bsTimerText').textContent = '03:00';
+      document.getElementById('bsScoreText').textContent = '0';
+    }
+
+    async function startBankSoalGame() {
+      const btn = document.getElementById('bsBtnStart');
+      const kategori = document.getElementById('bsSelectKategori').value;
+      const level = document.getElementById('bsSelectLevel').value;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat Soal...</span>';
+
+      let fetched = [];
+      if (HAS_API) {
+        try {
+          const res = await AlArbaAPI.call('getBankSoal', { kategori, level, acak: 'true', limit: 10 }, { method: 'GET', auth: false });
+          fetched = res.data || [];
+        } catch {}
+      }
+
+      if (!fetched.length) {
+        fetched = shuffleArray(FALLBACK_BANK_SOAL.filter(s =>
+          (!kategori || s.kategori.toLowerCase() === kategori.toLowerCase()) &&
+          (!level || s.level.toLowerCase() === level.toLowerCase())
+        ));
+        if (!fetched.length) fetched = shuffleArray(FALLBACK_BANK_SOAL);
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play text-sky-300"></i><span>Mulai Kuis Bank Soal</span>';
+
+      bsState.list = fetched.slice(0, 10);
+      bsState.idx = 0;
+      bsState.score = 0;
+      bsState.correct = 0;
+      bsState.timerSec = 180;
+
+      document.getElementById('bsScoreText').textContent = '0';
+      document.getElementById('bsTimerText').textContent = '03:00';
+      document.getElementById('bsSetupPanel').classList.add('hidden');
+      document.getElementById('bsResultPanel').classList.add('hidden');
+      document.getElementById('bsActivePanel').classList.remove('hidden');
+
+      clearInterval(bsState.timerHandle);
+      bsState.timerHandle = setInterval(() => {
+        bsState.timerSec--;
+        document.getElementById('bsTimerText').textContent = formatMMSS(bsState.timerSec);
+        if (bsState.timerSec <= 0) {
+          clearInterval(bsState.timerHandle);
+          finishBankSoalGame();
+        }
+      }, 1000);
+
+      renderBankSoalQuestion();
+    }
+
+    function renderBankSoalQuestion() {
+      const q = bsState.list[bsState.idx];
+      const total = bsState.list.length;
+      bsState.answered = false;
+
+      document.getElementById('bsProgressLabel').textContent = `Soal ${bsState.idx + 1} dari ${total}`;
+      document.getElementById('bsProgressBar').style.width = `${((bsState.idx + 1) / total) * 100}%`;
+      document.getElementById('bsMetaBadge').textContent = `${q.kategori || 'Umum'} • ${q.level || 'Sedang'}`;
+      document.getElementById('bsQuestionText').textContent = q.pertanyaan;
+      document.getElementById('bsExplainBox').classList.add('hidden');
+
+      const nextBtn = document.getElementById('bsBtnNext');
+      nextBtn.disabled = true;
+      nextBtn.textContent = bsState.idx === total - 1 ? 'Selesai & Lihat Skor' : 'Soal Berikutnya →';
+
+      const opts = [
+        { key: 'A', val: q.opsi_a },
+        { key: 'B', val: q.opsi_b },
+        { key: 'C', val: q.opsi_c },
+        { key: 'D', val: q.opsi_d }
+      ].filter(o => o.val);
+
+      const wrap = document.getElementById('bsOptionsWrap');
+      wrap.innerHTML = opts.map(o => `
+        <button type="button" data-key="${o.key}" onclick="answerBankSoal('${o.key}')"
+          class="bs-opt-btn w-full p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-800 transition cursor-pointer">
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-arba-900 text-xs font-extrabold flex items-center justify-center shrink-0">${o.key}</span>
+          <span class="flex-1">${esc(o.val)}</span>
+        </button>
+      `).join('');
+    }
+
+    function answerBankSoal(chosenKey) {
+      if (bsState.answered) return;
+      bsState.answered = true;
+      const q = bsState.list[bsState.idx];
+      const kunci = String(q.kunci || '').toUpperCase();
+      const isRight = chosenKey === kunci;
+
+      if (isRight) {
+        playSfx('correct');
+        bsState.correct++;
+        bsState.score += 20;
+        document.getElementById('bsScoreText').textContent = String(bsState.score);
+      } else {
+        playSfx('wrong');
+      }
+
+      document.querySelectorAll('.bs-opt-btn').forEach(btn => {
+        btn.disabled = true;
+        const k = btn.dataset.key;
+        if (k === kunci) {
+          btn.className = 'bs-opt-btn w-full p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 text-left flex items-center gap-3 text-xs sm:text-sm font-bold';
+        } else if (k === chosenKey) {
+          btn.className = 'bs-opt-btn w-full p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 text-left flex items-center gap-3 text-xs sm:text-sm font-bold';
+        } else {
+          btn.className = 'bs-opt-btn w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-400 text-left flex items-center gap-3 text-xs sm:text-sm font-bold';
+        }
+      });
+
+      const exp = document.getElementById('bsExplainBox');
+      exp.className = isRight
+        ? 'rounded-2xl p-4 text-xs leading-relaxed space-y-1 bg-emerald-50 border border-emerald-200 text-emerald-900 anim-pop'
+        : 'rounded-2xl p-4 text-xs leading-relaxed space-y-1 bg-rose-50 border border-rose-200 text-rose-900 anim-pop';
+      exp.innerHTML = `
+        <p class="font-extrabold">${isRight ? '✅ MasyaAllah, Jawaban Benar! (+20 Poin)' : `❌ Belum Tepat. Kunci jawaban yang benar adalah ${esc(kunci)}.`}</p>
+        ${q.pembahasan ? `<p class="text-slate-700"><strong>Pembahasan:</strong> ${esc(q.pembahasan)}</p>` : ''}
+      `;
+      exp.classList.remove('hidden');
+      document.getElementById('bsBtnNext').disabled = false;
+    }
+
+    function nextBankSoalQuestion() {
+      if (bsState.idx < bsState.list.length - 1) {
+        bsState.idx++;
+        renderBankSoalQuestion();
+      } else {
+        finishBankSoalGame();
+      }
+    }
+
+    async function finishBankSoalGame() {
+      clearInterval(bsState.timerHandle);
+      playSfx('win');
+      document.getElementById('bsActivePanel').classList.add('hidden');
+      document.getElementById('bsResultPanel').classList.remove('hidden');
+
+      const elapsedSec = Math.max(1, 180 - bsState.timerSec);
+      const timeBonus = bsState.correct > 0 ? Math.floor(bsState.timerSec / 3) : 0;
+      const finalScore = bsState.score + timeBonus;
+
+      document.getElementById('bsFinalCorrect').textContent = `${bsState.correct}/${bsState.list.length}`;
+      document.getElementById('bsFinalScore').textContent = String(finalScore);
+      document.getElementById('bsResultSummary').textContent = `Bonus Kecepatan: +${timeBonus} Poin • Waktu: ${formatMMSS(elapsedSec)}`;
+
+      const syncEl = document.getElementById('bsSyncMsg');
+      syncEl.textContent = IS_LOGGED_IN ? '⏳ Menyimpan rekor ke Papan Peringkat...' : 'Mode Anonim — Skor untuk evaluasi pribadi.';
+
+      if (IS_LOGGED_IN) {
+        const res = await submitOfficialScore({
+          kode_game: 'KUIS_TAJWID',
+          juz: 0,
+          level: document.getElementById('bsSelectLevel').value || 'Campuran',
+          benar: bsState.correct,
+          total_soal: bsState.list.length,
+          durasi_detik: elapsedSec,
+          skor_akhir: finalScore
+        });
+        syncEl.textContent = res.message;
+      }
+    }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', () => {
+      initPlayerProfileUI();
+      loadLobbyLeaderboard('');
+    });
+  </script>
+</body>
+</html>
