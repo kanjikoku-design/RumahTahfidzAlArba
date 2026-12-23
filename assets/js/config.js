@@ -13,7 +13,7 @@
     APP_VERSION: '3.2.0',
 
     // Pastikan URL ini sama persis dengan deployment Web App Kode.gs v3.2 (/exec)
-    API_URL: 'https://script.google.com/macros/s/AKfycbzcbdkhFGrIYd3JSalME0DdZl5q87bhdGt_B689qduqx9aBeHMnOkbfAG0TXXZqG0AO/exec',
+    API_URL: 'https://script.google.com/macros/s/AKfycbwSr3c1A9B4PP7KxWSle_D_qL_NZdkSxm_PWOB8CG4YG53a5IpUdZlFtpDvy-cPjmArNA/exec',
 
     // Batas waktu tunggu request (ms) — mengantisipasi cold start Apps Script
     TIMEOUT_MS: 25000,
