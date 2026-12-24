@@ -16,7 +16,7 @@
           fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
           colors: {
             arba: {
-              50: '#f4f7fb',
+              50:  '#f4f7fb',
               100: '#e8eff7',
               200: '#cddceb',
               300: '#90abd0',
@@ -69,6 +69,7 @@
 
   <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm lg:hidden"></div>
 
+  <!-- SIDEBAR -->
   <aside id="sidebar" aria-label="Navigasi Portal Guru" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-arba-950 text-slate-300 flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r border-white/10">
     <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
       <a href="index.html" class="flex items-center gap-3 min-w-0">
@@ -128,6 +129,7 @@
     </div>
   </aside>
 
+  <!-- KONTEN UTAMA -->
   <div class="flex-1 flex flex-col min-w-0">
     <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -149,7 +151,8 @@
     </header>
 
     <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
-      <!-- TAB 1: DASHBOARD -->
+
+      <!-- TAB 1: DASHBOARD & ABSEN GURU -->
       <section id="tab-dashboard" class="tab-pane active space-y-6">
         <div class="bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 rounded-3xl p-5 sm:p-6 text-white shadow-sm border border-white/10">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -240,7 +243,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: PRESENSI & BINTANG -->
+      <!-- TAB 2: PRESENSI SANTRI & BINTANG APRESIASI -->
       <section id="tab-presensi" class="tab-pane space-y-5">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
@@ -349,7 +352,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: MUTABA'AH -->
+      <!-- TAB 3: MUTABA'AH HAFALAN -->
       <section id="tab-mutabaah" class="tab-pane space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4 h-fit">
@@ -485,7 +488,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: TUGAS -->
+      <!-- TAB 4: TUGAS & PENGINGAT -->
       <section id="tab-tugas" class="tab-pane space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4 h-fit">
@@ -502,7 +505,7 @@
                 <div class="space-y-1">
                   <label for="tgs-kategori" class="block text-[11px] font-extrabold text-arba-900">Kategori</label>
                   <select id="tgs-kategori" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-                    <option value="Murajaah Rumah">Muraja'ah Rumah</option><option value="Hafalan Baru">Hafalan Baru</option><option value="Doa & Adab">Doa &amp; Adab</option><option value="Pengingat">Pengingat Umum</option>
+                    <option value="Murajaah Rumah">Muraja'ah Rumah</option><option value="Hafalan Baru">Hafalan Baru</option><option value="Doa &amp; Adab">Doa &amp; Adab</option><option value="Pengingat">Pengingat Umum</option>
                   </select>
                 </div>
                 <div class="space-y-1">
@@ -538,6 +541,79 @@
             <div id="tugas-list" class="p-4 space-y-3">
               <p class="text-xs text-slate-400 text-center py-6">Memuat daftar tugas...</p>
             </div>
+          </div>
+        </div>
+      </section>
+      <!-- TAB 5: RAPOR SEMESTER -->
+      <section id="tab-rapor" class="tab-pane space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-arba-900">Input Rapor Semester</h2>
+              <p class="text-xs text-slate-500">Menyesuaikan format komponen &amp; capaian pada <code class="font-mono">InputRapor.html</code>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="rapor-semester" class="sr-only">Semester</label>
+              <input id="rapor-semester" type="text" value="1 (Ganjil)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold w-32">
+              <label for="rapor-tahun" class="sr-only">Tahun Pelajaran</label>
+              <input id="rapor-tahun" type="text" value="2026/2027" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold w-28">
+              <button type="button" onclick="loadRapor()" class="px-3.5 py-2 rounded-xl bg-arba-50 border border-arba-200 text-arba-900 text-xs font-extrabold cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-1"></i>Muat
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <tr>
+                  <th scope="col" class="px-4 py-3">Santri</th><th scope="col" class="px-4 py-3">Kelas</th><th scope="col" class="px-4 py-3 text-center">Nilai Akhir</th><th scope="col" class="px-4 py-3 text-center">Predikat</th><th scope="col" class="px-4 py-3 text-center">Status</th><th scope="col" class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rapor-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Memuat data rapor...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: BANK SOAL -->
+      <section id="tab-soal" class="tab-pane space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-arba-900">Bank Soal Kuis Al-Qur'an</h2>
+              <p class="text-xs text-slate-500">Kelola soal aktif maupun draf untuk latihan santri.</p>
+            </div>
+            <button type="button" onclick="openSoalModal()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i>Tambah Soal
+            </button>
+          </div>
+          <div id="soal-list" class="space-y-3">
+            <p class="text-xs text-slate-400 text-center py-6">Memuat bank soal...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: DAFTAR SANTRI -->
+      <section id="tab-santri" class="tab-pane space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-base font-extrabold text-arba-900">Daftar Santri Kelas</h2>
+            <label for="search-santri" class="sr-only">Cari Santri</label>
+            <input id="search-santri" type="text" oninput="renderSantriTable()" placeholder="Cari nama atau ID santri..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold w-full sm:w-64">
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <tr>
+                  <th scope="col" class="px-4 py-3">ID Santri</th><th scope="col" class="px-4 py-3">Nama Lengkap</th><th scope="col" class="px-4 py-3">Kelas</th><th scope="col" class="px-4 py-3">Capaian Saat Ini</th><th scope="col" class="px-4 py-3">Orang Tua / WA</th>
+                </tr>
+              </thead>
+              <tbody id="santri-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Memuat data santri...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -743,7 +819,7 @@
       return s;
     }
 
-    function starStorageKey() { return `al-arba:star-v311:${(STATE.user && STATE.user.kelasAmpuan) || 'ALL'}`; }
+    function starStorageKey() { return `al-arba:star-v40:${(STATE.user && STATE.user.kelasAmpuan) || 'ALL'}`; }
     function loadStarData() {
       try {
         const parsed = JSON.parse(localStorage.getItem(starStorageKey()) || '{}');
@@ -1033,24 +1109,30 @@
       renderStarRecap();
     }
 
-    async function simpanPresensiBatch() {
-      const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
-      const santriById = {}; STATE.santri.forEach(s => { santriById[normId(s.id_santri)] = s; });
+    function collectChangedPresensiItems(tgl) {
+      const santriById = {};
+      STATE.santri.forEach(s => { santriById[normId(s.id_santri)] = s; });
       const changedItems = [];
       document.querySelectorAll('.pres-row').forEach(row => {
         const idSantri = String(row.dataset.id || '').trim();
+        if (!idSantri) return;
         const sInfo = santriById[normId(idSantri)] || {};
         const namaSantri = String(sInfo.nama_lengkap || row.dataset.nama || '').trim();
         const kelasSantri = String(sInfo.kelompok_kelas || row.dataset.kelas || STATE.user?.kelasAmpuan || '').trim();
         const statusNow = row.dataset.status || 'Hadir';
         const catatanNow = (row.querySelector('.pres-catatan')?.value || '').trim() || '-';
         if (row.dataset.hadInDb === '1' && statusNow === (row.dataset.origStatus || '') && catatanNow === (row.dataset.origCatatan || '-')) return;
-        changedItems.push({ id_santri: idSantri, nama_santri: namaSantri, nama_lengkap: namaSantri, kelompok_kelas: kelasSantri, status_hadir: statusNow, keterangan: statusNow, catatan: catatanNow });
+        changedItems.push({ id_santri: idSantri, nama_santri: namaSantri, nama_lengkap: namaSantri, kelompok_kelas: kelasSantri, status_hadir: statusNow, keterangan: statusNow, catatan: catatanNow, tanggal: tgl });
       });
+      return changedItems;
+    }
+
+    async function simpanPresensiBatch() {
+      const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
       if (!tgl) { AlArbaAPI.showToast('Tanggal presensi wajib diisi.', 'error'); return; }
+      const changedItems = collectChangedPresensiItems(tgl);
       if (!changedItems.length) { AlArbaAPI.showToast('Tidak ada perubahan data presensi untuk disimpan.', 'info'); return; }
-      const btn = document.getElementById('btn-save-presensi');
-      btn.disabled = true;
+      const btn = document.getElementById('btn-save-presensi'); btn.disabled = true;
       try {
         await AlArbaAPI.call('savePresensiBatch', { tanggal: tgl, items: changedItems });
         AlArbaAPI.showToast(`${changedItems.length} perubahan presensi berhasil disimpan!`, 'success');
