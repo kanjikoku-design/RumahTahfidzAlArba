@@ -1267,56 +1267,154 @@
       updatePresensiRecap();
     }
 
-    async function loadPresensiTanggal() {
-      const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
-      STATE.presensiDraft = {};
-      const bulan = tgl.slice(0, 7);
-      const kelasAmpuan = (STATE.user && STATE.user.kelasAmpuan) ? String(STATE.user.kelasAmpuan).trim() : '';
-      const prevRekapBackup = { ...STATE.presensiRekapMap };
+async function loadPresensiTanggal() {
+  const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
+  STATE.presensiDraft = {};
+  STATE.presensiTanggalRows = {};
+  const bulan = tgl.slice(0, 7);
+  const kelasAmpuan = (STATE.user && STATE.user.kelasAmpuan) ? String(STATE.user.kelasAmpuan).trim() : '';
+  const prevRekapBackup = { ...STATE.presensiRekapMap };
 
-      try {
-        const [resTgl, resRekap] = await Promise.allSettled([
-          AlArbaAPI.call('listPresensi', { tanggal: tgl, kelas: kelasAmpuan && kelasAmpuan !== 'Semua' ? kelasAmpuan : '' }),
-          AlArbaAPI.call('getRekapPresensi', { bulan, kelas: kelasAmpuan && kelasAmpuan !== 'Semua' ? kelasAmpuan : '' })
-        ]);
+  const santriById = {};
+  STATE.santri.forEach(s => { santriById[normId(s.id_santri)] = s; });
 
-        const mapTgl = {};
-        if (resTgl.status === 'fulfilled') {
-          const rows = Array.isArray(resTgl.value?.data) ? resTgl.value.data : [];
-          rows.forEach(r => {
-            const rTgl = normDateISO(r.tanggal || r.Tanggal);
-            if (!rTgl || rTgl === tgl) {
-              const sid = normId(r.id_santri || r.ID_Santri || r.Id || r.id);
-              if (sid) mapTgl[sid] = { ...r, _fromDb: true };
-            }
-          });
+  try {
+    const [resTgl, resRekap] = await Promise.allSettled([
+      AlArbaAPI.call('listPresensi', { tanggal: tgl, kelas: kelasAmpuan && kelasAmpuan !== 'Semua' ? kelasAmpuan : '' }),
+      AlArbaAPI.call('getRekapPresensi', { bulan, kelas: kelasAmpuan && kelasAmpuan !== 'Semua' ? kelasAmpuan : '' })
+    ]);
+
+    const mapTgl = {};
+    if (resTgl.status === 'fulfilled') {
+      const rows = Array.isArray(resTgl.value?.data) ? resTgl.value.data : [];
+      rows.forEach(r => {
+        const rTgl = normDateISO(r.tanggal || r.Tanggal);
+        if (rTgl === tgl) {
+          const sid = normId(r.id_santri || r.ID_Santri || r.Id || r.id);
+          if (!sid) return;
+          const sInfo = santriById[sid] || {};
+          const namaFix = String(r.nama_lengkap || r.nama_santri || r.Nama_Lengkap || r.Nama_Santri || sInfo.nama_lengkap || '').trim();
+          const catatanFix = String(r.catatan ?? r.keterangan ?? r.Catatan ?? r.Keterangan ?? '').trim();
+          mapTgl[sid] = {
+            ...r,
+            nama_lengkap: namaFix,
+            catatan: catatanFix === '-' ? '' : catatanFix,
+            _fromDb: true
+          };
         }
-        STATE.presensiTanggalRows = mapTgl;
-
-        if (resRekap.status === 'fulfilled' && Array.isArray(resRekap.value?.data) && resRekap.value.data.length) {
-          const nextRekap = {};
-          resRekap.value.data.forEach(rec => {
-            const sid = normId(rec.id_santri || rec.ID_Santri || rec.Id);
-            if (sid) {
-              nextRekap[sid] = {
-                hadir: Number(rec.hadir || 0),
-                izin: Number(rec.izin || 0),
-                sakit: Number(rec.sakit || 0),
-                alpa: Number(rec.alpa || 0),
-                total: Number(rec.total_pertemuan || 0)
-              };
-            }
-          });
-          STATE.presensiRekapMap = nextRekap;
-        } else if (Object.keys(prevRekapBackup).length) {
-          STATE.presensiRekapMap = prevRekapBackup;
-        }
-      } catch {}
-
-      renderPresensiRows();
-      renderStarRecap();
+      });
     }
+    STATE.presensiTanggalRows = mapTgl;
 
+    if (resRekap.status === 'fulfilled' && Array.isArray(resRekap.value?.data) && resRekap.value.data.length) {
+      const nextRekap = {};
+      resRekap.value.data.forEach(rec => {
+        const sid = normId(rec.id_santri || rec.ID_Santri || rec.Id);
+        if (sid) {
+          nextRekap[sid] = {
+            hadir: Number(rec.hadir || 0),
+            izin: Number(rec.izin || 0),
+            sakit: Number(rec.sakit || 0),
+            alpa: Number(rec.alpa || 0),
+            total: Number(rec.total_pertemuan || 0)
+          };
+        }
+      });
+      STATE.presensiRekapMap = nextRekap;
+    } else if (Object.keys(prevRekapBackup).length) {
+      STATE.presensiRekapMap = prevRekapBackup;
+    }
+  } catch {}
+
+  renderPresensiRows();
+  renderStarRecap();
+}
+
+async function simpanPresensiBatch() {
+  const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
+  const santriById = {};
+  STATE.santri.forEach(s => { santriById[normId(s.id_santri)] = s; });
+
+  const changedItems = [];
+  document.querySelectorAll('.pres-row').forEach(row => {
+    const idSantri = String(row.dataset.id || '').trim();
+    const sInfo = santriById[normId(idSantri)] || {};
+    const namaSantri = String(sInfo.nama_lengkap || row.dataset.nama || '').trim();
+    const kelasSantri = String(sInfo.kelompok_kelas || row.dataset.kelas || STATE.user?.kelasAmpuan || '').trim();
+
+    const statusNow = row.dataset.status || 'Hadir';
+    const catatanInput = (row.querySelector('.pres-catatan')?.value || '').trim();
+    const catatanNow = catatanInput || '-';
+
+    const origStatus = row.dataset.origStatus || '';
+    const origCatatan = row.dataset.origCatatan || '-';
+    const hadInDb = row.dataset.hadInDb === '1';
+
+    if (hadInDb && statusNow === origStatus && catatanNow === origCatatan) return;
+
+    changedItems.push({
+      id_santri: idSantri,
+      nama_santri: namaSantri,
+      nama_lengkap: namaSantri,
+      kelompok_kelas: kelasSantri,
+      status_hadir: statusNow,
+      keterangan: statusNow,
+      catatan: catatanNow
+    });
+  });
+
+  if (!tgl) {
+    AlArbaAPI.showToast('Tanggal presensi wajib diisi.', 'error');
+    return;
+  }
+  if (!changedItems.length) {
+    AlArbaAPI.showToast('Tidak ada perubahan data presensi untuk disimpan.', 'info');
+    return;
+  }
+
+  const btn = document.getElementById('btn-save-presensi');
+  btn.disabled = true;
+  try {
+    await AlArbaAPI.call('savePresensiBatch', { tanggal: tgl, items: changedItems });
+
+    changedItems.forEach(item => {
+      const sid = normId(item.id_santri);
+      const prevRow = STATE.presensiTanggalRows[sid];
+      const prevStatus = prevRow ? String(prevRow.status_hadir || prevRow.status || '').trim() : '';
+      const rec = STATE.presensiRekapMap[sid] || { hadir: 0, izin: 0, sakit: 0, alpa: 0, total: 0 };
+
+      if (!prevRow) rec.total += 1;
+      if (prevStatus === 'Hadir') rec.hadir = Math.max(0, rec.hadir - 1);
+      if (prevStatus === 'Izin')  rec.izin  = Math.max(0, rec.izin  - 1);
+      if (prevStatus === 'Sakit') rec.sakit = Math.max(0, rec.sakit - 1);
+      if (prevStatus === 'Alpa')  rec.alpa  = Math.max(0, rec.alpa  - 1);
+
+      if (item.status_hadir === 'Hadir') rec.hadir += 1;
+      if (item.status_hadir === 'Izin')  rec.izin  += 1;
+      if (item.status_hadir === 'Sakit') rec.sakit += 1;
+      if (item.status_hadir === 'Alpa')  rec.alpa  += 1;
+
+      STATE.presensiRekapMap[sid] = rec;
+      STATE.presensiTanggalRows[sid] = {
+        tanggal: tgl,
+        id_santri: item.id_santri,
+        nama_lengkap: item.nama_santri,
+        status_hadir: item.status_hadir,
+        catatan: item.catatan === '-' ? '' : item.catatan,
+        _fromDb: true
+      };
+    });
+
+    STATE.presensiDraft = {};
+    AlArbaAPI.showToast(`${changedItems.length} perubahan presensi berhasil disimpan!`, 'success');
+    renderPresensiRows();
+    renderStarRecap();
+  } catch (err) {
+    AlArbaAPI.showToast(err.message || 'Gagal menyimpan presensi.', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
     async function simpanPresensiBatch() {
       const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
       const changedItems = [];
