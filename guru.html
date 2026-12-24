@@ -245,18 +245,26 @@
 
       <!-- TAB 2: PRESENSI SANTRI -->
       <section id="tab-presensi" class="tab-pane space-y-4">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="min-w-0">
               <h2 class="text-base font-extrabold text-arba-900">Presensi Santri Harian</h2>
-              <p class="text-xs text-slate-500">Pilih tanggal, klik tombol status, isi catatan bila perlu, lalu simpan. Indikator: <span class="text-emerald-700 font-bold">&ge;80% Hijau</span> &bull; <span class="text-amber-700 font-bold">70-79% Kuning</span> &bull; <span class="text-rose-700 font-bold">&lt;70% Merah</span>.</p>
+              <p class="text-xs text-slate-500">
+                Pilih tanggal, klik tombol status, isi catatan bila perlu. Indikator:
+                <span class="text-emerald-700 font-bold">&ge;80% Hijau</span> &bull;
+                <span class="text-amber-700 font-bold">70-79% Kuning</span> &bull;
+                <span class="text-rose-700 font-bold">&lt;70% Merah</span>.
+              </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="pres-tanggal" type="date" onchange="loadPresensiTanggal()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
-              <button type="button" onclick="setSemuaPresensi('Hadir')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-extrabold cursor-pointer">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <input id="pres-tanggal" type="date" onchange="loadPresensiTanggal()"
+                class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
+              <button type="button" onclick="setSemuaPresensi('Hadir')"
+                class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-extrabold whitespace-nowrap cursor-pointer">
                 <i class="fa-solid fa-check-double mr-1"></i>Hadir Semua
               </button>
-              <button type="button" onclick="simpanPresensiBatch()" id="btn-save-presensi" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+              <button type="button" onclick="simpanPresensiBatch()" id="btn-save-presensi"
+                class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold shadow-sm whitespace-nowrap cursor-pointer disabled:opacity-60">
                 <i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Presensi
               </button>
             </div>
@@ -289,10 +297,10 @@
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
                 <tr>
-                  <th class="px-4 py-3 w-12 text-center">#</th>
-                  <th class="px-4 py-3">Santri</th>
-                  <th class="px-4 py-3">Status &amp; Catatan Opsional</th>
-                  <th class="px-4 py-3 text-right">Persentase Kehadiran</th>
+                  <th class="px-3 sm:px-4 py-3 w-12 text-center">#</th>
+                  <th class="px-3 sm:px-4 py-3">Santri</th>
+                  <th class="px-3 sm:px-4 py-3">Status &amp; Catatan Opsional</th>
+                  <th class="px-3 sm:px-4 py-3 text-right whitespace-nowrap">Persentase Kehadiran</th>
                 </tr>
               </thead>
               <tbody id="presensi-tbody" class="divide-y divide-slate-100">
@@ -515,7 +523,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: RAPOR SEMESTER (FORMAT INPUTRAPOR.HTML) -->
+      <!-- TAB 5: RAPOR SEMESTER -->
       <section id="tab-rapor" class="tab-pane space-y-5">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -611,7 +619,7 @@
     </div>
   </div>
 
-  <!-- MODAL RAPOR (INPUTRAPOR.HTML) -->
+  <!-- MODAL RAPOR -->
   <div id="modal-rapor" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
       <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
@@ -767,6 +775,14 @@
 
     const esc = (s) => AlArbaAPI.escapeHtml(s);
     const todayWIB = () => (typeof AlArbaAPI.todayISO === 'function' ? AlArbaAPI.todayISO() : new Date().toISOString().slice(0, 10));
+
+    function normDateISO(val) {
+      const s = String(val || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return s;
+    }
 
     function updateClockWIB() {
       const now = new Date();
@@ -936,7 +952,7 @@
       }
     }
 
-    /* 3. PRESENSI SANTRI (TOTAL SESI + CATATAN OPSIONAL + INDIKATOR % + ITEMS) */
+    /* 3. PRESENSI SANTRI */
     function getAttendanceBadge(pct) {
       const n = Number(pct) || 0;
       if (n >= 80) return { cls: 'bg-emerald-100 text-emerald-800 border-emerald-200', label: `${n}%` };
@@ -947,21 +963,31 @@
     function updatePresensiRecap() {
       const rows = Array.from(document.querySelectorAll('.pres-row'));
       const totalSantri = rows.length;
-      const counts = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
       let maxPertemuan = 0;
+      let cumHadir = 0, cumIzin = 0, cumSakit = 0, cumAlpa = 0;
 
       rows.forEach(row => {
+        const id = row.dataset.id;
         const st = row.dataset.status || 'Hadir';
-        if (counts[st] !== undefined) counts[st]++;
+        const prev = STATE.presensiRekapMap[id] || { hadir: 0, izin: 0, sakit: 0, alpa: 0, total: 0 };
 
-        const prev = STATE.presensiRekapMap[row.dataset.id] || { hadir: 0, total: 0 };
-        const baseTotal = Math.max(prev.total, row.dataset.hadInDb === '1' ? prev.total : prev.total + 1);
+        const hadInDb = row.dataset.hadInDb === '1';
+        const dbStatus = row.dataset.dbStatus || '';
+        const baseTotal = Math.max(prev.total, hadInDb ? prev.total : prev.total + 1);
         if (baseTotal > maxPertemuan) maxPertemuan = baseTotal;
 
-        const baseHadir = prev.hadir + ((st === 'Hadir' ? 1 : 0) - (row.dataset.dbStatus === 'Hadir' ? 1 : 0));
-        const pctSantri = baseTotal > 0 ? Math.max(0, Math.min(100, Math.round((baseHadir / baseTotal) * 100))) : (st === 'Hadir' ? 100 : 0);
-        const badge = getAttendanceBadge(pctSantri);
+        const h = Math.max(0, prev.hadir + (st === 'Hadir' ? 1 : 0) - (hadInDb && dbStatus === 'Hadir' ? 1 : 0));
+        const i = Math.max(0, prev.izin  + (st === 'Izin'  ? 1 : 0) - (hadInDb && dbStatus === 'Izin'  ? 1 : 0));
+        const s = Math.max(0, prev.sakit + (st === 'Sakit' ? 1 : 0) - (hadInDb && dbStatus === 'Sakit' ? 1 : 0));
+        const a = Math.max(0, prev.alpa  + (st === 'Alpa'  ? 1 : 0) - (hadInDb && dbStatus === 'Alpa'  ? 1 : 0));
 
+        cumHadir += h;
+        cumIzin  += i;
+        cumSakit += s;
+        cumAlpa  += a;
+
+        const pctSantri = baseTotal > 0 ? Math.max(0, Math.min(100, Math.round((h / baseTotal) * 100))) : (st === 'Hadir' ? 100 : 0);
+        const badge = getAttendanceBadge(pctSantri);
         const cell = row.querySelector('.pres-pct-badge');
         if (cell) {
           cell.className = `pres-pct-badge inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-extrabold ${badge.cls}`;
@@ -969,17 +995,19 @@
         }
       });
 
-      const pctKelas = (n) => totalSantri ? `(${Math.round((n / totalSantri) * 100)}%)` : '(0%)';
-      document.getElementById('recap-total').textContent = maxPertemuan || totalSantri;
-      document.getElementById('recap-hadir').textContent = counts.Hadir;
-      document.getElementById('recap-hadir-pct').textContent = pctKelas(counts.Hadir);
-      document.getElementById('recap-izin').textContent = counts.Izin;
-      document.getElementById('recap-izin-pct').textContent = pctKelas(counts.Izin);
-      document.getElementById('recap-sakit').textContent = counts.Sakit;
-      document.getElementById('recap-sakit-pct').textContent = pctKelas(counts.Sakit);
-      document.getElementById('recap-alpa').textContent = counts.Alpa;
-      document.getElementById('recap-alpa-pct').textContent = pctKelas(counts.Alpa);
-      document.getElementById('kpi-hadir').textContent = counts.Hadir;
+      const totalSlot = Math.max(1, totalSantri * Math.max(1, maxPertemuan));
+      const pctCum = (n) => `(${Math.round((n / totalSlot) * 100)}%)`;
+
+      document.getElementById('recap-total').textContent = maxPertemuan || (totalSantri ? 1 : 0);
+      document.getElementById('recap-hadir').textContent = cumHadir;
+      document.getElementById('recap-hadir-pct').textContent = pctCum(cumHadir);
+      document.getElementById('recap-izin').textContent = cumIzin;
+      document.getElementById('recap-izin-pct').textContent = pctCum(cumIzin);
+      document.getElementById('recap-sakit').textContent = cumSakit;
+      document.getElementById('recap-sakit-pct').textContent = pctCum(cumSakit);
+      document.getElementById('recap-alpa').textContent = cumAlpa;
+      document.getElementById('recap-alpa-pct').textContent = pctCum(cumAlpa);
+      document.getElementById('kpi-hadir').textContent = rows.filter(r => r.dataset.status === 'Hadir').length;
     }
 
     function setRowPresensiStatus(btnEl, status) {
@@ -1003,7 +1031,7 @@
     }
 
     async function loadPresensiTanggal() {
-      const tgl = document.getElementById('pres-tanggal').value || todayWIB();
+      const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
       const tbody = document.getElementById('presensi-tbody');
       const existingMap = {};
       const bulan = tgl.slice(0, 7);
@@ -1015,7 +1043,9 @@
           AlArbaAPI.call('getRekapPresensi', { bulan, kelas: kelasAmpuan && kelasAmpuan !== 'Semua' ? kelasAmpuan : '' })
         ]);
         if (resTgl.status === 'fulfilled') {
-          (resTgl.value.data || []).forEach(r => { existingMap[r.id_santri] = r; });
+          (resTgl.value.data || []).forEach(r => {
+            if (normDateISO(r.tanggal) === tgl) existingMap[r.id_santri] = r;
+          });
         }
         STATE.presensiRekapMap = {};
         if (resRekap.status === 'fulfilled') {
@@ -1043,19 +1073,19 @@
         ).join('');
 
         return `
-          <tr class="pres-row hover:bg-slate-50/80" data-id="${esc(s.id_santri)}" data-nama="${esc(s.nama_lengkap)}" data-kelas="${esc(s.kelompok_kelas)}" data-status="${st}" data-db-status="${hadInDb ? st : ''}" data-had-in-db="${hadInDb ? '1' : '0'}">
-            <td class="px-4 py-3 text-center font-bold text-slate-400">${idx + 1}</td>
-            <td class="px-4 py-3">
+          <tr class="pres-row hover:bg-slate-50/80" data-id="${esc(s.id_santri)}" data-nama="${esc(s.nama_lengkap)}" data-kelas="${esc(s.kelompok_kelas)}" data-status="${st}" data-db-status="${hadInDb ? st : ''}" data-orig-status="${st}" data-orig-catatan="${esc(catVal || '-')}" data-had-in-db="${hadInDb ? '1' : '0'}">
+            <td class="px-3 sm:px-4 py-3 text-center font-bold text-slate-400">${idx + 1}</td>
+            <td class="px-3 sm:px-4 py-3">
               <p class="font-extrabold text-arba-900">${esc(s.nama_lengkap)}</p>
               <p class="text-[10px] text-slate-400">${esc(s.kelompok_kelas)} &bull; <span class="font-mono">${esc(s.id_santri)}</span></p>
             </td>
-            <td class="px-4 py-3">
+            <td class="px-3 sm:px-4 py-3">
               <div class="flex flex-wrap items-center gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
-                <input type="text" value="${esc(catVal)}" placeholder="Catatan opsional..." class="pres-catatan flex-1 min-w-[130px] max-w-[200px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
+                <input type="text" value="${esc(catVal)}" placeholder="Catatan opsional..." class="pres-catatan flex-1 min-w-[130px] max-w-[210px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
               </div>
             </td>
-            <td class="px-4 py-3 text-right">
+            <td class="px-3 sm:px-4 py-3 text-right">
               <span class="pres-pct-badge inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-extrabold bg-slate-100 text-slate-700 border-slate-200">-</span>
             </td>
           </tr>
@@ -1066,27 +1096,44 @@
     }
 
     async function simpanPresensiBatch() {
-      const tgl = (document.getElementById('pres-tanggal').value || todayWIB()).trim();
-      const items = Array.from(document.querySelectorAll('.pres-row')).map(row => ({
-        id_santri: row.dataset.id,
-        nama_santri: row.dataset.nama,
-        kelompok_kelas: row.dataset.kelas,
-        status_hadir: row.dataset.status || 'Hadir',
-        catatan: row.querySelector('.pres-catatan')?.value.trim() || '-'
-      }));
-      if (!tgl || !items.length) {
-        AlArbaAPI.showToast('Tanggal dan daftar presensi (items) wajib diisi.', 'error');
+      const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
+      const changedItems = [];
+
+      document.querySelectorAll('.pres-row').forEach(row => {
+        const statusNow = row.dataset.status || 'Hadir';
+        const catatanNow = (row.querySelector('.pres-catatan')?.value || '').trim() || '-';
+        const origStatus = row.dataset.origStatus || '';
+        const origCatatan = row.dataset.origCatatan || '-';
+        const hadInDb = row.dataset.hadInDb === '1';
+
+        if (hadInDb && statusNow === origStatus && catatanNow === origCatatan) return;
+
+        changedItems.push({
+          id_santri: row.dataset.id,
+          nama_santri: row.dataset.nama,
+          kelompok_kelas: row.dataset.kelas,
+          status_hadir: statusNow,
+          catatan: catatanNow
+        });
+      });
+
+      if (!tgl) {
+        AlArbaAPI.showToast('Tanggal presensi wajib diisi.', 'error');
+        return;
+      }
+      if (!changedItems.length) {
+        AlArbaAPI.showToast('Tidak ada perubahan data presensi untuk disimpan.', 'info');
         return;
       }
 
       const btn = document.getElementById('btn-save-presensi');
       btn.disabled = true;
       try {
-        await AlArbaAPI.call('savePresensiBatch', { tanggal: tgl, items });
-        AlArbaAPI.showToast(`Presensi ${items.length} santri berhasil disimpan!`, 'success');
+        await AlArbaAPI.call('savePresensiBatch', { tanggal: tgl, items: changedItems });
+        AlArbaAPI.showToast(`${changedItems.length} perubahan presensi berhasil disimpan!`, 'success');
         await loadPresensiTanggal();
       } catch (err) {
-        AlArbaAPI.showToast(err.message, 'error');
+        AlArbaAPI.showToast(err.message || 'Gagal menyimpan presensi.', 'error');
       } finally {
         btn.disabled = false;
       }
@@ -1233,7 +1280,7 @@
       }
     }
 
-    /* 5. TUGAS (PAYLOAD GANDA AGAR SELALU COCOK DENGAN BACKEND) */
+    /* 5. TUGAS */
     async function loadTugas() {
       try {
         const res = await AlArbaAPI.call('listTugas', {});
@@ -1309,7 +1356,7 @@
       }
     }
 
-    /* 6. RAPOR (INPUTRAPOR.HTML) */
+    /* 6. RAPOR */
     async function loadCatatanTemplates() {
       try {
         const res = await AlArbaAPI.call('listCatatanRapor', {});
