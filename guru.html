@@ -190,7 +190,7 @@
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
             <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Hadir Hari Ini</p>
             <p id="kpi-hadir" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Dari presensi tersimpan</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Dari presensi tanggal aktif</p>
           </div>
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
             <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Setoran Tercatat</p>
@@ -243,13 +243,13 @@
         </div>
       </section>
 
-      <!-- TAB 2: PRESENSI SANTRI (TANGGAL + TOMBOL WARNA + REKAP % + INDIKATOR SANTRI) -->
+      <!-- TAB 2: PRESENSI SANTRI -->
       <section id="tab-presensi" class="tab-pane space-y-4">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-extrabold text-arba-900">Presensi Santri Harian</h2>
-              <p class="text-xs text-slate-500">Pilih tanggal, klik tombol status, lalu simpan. Indikator: <span class="text-emerald-700 font-bold">&ge;80% Hijau</span> &bull; <span class="text-amber-700 font-bold">70-79% Kuning</span> &bull; <span class="text-rose-700 font-bold">&lt;70% Merah</span>.</p>
+              <p class="text-xs text-slate-500">Pilih tanggal, klik tombol status, isi catatan bila perlu, lalu simpan. Indikator: <span class="text-emerald-700 font-bold">&ge;80% Hijau</span> &bull; <span class="text-amber-700 font-bold">70-79% Kuning</span> &bull; <span class="text-rose-700 font-bold">&lt;70% Merah</span>.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="pres-tanggal" type="date" onchange="loadPresensiTanggal()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
@@ -291,7 +291,7 @@
                 <tr>
                   <th class="px-4 py-3 w-12 text-center">#</th>
                   <th class="px-4 py-3">Santri</th>
-                  <th class="px-4 py-3">Status Kehadiran</th>
+                  <th class="px-4 py-3">Status &amp; Catatan Opsional</th>
                   <th class="px-4 py-3 text-right">Persentase Kehadiran</th>
                 </tr>
               </thead>
@@ -464,7 +464,7 @@
               <h2 class="text-base font-extrabold text-arba-900">Kirim Tugas &amp; Pengingat Wali</h2>
               <p class="text-xs text-slate-500">Muncul di Portal Wali Santri hingga ditandai selesai.</p>
             </div>
-            <form onsubmit="simpanTugas(event)" class="space-y-3">
+            <form id="form-tugas" onsubmit="simpanTugas(event)" class="space-y-3">
               <div class="space-y-1">
                 <label for="tgs-santri" class="block text-[11px] font-extrabold text-arba-900">Target Santri *</label>
                 <select id="tgs-santri" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
@@ -495,7 +495,7 @@
                 <label for="tgs-deadline" class="block text-[11px] font-extrabold text-arba-900">Batas Waktu (Opsional)</label>
                 <input id="tgs-deadline" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
               </div>
-              <button type="submit" id="btn-save-tugas" class="w-full py-2.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold cursor-pointer">
+              <button type="submit" id="btn-save-tugas" class="w-full py-2.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold cursor-pointer disabled:opacity-60">
                 <i class="fa-solid fa-bell mr-1.5 text-amber-300"></i>Kirim Tugas Sekarang
               </button>
             </form>
@@ -611,7 +611,7 @@
     </div>
   </div>
 
-  <!-- MODAL RAPOR (LENGKAP SESUAI INPUTRAPOR.HTML) -->
+  <!-- MODAL RAPOR (INPUTRAPOR.HTML) -->
   <div id="modal-rapor" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
       <div class="bg-arba-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
@@ -623,8 +623,6 @@
       </div>
       <form onsubmit="simpanRapor(event)" class="p-6 space-y-5 text-xs">
         <input type="hidden" id="rp-id-santri">
-
-        <!-- 1. Identitas & Mutu -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Wali Kelas</label><input id="rp-wali-kelas" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></div>
           <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Target Capaian</label><input id="rp-target-capaian" type="text" placeholder="Contoh: Juz 30 & Iqra 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></div>
@@ -637,7 +635,6 @@
           <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Pelafalan Mutu</label><input id="rp-pelafalan-mutu" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></div>
         </div>
 
-        <!-- 2. Iqra & Ziyadah -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <p class="font-extrabold text-arba-900">Komponen Iqra', Ziyadah &amp; Muraja'ah</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -657,7 +654,6 @@
           </div>
         </div>
 
-        <!-- 3. Nilai Doa, Tauhid & Kehadiran -->
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Nilai Doa</label><input id="rp-doa" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
           <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Nilai Tauhid</label><input id="rp-tauhid" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
@@ -666,7 +662,6 @@
           <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Alpa</label><input id="rp-alpa" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
         </div>
 
-        <!-- 4. Catatan Guru & Template -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
             <label for="rp-catatan" class="text-[11px] font-extrabold text-arba-900">Catatan Pengajar</label>
@@ -692,7 +687,7 @@
         <h3 class="text-sm font-extrabold">Form Bank Soal Kuis</h3>
         <button type="button" onclick="closeModal('modal-soal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="simpanSoal(event)" class="p-5 space-y-3">
+      <form id="form-soal" onsubmit="simpanSoal(event)" class="p-5 space-y-3">
         <input type="hidden" id="soal-id">
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -726,7 +721,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeModal('modal-soal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-arba-900 text-white text-xs font-extrabold cursor-pointer">Simpan Soal</button>
+          <button type="submit" id="btn-save-soal" class="px-5 py-2 rounded-xl bg-arba-900 text-white text-xs font-extrabold cursor-pointer disabled:opacity-60">Simpan Soal</button>
         </div>
       </form>
     </div>
@@ -941,7 +936,7 @@
       }
     }
 
-    /* 3. PRESENSI SANTRI (PERSENTASE INDIKATOR + PAYLOAD ITEMS) */
+    /* 3. PRESENSI SANTRI (TOTAL SESI + CATATAN OPSIONAL + INDIKATOR % + ITEMS) */
     function getAttendanceBadge(pct) {
       const n = Number(pct) || 0;
       if (n >= 80) return { cls: 'bg-emerald-100 text-emerald-800 border-emerald-200', label: `${n}%` };
@@ -951,8 +946,9 @@
 
     function updatePresensiRecap() {
       const rows = Array.from(document.querySelectorAll('.pres-row'));
-      const total = rows.length;
+      const totalSantri = rows.length;
       const counts = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
+      let maxPertemuan = 0;
 
       rows.forEach(row => {
         const st = row.dataset.status || 'Hadir';
@@ -960,9 +956,11 @@
 
         const prev = STATE.presensiRekapMap[row.dataset.id] || { hadir: 0, total: 0 };
         const baseTotal = Math.max(prev.total, row.dataset.hadInDb === '1' ? prev.total : prev.total + 1);
+        if (baseTotal > maxPertemuan) maxPertemuan = baseTotal;
+
         const baseHadir = prev.hadir + ((st === 'Hadir' ? 1 : 0) - (row.dataset.dbStatus === 'Hadir' ? 1 : 0));
-        const pctVal = baseTotal > 0 ? Math.max(0, Math.min(100, Math.round((baseHadir / baseTotal) * 100))) : (st === 'Hadir' ? 100 : 0);
-        const badge = getAttendanceBadge(pctVal);
+        const pctSantri = baseTotal > 0 ? Math.max(0, Math.min(100, Math.round((baseHadir / baseTotal) * 100))) : (st === 'Hadir' ? 100 : 0);
+        const badge = getAttendanceBadge(pctSantri);
 
         const cell = row.querySelector('.pres-pct-badge');
         if (cell) {
@@ -971,16 +969,16 @@
         }
       });
 
-      const pct = (n) => total ? `(${Math.round((n / total) * 100)}%)` : '(0%)';
-      document.getElementById('recap-total').textContent = total;
+      const pctKelas = (n) => totalSantri ? `(${Math.round((n / totalSantri) * 100)}%)` : '(0%)';
+      document.getElementById('recap-total').textContent = maxPertemuan || totalSantri;
       document.getElementById('recap-hadir').textContent = counts.Hadir;
-      document.getElementById('recap-hadir-pct').textContent = pct(counts.Hadir);
+      document.getElementById('recap-hadir-pct').textContent = pctKelas(counts.Hadir);
       document.getElementById('recap-izin').textContent = counts.Izin;
-      document.getElementById('recap-izin-pct').textContent = pct(counts.Izin);
+      document.getElementById('recap-izin-pct').textContent = pctKelas(counts.Izin);
       document.getElementById('recap-sakit').textContent = counts.Sakit;
-      document.getElementById('recap-sakit-pct').textContent = pct(counts.Sakit);
+      document.getElementById('recap-sakit-pct').textContent = pctKelas(counts.Sakit);
       document.getElementById('recap-alpa').textContent = counts.Alpa;
-      document.getElementById('recap-alpa-pct').textContent = pct(counts.Alpa);
+      document.getElementById('recap-alpa-pct').textContent = pctKelas(counts.Alpa);
       document.getElementById('kpi-hadir').textContent = counts.Hadir;
     }
 
@@ -1024,6 +1022,9 @@
           (resRekap.value.data || []).forEach(rec => {
             STATE.presensiRekapMap[rec.id_santri] = {
               hadir: Number(rec.hadir || 0),
+              izin: Number(rec.izin || 0),
+              sakit: Number(rec.sakit || 0),
+              alpa: Number(rec.alpa || 0),
               total: Number(rec.total_pertemuan || 0)
             };
           });
@@ -1036,6 +1037,7 @@
         const rawStatus = ex.status_hadir || ex.status || 'Hadir';
         const st = statuses.includes(rawStatus) ? rawStatus : 'Hadir';
         const hadInDb = Boolean(ex.status_hadir || ex.status);
+        const catVal = (ex.catatan && ex.catatan !== '-') ? ex.catatan : '';
         const pills = statuses.map(val =>
           `<button type="button" data-val="${val}" onclick="setRowPresensiStatus(this, '${val}')" class="pres-pill ${st === val ? 'is-active' : ''}">${val}</button>`
         ).join('');
@@ -1048,7 +1050,10 @@
               <p class="text-[10px] text-slate-400">${esc(s.kelompok_kelas)} &bull; <span class="font-mono">${esc(s.id_santri)}</span></p>
             </td>
             <td class="px-4 py-3">
-              <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
+                <input type="text" value="${esc(catVal)}" placeholder="Catatan opsional..." class="pres-catatan flex-1 min-w-[130px] max-w-[200px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
+              </div>
             </td>
             <td class="px-4 py-3 text-right">
               <span class="pres-pct-badge inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-extrabold bg-slate-100 text-slate-700 border-slate-200">-</span>
@@ -1067,7 +1072,7 @@
         nama_santri: row.dataset.nama,
         kelompok_kelas: row.dataset.kelas,
         status_hadir: row.dataset.status || 'Hadir',
-        catatan: '-'
+        catatan: row.querySelector('.pres-catatan')?.value.trim() || '-'
       }));
       if (!tgl || !items.length) {
         AlArbaAPI.showToast('Tanggal dan daftar presensi (items) wajib diisi.', 'error');
@@ -1228,7 +1233,7 @@
       }
     }
 
-    /* 5. TUGAS */
+    /* 5. TUGAS (PAYLOAD GANDA AGAR SELALU COCOK DENGAN BACKEND) */
     async function loadTugas() {
       try {
         const res = await AlArbaAPI.call('listTugas', {});
@@ -1238,15 +1243,15 @@
           <div class="p-4 rounded-2xl border ${t.status === 'Selesai' ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-white border-amber-200'} space-y-1.5">
             <div class="flex items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
-                <span class="px-2 py-0.5 rounded-full bg-arba-900 text-white">${esc(t.kategori || 'Tugas')}</span>
+                <span class="px-2 py-0.5 rounded-full bg-arba-900 text-white">${esc(t.tipe_tugas || t.kategori || 'Tugas')}</span>
                 <span class="px-2 py-0.5 rounded-full ${t.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${esc(t.status || 'Aktif')}</span>
                 ${t.prioritas === 'Penting' ? '<span class="text-rose-600">PENTING</span>' : ''}
               </div>
               <button type="button" onclick="hapusTugas('${esc(t.id_tugas)}')" class="text-slate-400 hover:text-rose-600 cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
             </div>
-            <p class="text-xs font-extrabold text-arba-900">${esc(t.judul)}</p>
-            <p class="text-[11px] text-slate-600">${esc(t.detail)}</p>
-            <p class="text-[10px] text-slate-400">Untuk: ${esc(t.nama_santri || t.id_santri)} ${t.deadline ? '• Batas: ' + esc(t.deadline) : ''}</p>
+            <p class="text-xs font-extrabold text-arba-900">${esc(t.judul_tugas || t.judul)}</p>
+            <p class="text-[11px] text-slate-600">${esc(t.deskripsi || t.detail)}</p>
+            <p class="text-[10px] text-slate-400">Untuk: ${esc(t.nama_santri || t.id_santri)} ${(t.tenggat || t.deadline) ? '• Batas: ' + esc(t.tenggat || t.deadline) : ''}</p>
           </div>
         `).join('') : '<p class="text-xs text-slate-400 text-center py-6">Belum ada tugas yang dikirim.</p>';
       } catch (err) {
@@ -1256,22 +1261,38 @@
 
     async function simpanTugas(e) {
       e.preventDefault();
+      const target = document.getElementById('tgs-santri').value;
+      const kategori = document.getElementById('tgs-kategori').value;
+      const prioritas = document.getElementById('tgs-prioritas').value;
+      const judul = document.getElementById('tgs-judul').value.trim();
+      const detail = document.getElementById('tgs-detail').value.trim();
+      const deadline = document.getElementById('tgs-deadline').value;
+
+      if (!target || !judul || !detail) {
+        AlArbaAPI.showToast('Target santri, judul, dan instruksi wajib diisi.', 'error');
+        return;
+      }
+
       const btn = document.getElementById('btn-save-tugas');
       btn.disabled = true;
       try {
         await AlArbaAPI.call('saveTugas', {
-          id_santri: document.getElementById('tgs-santri').value,
-          kategori: document.getElementById('tgs-kategori').value,
-          prioritas: document.getElementById('tgs-prioritas').value,
-          judul: document.getElementById('tgs-judul').value.trim(),
-          detail: document.getElementById('tgs-detail').value.trim(),
-          deadline: document.getElementById('tgs-deadline').value
+          id_santri: target,
+          kategori,
+          tipe_tugas: kategori,
+          prioritas,
+          judul,
+          judul_tugas: judul,
+          detail,
+          deskripsi: detail,
+          deadline,
+          tenggat: deadline
         });
         AlArbaAPI.showToast('Tugas pengingat berhasil dikirim!', 'success');
         e.target.reset();
-        loadTugas();
+        await loadTugas();
       } catch (err) {
-        AlArbaAPI.showToast(err.message, 'error');
+        AlArbaAPI.showToast(err.message || 'Gagal mengirim tugas.', 'error');
       } finally {
         btn.disabled = false;
       }
@@ -1450,23 +1471,38 @@
 
     async function simpanSoal(e) {
       e.preventDefault();
+      const pertanyaan = document.getElementById('soal-pertanyaan').value.trim();
+      const opsiA = document.getElementById('soal-opsi-a').value.trim();
+      const opsiB = document.getElementById('soal-opsi-b').value.trim();
+      const opsiC = document.getElementById('soal-opsi-c').value.trim();
+      const opsiD = document.getElementById('soal-opsi-d').value.trim();
+
+      if (!pertanyaan || !opsiA || !opsiB || !opsiC || !opsiD) {
+        AlArbaAPI.showToast('Pertanyaan dan semua opsi A–D wajib diisi.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-soal');
+      btn.disabled = true;
       try {
         await AlArbaAPI.call('saveBankSoal', {
           id_soal: document.getElementById('soal-id').value,
           kategori: document.getElementById('soal-kategori').value,
           status: document.getElementById('soal-status').value,
-          pertanyaan: document.getElementById('soal-pertanyaan').value.trim(),
-          opsi_a: document.getElementById('soal-opsi-a').value.trim(),
-          opsi_b: document.getElementById('soal-opsi-b').value.trim(),
-          opsi_c: document.getElementById('soal-opsi-c').value.trim(),
-          opsi_d: document.getElementById('soal-opsi-d').value.trim(),
+          pertanyaan,
+          opsi_a: opsiA,
+          opsi_b: opsiB,
+          opsi_c: opsiC,
+          opsi_d: opsiD,
           kunci_jawaban: document.getElementById('soal-kunci').value
         });
         AlArbaAPI.showToast('Soal berhasil disimpan!', 'success');
         closeModal('modal-soal');
-        loadBankSoal();
+        await loadBankSoal();
       } catch (err) {
-        AlArbaAPI.showToast(err.message, 'error');
+        AlArbaAPI.showToast(err.message || 'Gagal menyimpan soal.', 'error');
+      } finally {
+        btn.disabled = false;
       }
     }
 
