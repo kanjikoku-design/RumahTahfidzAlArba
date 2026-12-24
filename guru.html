@@ -863,7 +863,23 @@
       renderPresensiRows();
       renderStarRecap();
     }
-
+async function syncStudentStarsToServer(idSantri) {
+  const s = STATE.santri.find(x => x.id_santri === idSantri);
+  const b = ensureStudentStarBucket(idSantri);
+  try {
+    await AlArbaAPI.call('saveBintangSantri', {
+      id_santri: idSantri,
+      nama_santri: s ? s.nama_lengkap : '',
+      kelompok_kelas: s ? s.kelompok_kelas : (STATE.user?.kelasAmpuan || ''),
+      biru: Number(b.biru || 0),
+      merah: Number(b.merah || 0),
+      pink: Number(b.pink || 0),
+      oren: Number(b.oren || 0),
+      hijau: Number(b.hijau || 0),
+      unggu: Number(b.unggu || b.ungu || 0)
+    });
+  } catch (_) {}
+}
     function reduceStar(idSantri, warna) {
       const bucket = ensureStudentStarBucket(idSantri);
       if ((bucket[warna] || 0) <= 0) return;
