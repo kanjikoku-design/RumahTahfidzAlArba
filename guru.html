@@ -261,10 +261,10 @@
               <select id="star-picker-color" onchange="renderPresensiRows()"
                 class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-extrabold text-arba-900 bg-white">
                 <option value="biru">Bintang Biru</option>
-                <option value="hijau">Bintang Hijau</option>
                 <option value="merah">Bintang Merah</option>
                 <option value="pink">Bintang Pink</option>
                 <option value="oren">Bintang Oren</option>
+                <option value="hijau">Bintang Hijau</option>
                 <option value="unggu">Bintang Ungu</option>
               </select>
               <button type="button" onclick="setSemuaPresensi('Hadir')"
@@ -807,12 +807,12 @@
   <script>
     const STAR_COLORS = ['biru', 'merah', 'pink', 'oren', 'hijau', 'unggu'];
     const STAR_META = {
-      biru:  { label: 'Biru',  cls: 'bg-sky-100 text-sky-800 border-sky-200',         icon: 'text-sky-600' },
-      merah: { label: 'Merah', cls: 'bg-rose-100 text-rose-800 border-rose-200',      icon: 'text-rose-600' },
-      pink:  { label: 'Pink',  cls: 'bg-pink-100 text-pink-800 border-pink-200',      icon: 'text-pink-600' },
-      oren:  { label: 'Oren',  cls: 'bg-orange-100 text-orange-800 border-orange-200',icon: 'text-orange-600' },
-      hijau: { label: 'Hijau', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: 'text-emerald-600' },
-      unggu: { label: 'Ungu',  cls: 'bg-purple-100 text-purple-800 border-purple-200',icon: 'text-purple-600' }
+      biru:  { label: 'Biru',  cls: 'bg-sky-100 text-sky-800 border-sky-200',          icon: 'text-sky-600',     dot: 'bg-sky-500' },
+      merah: { label: 'Merah', cls: 'bg-rose-100 text-rose-800 border-rose-200',       icon: 'text-rose-600',    dot: 'bg-rose-500' },
+      pink:  { label: 'Pink',  cls: 'bg-pink-100 text-pink-800 border-pink-200',       icon: 'text-pink-600',    dot: 'bg-pink-500' },
+      oren:  { label: 'Oren',  cls: 'bg-orange-100 text-orange-800 border-orange-200', icon: 'text-orange-600',  dot: 'bg-orange-500' },
+      hijau: { label: 'Hijau', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: 'text-emerald-600', dot: 'bg-emerald-500' },
+      unggu: { label: 'Ungu',  cls: 'bg-purple-100 text-purple-800 border-purple-200', icon: 'text-purple-600',  dot: 'bg-purple-500' }
     };
 
     const STATE = {
@@ -823,10 +823,11 @@
       rapor: [],
       catatanTemplates: [],
       soal: [],
-      presensiTanggalRows: [],
+      presensiTanggalRows: {},
+      presensiDraft: {},
       presensiRekapMap: {},
-      starLedger: {}, // { [idSantri]: { biru: n, merah: n, ... } }
-      starDailyClaim: {}, // { [tanggal]: { [idSantri]: warna } }
+      starLedger: {},
+      starDailyClaim: {},
       mutMode: 'iqra'
     };
 
@@ -842,7 +843,15 @@
     const todayWIB = () => (typeof AlArbaAPI.todayISO === 'function' ? AlArbaAPI.todayISO() : new Date().toISOString().slice(0, 10));
 
     function normDateISO(val) {
-      const s = String(val || '').trim();
+      if (!val) return '';
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(val);
+      }
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(d);
+      }
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
       const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
       if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
@@ -853,7 +862,7 @@
 
     function starStorageKey() {
       const kelas = (STATE.user && STATE.user.kelasAmpuan) || 'ALL';
-      return `al-arba:star-v38:${kelas}`;
+      return `al-arba:star-v39:${kelas}`;
     }
 
     function loadStarData() {
@@ -883,9 +892,11 @@
       return STATE.starLedger[idSantri];
     }
 
-    function claimDailyStar(idSantri) {
+    function claimDailyStar(idSantri, forcedColor) {
       const tgl = normDateISO(document.getElementById('pres-tanggal')?.value || todayWIB());
-      const warna = document.getElementById('star-picker-color')?.value || 'biru';
+      const warna = STAR_COLORS.includes(forcedColor)
+        ? forcedColor
+        : (document.getElementById('star-picker-color')?.value || 'biru');
       const dayMap = STATE.starDailyClaim[tgl] || {};
       const prevColor = dayMap[idSantri];
       const bucket = ensureStudentStarBucket(idSantri);
@@ -896,9 +907,9 @@
           delete dayMap[idSantri];
           STATE.starDailyClaim[tgl] = dayMap;
           saveStarData();
-          AlArbaAPI.showToast(`Klaim bintang ${warna} hari ini dibatalkan.`, 'info');
+          AlArbaAPI.showToast(`Klaim bintang ${STAR_META[warna].label} hari ini dibatalkan.`, 'info');
         } else {
-          AlArbaAPI.showToast(`Bintang hari ini sudah diklaim (${prevColor}). Maks. +1/hari.`, 'warning');
+          AlArbaAPI.showToast(`Bintang hari ini sudah diklaim (${STAR_META[prevColor].label}). Maks. +1/hari.`, 'warning');
           return;
         }
       } else {
@@ -1111,17 +1122,10 @@
         return;
       }
 
-      const rowMap = {};
-      document.querySelectorAll('.pres-row').forEach(r => {
-        rowMap[r.dataset.id] = {
-          status: r.dataset.status,
-          catatan: r.querySelector('.pres-catatan')?.value
-        };
-      });
-
       tbody.innerHTML = STATE.santri.map((s, idx) => {
-        const ex = STATE.presensiTanggalRows[normId(s.id_santri)] || {};
-        const draft = rowMap[s.id_santri];
+        const sid = normId(s.id_santri);
+        const ex = STATE.presensiTanggalRows[sid] || {};
+        const draft = STATE.presensiDraft[sid];
         const rawStatus = draft ? draft.status : String(ex.status_hadir || ex.status || ex.keterangan || ex.Keterangan || '').trim();
         const matched = statuses.find(x => x.toLowerCase() === rawStatus.toLowerCase());
         const hadInDb = Boolean(ex._fromDb);
@@ -1134,6 +1138,12 @@
           `<button type="button" data-val="${val}" onclick="setRowPresensiStatus(this, '${val}')" class="pres-pill ${st === val ? 'is-active' : ''}">${val}</button>`
         ).join('');
 
+        const colorDots = STAR_COLORS.map(c => {
+          const m = STAR_META[c];
+          const active = (claimedColor || pickerColor) === c;
+          return `<button type="button" onclick="setRowStarColor('${esc(s.id_santri)}', '${c}')" title="Bintang ${m.label}" class="w-4 h-4 rounded-full ${m.dot} ${active ? 'ring-2 ring-offset-1 ring-arba-900 scale-110' : 'opacity-65 hover:opacity-100'} transition cursor-pointer"></button>`;
+        }).join('');
+
         return `
           <tr class="pres-row hover:bg-slate-50/80" data-id="${esc(s.id_santri)}" data-nama="${esc(s.nama_lengkap)}" data-kelas="${esc(s.kelompok_kelas)}" data-status="${st}" data-db-status="${hadInDb ? (matched || 'Hadir') : ''}" data-orig-status="${hadInDb ? (matched || 'Hadir') : ''}" data-orig-catatan="${esc((ex.catatan && ex.catatan !== '-') ? ex.catatan : '-')}" data-had-in-db="${hadInDb ? '1' : '0'}">
             <td class="px-3 sm:px-4 py-3 text-center font-bold text-slate-400">${idx + 1}</td>
@@ -1144,25 +1154,41 @@
             <td class="px-3 sm:px-4 py-3">
               <div class="flex flex-wrap items-center gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
-                <input type="text" value="${esc(catVal)}" placeholder="Catatan opsional..." class="pres-catatan flex-1 min-w-[130px] max-w-[200px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
+                <input type="text" value="${esc(catVal)}" oninput="setRowPresensiCatatan('${esc(s.id_santri)}', this.value)" placeholder="Catatan opsional..." class="pres-catatan flex-1 min-w-[130px] max-w-[200px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-arba-200">
               </div>
             </td>
             <td class="px-3 sm:px-4 py-3 text-right">
               <span class="pres-pct-badge inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-extrabold bg-slate-100 text-slate-700 border-slate-200">-</span>
             </td>
             <td class="px-3 sm:px-4 py-3 text-center whitespace-nowrap">
-              <button type="button" onclick="claimDailyStar('${esc(s.id_santri)}')"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-extrabold transition cursor-pointer ${claimedColor ? meta.cls + ' ring-2 ring-offset-1 ring-slate-300' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}"
-                title="${claimedColor ? 'Sudah diklaim hari ini (klik untuk batal)' : 'Klik untuk beri +1 bintang hari ini'}">
-                <i class="fa-solid fa-star ${meta.icon}"></i>
-                <span>${claimedColor ? 'Terklaim (+1)' : '+1 Bintang'}</span>
-              </button>
+              <div class="inline-flex flex-col items-center gap-1">
+                <button type="button" onclick="claimDailyStar('${esc(s.id_santri)}', '${claimedColor || pickerColor}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-extrabold transition cursor-pointer ${claimedColor ? meta.cls + ' ring-2 ring-offset-1 ring-slate-300' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}"
+                  title="${claimedColor ? 'Sudah diklaim hari ini (klik untuk batal)' : 'Klik untuk beri +1 bintang ' + meta.label}">
+                  <i class="fa-solid fa-star ${meta.icon}"></i>
+                  <span>${claimedColor ? 'Terklaim (+1)' : '+1 ' + meta.label}</span>
+                </button>
+                ${claimedColor ? '' : `<div class="flex items-center gap-1">${colorDots}</div>`}
+              </div>
             </td>
           </tr>
         `;
       }).join('');
 
       updatePresensiRecap();
+    }
+
+    function setRowStarColor(idSantri, warna) {
+      const sel = document.getElementById('star-picker-color');
+      if (sel) sel.value = warna;
+      claimDailyStar(idSantri, warna);
+    }
+
+    function setRowPresensiCatatan(idSantri, val) {
+      const sid = normId(idSantri);
+      const row = document.querySelector(`.pres-row[data-id="${CSS.escape(idSantri)}"]`);
+      const st = row ? row.dataset.status : 'Hadir';
+      STATE.presensiDraft[sid] = { status: st, catatan: val };
     }
 
     function updatePresensiRecap() {
@@ -1222,6 +1248,9 @@
       row.querySelectorAll('.pres-pill').forEach(p => {
         p.classList.toggle('is-active', p.dataset.val === status);
       });
+      const sid = normId(row.dataset.id);
+      const cat = row.querySelector('.pres-catatan')?.value || '';
+      STATE.presensiDraft[sid] = { status, catatan: cat };
       updatePresensiRecap();
     }
 
@@ -1231,12 +1260,16 @@
         row.querySelectorAll('.pres-pill').forEach(p => {
           p.classList.toggle('is-active', p.dataset.val === status);
         });
+        const sid = normId(row.dataset.id);
+        const cat = row.querySelector('.pres-catatan')?.value || '';
+        STATE.presensiDraft[sid] = { status, catatan: cat };
       });
       updatePresensiRecap();
     }
 
     async function loadPresensiTanggal() {
       const tgl = normDateISO(document.getElementById('pres-tanggal').value || todayWIB());
+      STATE.presensiDraft = {};
       const bulan = tgl.slice(0, 7);
       const kelasAmpuan = (STATE.user && STATE.user.kelasAmpuan) ? String(STATE.user.kelasAmpuan).trim() : '';
       const prevRekapBackup = { ...STATE.presensiRekapMap };
@@ -1249,8 +1282,10 @@
 
         const mapTgl = {};
         if (resTgl.status === 'fulfilled') {
-          (resTgl.value.data || []).forEach(r => {
-            if (normDateISO(r.tanggal || r.Tanggal) === tgl) {
+          const rows = Array.isArray(resTgl.value?.data) ? resTgl.value.data : [];
+          rows.forEach(r => {
+            const rTgl = normDateISO(r.tanggal || r.Tanggal);
+            if (!rTgl || rTgl === tgl) {
               const sid = normId(r.id_santri || r.ID_Santri || r.Id || r.id);
               if (sid) mapTgl[sid] = { ...r, _fromDb: true };
             }
@@ -1258,7 +1293,7 @@
         }
         STATE.presensiTanggalRows = mapTgl;
 
-        if (resRekap.status === 'fulfilled' && Array.isArray(resRekap.value.data) && resRekap.value.data.length) {
+        if (resRekap.status === 'fulfilled' && Array.isArray(resRekap.value?.data) && resRekap.value.data.length) {
           const nextRekap = {};
           resRekap.value.data.forEach(rec => {
             const sid = normId(rec.id_santri || rec.ID_Santri || rec.Id);
@@ -1318,7 +1353,6 @@
       try {
         await AlArbaAPI.call('savePresensiBatch', { tanggal: tgl, items: changedItems });
 
-        // Terapkan langsung ke cache lokal agar tidak pernah kembali ke 0 jika rekap server terlambat
         changedItems.forEach(item => {
           const sid = normId(item.id_santri);
           const prevRow = STATE.presensiTanggalRows[sid];
@@ -1346,9 +1380,9 @@
           };
         });
 
+        STATE.presensiDraft = {};
         AlArbaAPI.showToast(`${changedItems.length} perubahan presensi berhasil disimpan!`, 'success');
         renderPresensiRows();
-        await loadPresensiTanggal();
       } catch (err) {
         AlArbaAPI.showToast(err.message || 'Gagal menyimpan presensi.', 'error');
       } finally {
