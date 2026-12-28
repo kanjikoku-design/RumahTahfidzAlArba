@@ -1,0 +1,43 @@
+{
+  "name": "Rumah Tahfidz Al Arba",
+  "short_name": "Al Arba",
+  "description": "Portal Akademik, Buku Mutaba'ah Digital, Rapor A4, dan Arena Kuis Rumah Tahfidz Al Arba Bandung.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e304b",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./assets/img/logo_lembaga.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/img/logo_lembaga.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Portal Wali Santri",
+      "short_name": "Wali",
+      "url": "./walisantri.html"
+    },
+    {
+      "name": "Portal Guru",
+      "short_name": "Guru",
+      "url": "./guru.html"
+    },
+    {
+      "name": "Arena Kuis Al-Qur'an",
+      "short_name": "Kuis",
+      "url": "./kuis.html"
+    }
+  ]
+}
