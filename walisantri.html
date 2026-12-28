@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Wali Santri — Rumah Tahfidz Al Arba</title>
+  <meta name="description" content="Portal resmi Wali & Santri Rumah Tahfidz Al Arba untuk memantau progres hafalan, kurva mutaba'ah, presensi, bintang apresiasi, infaq, dan rapor semester A4.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,7 +74,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Pembungkus Logo Seragam Anti-Terpotong */
+    /* Pembungkus Logo Proporsional Anti-Terpotong */
     .brand-logo-box {
       background-color: #ffffff;
       border: 1px solid #cddced;
@@ -90,10 +91,11 @@
       display: block;
     }
 
+    /* Sistem Tab */
     .tab-pane { display: none; }
-    .tab-pane.active { display: block; animation: fadeIn 0.22s ease-out; }
+    .tab-pane.active { display: block; animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
+      from { opacity: 0; transform: translateY(4px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
@@ -113,15 +115,18 @@
       color: var(--arba-navy);
     }
 
+    /* Interaksi Titik Kurva SVG */
     .curve-node {
       cursor: pointer;
-      transition: r 0.18s ease, stroke-width 0.18s ease;
+      transition: r 0.16s ease, stroke-width 0.16s ease;
     }
-    .curve-node:hover {
+    .curve-node:hover,
+    .curve-node:focus {
       stroke-width: 3px;
+      outline: none;
     }
 
-    /* Gaya Cetak Rapor A4 Bersih & Tidak Terpotong */
+    /* Gaya Cetak Rapor A4 Bersih & Anti-Terpotong */
     @page {
       size: A4 portrait;
       margin: 10mm;
@@ -135,6 +140,11 @@
       .no-print {
         display: none !important;
       }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
       .tab-pane {
         display: none !important;
       }
@@ -146,7 +156,6 @@
         border: none !important;
         padding: 0 !important;
         margin: 0 !important;
-        max-width: 100% !important;
         border-radius: 0 !important;
       }
     }
@@ -182,7 +191,7 @@
           class="w-9 h-9 sm:w-auto sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
           <i class="fa-solid fa-key text-arba-600"></i><span class="hidden sm:inline">Sandi</span>
         </button>
-        <button type="button" onclick="AlArbaAPI.logout()" title="Keluar Portal" aria-label="Keluar Portal"
+        <button type="button" onclick="handleLogoutPortal()" title="Keluar Portal" aria-label="Keluar Portal"
           class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition">
           <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span>
         </button>
@@ -195,8 +204,8 @@
   <!-- ===================================================================== -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
 
-    <!-- BANNER PROFIL EKSEKUTIF + CINCIN PROGRES % JUZ + 4 KPI (ALA REFERENSI) -->
-    <section class="no-print relative overflow-hidden bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg border border-white/10 space-y-5">
+    <!-- BANNER PROFIL EKSEKUTIF + CINCIN KETUNTASAN JUZ (%) + 3 KPI -->
+    <section aria-label="Ringkasan Profil Santri" class="no-print relative overflow-hidden bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg border border-white/10 space-y-5">
       <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl"></div>
       <div class="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-arba-dust/15 blur-3xl"></div>
 
@@ -216,7 +225,7 @@
             </div>
             <h1 id="profil-nama" class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">Memuat data santri...</h1>
             <p class="text-[11px] sm:text-xs text-arba-200 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-              <span><i class="fa-regular fa-id-card mr-1 text-arba-300"></i>NIS: <strong id="profil-nis" class="font-mono text-white">-</strong></span>
+              <span><i class="fa-regular fa-id-card mr-1 text-arba-300"></i>ID/NIS: <strong id="profil-nis" class="font-mono text-white">-</strong></span>
               <span><i class="fa-solid fa-book-open mr-1 text-amber-300"></i>Capaian: <strong id="profil-capaian" class="text-white">-</strong></span>
             </p>
           </div>
@@ -227,7 +236,7 @@
           <div class="flex items-center justify-between sm:justify-start gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-3.5 py-2.5">
             <!-- Cincin Progres SVG (% Menuntaskan Juz Berjalan) -->
             <div class="relative w-14 h-14 shrink-0 flex items-center justify-center" title="Persentase ketuntasan Juz / Jenjang yang sedang diproses">
-              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
                 <circle cx="28" cy="28" r="23" stroke="rgba(255,255,255,0.14)" stroke-width="4.5" fill="none" />
                 <circle
                   id="hero-juz-ring"
@@ -238,7 +247,7 @@
                   stroke-dasharray="144.51"
                   stroke-dashoffset="144.51"
                   fill="none"
-                  style="transition: stroke-dashoffset 0.7s ease;"
+                  style="transition: stroke-dashoffset 0.65s ease;"
                 />
                 <defs>
                   <linearGradient id="heroRingGrad" x1="0" y1="0" x2="1" y2="1">
@@ -249,21 +258,21 @@
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
                 <span id="hero-juz-pct" class="text-xs font-extrabold text-white">0%</span>
-                <span id="hero-juz-label" class="text-[8px] font-bold text-arba-200 mt-0.5 truncate max-w-[42px]">Juz 30</span>
+                <span id="hero-juz-label" class="text-[8px] font-bold text-arba-200 mt-0.5 truncate max-w-[44px]">Juz 30</span>
               </div>
             </div>
 
             <!-- 3 Chip KPI Utama -->
             <div class="grid grid-cols-3 gap-2 text-center flex-1 sm:flex-initial">
-              <div class="rounded-xl bg-black/25 border border-white/10 px-2.5 py-2 min-w-[66px]">
+              <div class="rounded-xl bg-black/25 border border-white/10 px-2.5 py-2 min-w-[66px]" title="Jumlah setoran terbaru yang tercatat">
                 <strong id="kpi-setoran" class="block text-sm font-extrabold text-white leading-none">0x</strong>
                 <span class="block text-[9px] font-semibold text-arba-200 mt-1">Setoran</span>
               </div>
-              <div class="rounded-xl bg-black/25 border border-white/10 px-2.5 py-2 min-w-[66px]">
+              <div class="rounded-xl bg-black/25 border border-white/10 px-2.5 py-2 min-w-[66px]" title="Persentase hadir dari riwayat presensi terbaru">
                 <strong id="kpi-hadir-pct" class="block text-sm font-extrabold text-emerald-300 leading-none">0%</strong>
                 <span class="block text-[9px] font-semibold text-arba-200 mt-1">Hadir</span>
               </div>
-              <div class="rounded-xl bg-black/25 border border-white/10 px-2.5 py-2 min-w-[66px]">
+              <div class="rounded-xl bg-black/25 border border-white/10 px-2.5 py-2 min-w-[66px]" title="Nilai akhir rapor terbaru atau estimasi berjalan">
                 <strong id="kpi-rapor-akhir" class="block text-sm font-extrabold text-amber-300 leading-none">-</strong>
                 <span class="block text-[9px] font-semibold text-arba-200 mt-1">Rapor</span>
               </div>
@@ -272,16 +281,16 @@
 
           <div class="flex items-center gap-2">
             <!-- Khusus Admin yang sedang pratinjau portal wali -->
-            <select id="admin-preview-santri" onchange="handleAdminSwitchSantri()" aria-label="Pilih Santri Pratinjau" class="hidden flex-1 sm:flex-initial px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold">
+            <select id="admin-preview-santri" onchange="handleAdminSwitchSantri()" aria-label="Pilih Santri Pratinjau" class="hidden flex-1 sm:flex-initial max-w-[220px] px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold">
             </select>
-            <button type="button" onclick="refreshAllData()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition shrink-0">
-              <i class="fa-solid fa-rotate-right text-amber-300"></i><span>Segarkan</span>
+            <button id="btn-refresh-portal" type="button" onclick="refreshAllData()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition shrink-0">
+              <i id="icon-refresh-portal" class="fa-solid fa-rotate-right text-amber-300"></i><span>Segarkan</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Status Bar Ringkas Infaq & Bintang -->
+      <!-- Status Bar Ringkas Infaq, Presensi & Total Bintang -->
       <div class="relative z-10 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px]">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <span class="inline-flex items-center gap-1.5 text-arba-100">
@@ -291,7 +300,7 @@
           </span>
           <span class="inline-flex items-center gap-1.5 text-arba-100">
             <i class="fa-solid fa-clipboard-check text-emerald-300"></i>
-            Rekap presensi: <strong id="kpi-hadir-badge" class="text-white">0 sesi</strong>
+            Presensi terbaru: <strong id="kpi-hadir-badge" class="text-white">0 sesi</strong>
           </span>
         </div>
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 font-extrabold">
@@ -363,30 +372,30 @@
                 <span id="beranda-juz-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">0% Tuntas</span>
               </div>
               <p id="beranda-juz-desc" class="text-xs text-slate-500 leading-relaxed">
-                Menghitung estimasi ketuntasan juz/jenjang berdasarkan catatan mutaba'ah dan capaian terakhir santri.
+                Menghitung status ketuntasan juz/jenjang yang sedang diproses berdasarkan catatan mutaba'ah dan capaian terakhir santri.
               </p>
             </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <span id="beranda-juz-next" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-800 text-[11px] font-extrabold">
+            <span id="beranda-juz-next" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold">
               <i class="fa-solid fa-flag-checkered mr-1 text-amber-600"></i>Target berikutnya: -
             </span>
           </div>
         </div>
 
         <div class="mt-4 space-y-2">
-          <div class="flex items-center justify-between text-[11px] font-bold">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold flex-wrap">
             <span id="beranda-juz-current" class="text-arba-900">Posisi terakhir: -</span>
             <span id="beranda-juz-fraction" class="text-slate-500">0 / 0 bagian</span>
           </div>
-          <div class="w-full h-3 rounded-full bg-slate-100 border border-slate-200/70 overflow-hidden p-0.5">
+          <div class="w-full h-3 rounded-full bg-slate-100 border border-slate-200 overflow-hidden p-0.5">
             <div id="beranda-juz-bar" class="h-full rounded-full bg-gradient-to-r from-arba-900 via-arba-dust to-emerald-500 transition-all duration-700" style="width: 0%"></div>
           </div>
         </div>
       </div>
 
-      <!-- BARIS B: BENTO 2 KOLOM UTAMA (PERSIS REFERENSI TABLET) -->
+      <!-- BARIS B: BENTO 2 KOLOM UTAMA (SESUAI REFERENSI TABLET) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
         <!-- KIRI (7 KOLOM): PERKEMBANGAN SANTRI (KURVA + MUTABA'AH TERBARU + BINTANG) -->
@@ -395,7 +404,7 @@
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <h2 class="text-base font-extrabold text-arba-900">Perkembangan Santri</h2>
-                <p class="text-[11px] text-slate-500">Kurva tren kelancaran setoran &amp; catatan mutaba'ah terakhir.</p>
+                <p class="text-[11px] text-slate-500">Kurva tren kelancaran setoran &amp; capaian mutaba'ah terakhir.</p>
               </div>
               <span id="beranda-curve-trend-badge" class="px-2.5 py-1 rounded-full bg-arba-50 border border-arba-200 text-arba-700 text-[10px] font-extrabold">
                 Tren Setoran
@@ -403,27 +412,28 @@
             </div>
 
             <!-- KURVA TREN CAPAIAN SANTRI (SVG AREA CHART INTERAKTIF) -->
-            <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between gap-2 text-[11px]">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] flex-wrap">
                 <span class="font-extrabold text-arba-900"><i class="fa-solid fa-chart-area text-arba-600 mr-1.5"></i>Kurva Capaian Mutaba'ah</span>
                 <span id="curve-avg-score" class="text-slate-500 font-bold">Rata-rata: -</span>
               </div>
 
-              <div id="beranda-curve-wrap" class="w-full overflow-hidden">
-                <svg id="beranda-curve-svg" viewBox="0 0 420 130" class="w-full h-32 sm:h-36 overflow-visible" aria-label="Kurva tren perkembangan setoran santri">
-                  <!-- Diisi dinamis oleh renderBerandaCurve() -->
+              <div class="w-full overflow-hidden">
+                <svg id="beranda-curve-svg" viewBox="0 0 420 132" class="w-full h-32 sm:h-36 overflow-visible" role="img" aria-label="Kurva tren perkembangan setoran santri">
+                  <rect x="10" y="16" width="400" height="92" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-dasharray="5 5" />
+                  <text x="210" y="66" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Memuat kurva capaian santri...</text>
                 </svg>
               </div>
 
-              <!-- Readout Titik Kurva Terpilih (Sentuh/Klik Titik) -->
-              <div id="curve-point-detail" class="rounded-xl bg-white border border-slate-200/80 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px]">
+              <!-- Readout Titik Kurva Terpilih -->
+              <div id="curve-point-detail" class="rounded-xl bg-white border border-slate-200 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px]">
                 <span class="text-slate-500">Ketuk titik pada kurva untuk melihat detail setoran.</span>
                 <span class="font-extrabold text-arba-900">-</span>
               </div>
             </div>
 
             <!-- CAPAIAN TERAKHIR PADA MUTABA'AH -->
-            <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 space-y-2">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mutaba'ah Terbaru</span>
                 <div class="flex items-center gap-1.5">
@@ -432,11 +442,11 @@
                 </div>
               </div>
               <div class="flex items-baseline justify-between gap-2 flex-wrap">
-                <h3 id="beranda-mut-capaian" class="text-sm sm:text-base font-extrabold text-arba-900">Belum ada catatan mutaba'ah</h3>
+                <h3 id="beranda-mut-capaian" class="text-sm sm:text-base font-extrabold text-arba-900">Memuat catatan mutaba'ah...</h3>
                 <span id="beranda-mut-jenis" class="px-2 py-0.5 rounded-lg bg-arba-100 text-arba-800 text-[10px] font-extrabold">-</span>
               </div>
               <p id="beranda-mut-catatan" class="text-xs text-slate-600 leading-relaxed">
-                Catatan ustaz/ustazah setelah setoran terbaru akan langsung muncul di sini.
+                Catatan ustaz/ustazah setelah setoran terbaru akan otomatis tampil di sini.
               </p>
               <div class="pt-1 flex justify-end">
                 <button type="button" onclick="switchTab('mutabaah')" class="text-[11px] font-extrabold text-arba-700 hover:text-arba-900 inline-flex items-center gap-1 cursor-pointer">
@@ -448,7 +458,7 @@
           </div>
 
           <!-- RINGKASAN BINTANG APRESIASI 6 WARNA -->
-          <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-2.5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-extrabold text-arba-900">Bintang Apresiasi</span>
@@ -518,18 +528,18 @@
               </div>
             </div>
 
-            <!-- Catatan Singkat Guru di Rapor / Pembelajaran -->
-            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+            <!-- Catatan Evaluasi Terakhir -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Catatan Evaluasi Terakhir</p>
               <p id="beranda-lap-catatan" class="text-xs text-slate-600 leading-relaxed">
-                Laporan nilai semester yang sudah diterbitkan Admin akan tampil lengkap beserta predikat akhirnya.
+                Laporan nilai semester yang sudah diterbitkan Pengelola akan tampil lengkap beserta predikat akhirnya.
               </p>
             </div>
           </div>
 
           <!-- Ringkasan Nilai Akhir + CTA Cetak Rapor A4 -->
           <div class="space-y-3 pt-2 border-t border-slate-100">
-            <div class="rounded-2xl bg-amber-50/90 border border-amber-200/90 px-4 py-3 flex items-center justify-between">
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-center justify-between">
               <span class="text-xs font-bold text-slate-700">Nilai Akhir</span>
               <strong id="beranda-lap-akhir" class="text-sm font-extrabold text-arba-900">-</strong>
             </div>
@@ -582,7 +592,7 @@
         </a>
       </div>
 
-      <!-- PANEL DETAIL 6 WARNA BINTANG APRESIASI -->
+      <!-- BARIS D: PANEL DETAIL 6 WARNA BINTANG APRESIASI -->
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -595,6 +605,7 @@
       </div>
     </section>
 
+    <!-- === BATAS TAHAP 1: LANJUT TEMPEL TAHAP 2 DI BAWAH BARIS INI === -->
     <!-- =================================================================== -->
     <!-- TAB 2: MUTABA'AH HAFALAN                                            -->
     <!-- =================================================================== -->
@@ -603,15 +614,16 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-arba-900">Riwayat Mutaba'ah Hafalan</h2>
-            <p class="text-xs text-slate-500">Catatan setoran Iqra', Tahsin, Ziyadah, Muraja'ah, Pematerian, dan Tasmi'.</p>
+            <p class="text-xs text-slate-500">Catatan setoran Iqra', Tahsin, Ziyadah, Muraja'ah, Pematerian, dan Tasmi' dari pengajar.</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="filter-mut-jenis" class="sr-only">Filter Jenis Pembelajaran</label>
-            <select id="filter-mut-jenis" onchange="renderMutabaah()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-arba-900">
+            <select id="filter-mut-jenis" onchange="renderMutabaah()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-arba-900">
               <option value="">Semua Jenis</option>
               <option value="Ziyadah">Ziyadah</option>
               <option value="Murajaah">Muraja'ah</option>
               <option value="Tahsin">Tahsin</option>
+              <option value="Iqra">Iqra'</option>
               <option value="Pematerian">Pematerian</option>
               <option value="Tasmi">Tasmi'</option>
             </select>
@@ -632,12 +644,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-arba-900">Rekap &amp; Riwayat Presensi</h2>
-            <p class="text-xs text-slate-500">Pantau kehadiran harian ananda beserta catatan dari pengajar.</p>
+            <p class="text-xs text-slate-500">Pantau kehadiran harian ananda beserta catatan pengajar per pertemuan.</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="filter-pres-bulan" class="sr-only">Filter Bulan Presensi</label>
             <input id="filter-pres-bulan" type="month" onchange="loadPresensiWali()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-arba-900 bg-white">
-            <button type="button" onclick="clearPresensiMonthFilter()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">
+            <button type="button" onclick="clearPresensiMonthFilter()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer transition">
               Semua
             </button>
           </div>
@@ -697,7 +709,7 @@
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
         <div>
           <h2 class="text-base font-extrabold text-arba-900">Verifikasi Infaq Bulanan</h2>
-          <p class="text-xs text-slate-500">Status pembayaran infaq pendidikan yang diverifikasi Bendahara / Admin.</p>
+          <p class="text-xs text-slate-500">Status pembayaran infaq pendidikan yang diverifikasi oleh Bendahara / Admin Ma'had.</p>
         </div>
 
         <div class="rounded-2xl bg-arba-50 border border-arba-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -708,7 +720,7 @@
             <p id="infaq-rekening-text" class="text-xs sm:text-sm font-extrabold text-arba-900">BSI 719 717 8315 a.n. Eko Budi Aji Pangestu</p>
             <p class="text-[11px] text-slate-500">Nominal standar: <strong id="infaq-nominal-default" class="text-arba-800">Rp 70.000 / bulan</strong></p>
           </div>
-          <button type="button" onclick="salinRekening()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+          <button type="button" onclick="salinRekening()" class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">
             <i class="fa-regular fa-copy text-amber-300"></i><span>Salin Rekening</span>
           </button>
         </div>
@@ -742,10 +754,11 @@
           <p class="text-xs text-slate-500">Pilih periode rapor yang telah berstatus Terbit untuk melihat dan mencetak PDF.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <label for="rapor-selector" class="sr-only">Pilih Periode Rapor</label>
           <select id="rapor-selector" onchange="renderSelectedRapor()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-arba-900">
             <option value="">Belum ada rapor terbit</option>
           </select>
-          <button id="btn-print-rapor" type="button" onclick="window.print()" disabled class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 disabled:opacity-40 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
+          <button id="btn-print-rapor" type="button" onclick="window.print()" disabled class="px-4 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 disabled:opacity-40 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-print text-amber-300"></i><span>Cetak / PDF A4</span>
           </button>
         </div>
@@ -774,7 +787,7 @@
             </div>
           </div>
 
-          <!-- Identitas Rapor -->
+          <!-- Identitas Santri & Target Semester -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs">
             <p><span class="text-slate-500 inline-block w-28">Nama Santri</span>: <strong id="r-nama" class="text-arba-900">-</strong></p>
             <p><span class="text-slate-500 inline-block w-28">Semester</span>: <strong id="r-semester" class="text-arba-900">-</strong></p>
@@ -782,6 +795,8 @@
             <p><span class="text-slate-500 inline-block w-28">Tahun Pelajaran</span>: <strong id="r-tahun" class="text-arba-900">-</strong></p>
             <p><span class="text-slate-500 inline-block w-28">Kelompok Kelas</span>: <strong id="r-kelas" class="text-arba-900">-</strong></p>
             <p><span class="text-slate-500 inline-block w-28">Wali Kelas</span>: <strong id="r-walikelas" class="text-arba-900">-</strong></p>
+            <p><span class="text-slate-500 inline-block w-28">Target Semester</span>: <strong id="r-target" class="text-arba-900">-</strong></p>
+            <p><span class="text-slate-500 inline-block w-28">Pencapaian Real</span>: <strong id="r-pencapaian-real" class="text-emerald-700">-</strong></p>
           </div>
 
           <!-- A. Mutu Sikap & Kualitas Bacaan -->
@@ -814,10 +829,10 @@
               <table class="w-full text-xs text-left">
                 <thead class="bg-arba-50 text-arba-900 font-extrabold border-b border-slate-200">
                   <tr>
-                    <th class="px-3.5 py-2.5">Bidang Penilaian</th>
-                    <th class="px-3.5 py-2.5">Capaian / Materi</th>
-                    <th class="px-3.5 py-2.5 text-center">Nilai</th>
-                    <th class="px-3.5 py-2.5">Catatan</th>
+                    <th scope="col" class="px-3.5 py-2.5">Bidang Penilaian</th>
+                    <th scope="col" class="px-3.5 py-2.5">Capaian / Materi</th>
+                    <th scope="col" class="px-3.5 py-2.5 text-center">Nilai</th>
+                    <th scope="col" class="px-3.5 py-2.5">Catatan</th>
                   </tr>
                 </thead>
                 <tbody id="r-nilai-tbody" class="divide-y divide-slate-100"></tbody>
@@ -830,9 +845,18 @@
             <div class="rounded-2xl border border-slate-200 p-4 space-y-2">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-arba-900">C. Ketidakhadiran</h4>
               <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="p-2 rounded-xl bg-sky-50 border border-sky-200"><span class="block text-[10px] text-sky-700 font-bold">Sakit</span><strong id="r-sakit" class="text-sm text-sky-800">0</strong></div>
-                <div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><span class="block text-[10px] text-amber-700 font-bold">Izin</span><strong id="r-izin" class="text-sm text-amber-800">0</strong></div>
-                <div class="p-2 rounded-xl bg-rose-50 border border-rose-200"><span class="block text-[10px] text-rose-700 font-bold">Alpa</span><strong id="r-alpa" class="text-sm text-rose-800">0</strong></div>
+                <div class="p-2 rounded-xl bg-sky-50 border border-sky-200">
+                  <span class="block text-[10px] text-sky-700 font-bold">Sakit</span>
+                  <strong id="r-sakit" class="text-sm text-sky-800">0</strong>
+                </div>
+                <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
+                  <span class="block text-[10px] text-amber-700 font-bold">Izin</span>
+                  <strong id="r-izin" class="text-sm text-amber-800">0</strong>
+                </div>
+                <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
+                  <span class="block text-[10px] text-rose-700 font-bold">Alpa</span>
+                  <strong id="r-alpa" class="text-sm text-rose-800">0</strong>
+                </div>
               </div>
             </div>
 
@@ -891,7 +915,12 @@
       </div>
 
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-        <h3 class="text-base font-extrabold text-arba-900">Pengumuman Resmi Ma'had</h3>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-arba-900">Pengumuman Resmi Ma'had</h3>
+          <button type="button" onclick="loadPengumuman()" class="text-xs font-extrabold text-arba-600 hover:text-arba-900 cursor-pointer">
+            <i class="fa-solid fa-rotate-right mr-1"></i>Segarkan
+          </button>
+        </div>
         <div id="pengumuman-list" class="space-y-3">
           <p class="text-xs text-slate-400 text-center py-6">Memuat pengumuman...</p>
         </div>
@@ -908,11 +937,13 @@
             <h2 class="text-base font-extrabold text-arba-900">Papan Peringkat Kuis Santri</h2>
             <p class="text-xs text-slate-500">Rekor skor terbaik santri Al Arba lintas permainan interaktif.</p>
           </div>
-          <select id="rank-filter-game" onchange="loadLeaderboard()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-arba-900">
+          <label for="rank-filter-game" class="sr-only">Filter Jenis Permainan</label>
+          <select id="rank-filter-game" onchange="loadLeaderboard()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-arba-900">
             <option value="">Semua Permainan</option>
-            <option value="SUSUN_MUSHAF">Kuis Susun Mushaf</option>
             <option value="MURAJAAH">Kuis Muraja'ah</option>
+            <option value="SUSUN_MUSHAF">Kuis Susun Mushaf</option>
             <option value="KUIS_TAJWID">Kuis Tajwid &amp; Doa</option>
+            <option value="TEBAK_MUFRODAT">Tebak Arti &amp; Mufrodat</option>
           </select>
         </div>
 
@@ -924,7 +955,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- 3. BOTTOM NAVIGATION BAR MOBILE (5 AKSES UTAMA NYAMAN DI JEMPOL)      -->
+  <!-- 3. BOTTOM NAVIGATION BAR MOBILE (5 MENU UTAMA NYAMAN DI JEMPOL)       -->
   <!-- ===================================================================== -->
   <nav aria-label="Navigasi Bawah Mobile" class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 px-2 py-1.5 shadow-lg">
     <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto text-center">
@@ -954,11 +985,11 @@
   <!-- ===================================================================== -->
   <!-- 4. MODAL KONFIRMASI SELESAI TUGAS & UBAH SANDI                        -->
   <!-- ===================================================================== -->
-  <div id="modal-tugas-selesai" role="dialog" aria-modal="true" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="modal-tugas-selesai" role="dialog" aria-modal="true" aria-labelledby="modal-tugas-title" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-arba-900 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="text-sm font-extrabold">Konfirmasi Penyelesaian Tugas</h3>
-        <button type="button" onclick="closeModal('modal-tugas-selesai')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <h3 id="modal-tugas-title" class="text-sm font-extrabold">Konfirmasi Penyelesaian Tugas</h3>
+        <button type="button" onclick="closeModal('modal-tugas-selesai')" aria-label="Tutup Modal Tugas" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="submitSelesaikanTugas(event)" class="p-5 space-y-4">
         <input type="hidden" id="modal-tugas-id">
@@ -971,7 +1002,7 @@
           <textarea id="modal-tugas-catatan" rows="2" placeholder="Contoh: Alhamdulillah sudah muraja'ah bersama di rumah." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-arba-600"></textarea>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-tugas-selesai')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">Batal</button>
+          <button type="button" onclick="closeModal('modal-tugas-selesai')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Batal</button>
           <button id="btn-submit-tugas" type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-circle-check"></i><span>Tandai Selesai</span>
           </button>
@@ -980,35 +1011,36 @@
     </div>
   </div>
 
-  <div id="modal-password" role="dialog" aria-modal="true" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="modal-password" role="dialog" aria-modal="true" aria-labelledby="modal-password-title" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-arba-900 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="text-sm font-extrabold">Ubah Kata Sandi Akun</h3>
-        <button type="button" onclick="closeModal('modal-password')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <h3 id="modal-password-title" class="text-sm font-extrabold">Ubah Kata Sandi Akun</h3>
+        <button type="button" onclick="closeModal('modal-password')" aria-label="Tutup Modal Sandi" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleChangePassword(event)" class="p-5 space-y-3.5">
         <div class="space-y-1">
           <label for="pass-old" class="block text-xs font-extrabold text-arba-900">Kata Sandi Lama</label>
-          <input id="pass-old" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+          <input id="pass-old" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
         </div>
         <div class="space-y-1">
-          <label for="pass-new" class="block text-xs font-extrabold text-arba-900">Kata Sandi Baru</label>
-          <input id="pass-new" type="password" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+          <label for="pass-new" class="block text-xs font-extrabold text-arba-900">Kata Sandi Baru (Min. 6 karakter)</label>
+          <input id="pass-new" type="password" required minlength="6" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
         </div>
         <div class="space-y-1">
           <label for="pass-confirm" class="block text-xs font-extrabold text-arba-900">Ulangi Kata Sandi Baru</label>
-          <input id="pass-confirm" type="password" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+          <input id="pass-confirm" type="password" required minlength="6" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('modal-password')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">Batal</button>
+          <button type="button" onclick="closeModal('modal-password')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Batal</button>
           <button id="btn-save-pass" type="submit" class="px-5 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold cursor-pointer">Simpan Sandi</button>
         </div>
       </form>
     </div>
   </div>
 
-   <!-- ===================================================================== -->
-  <!-- 5. ENGINE API TERPUSAT & JAVASCRIPT PORTAL WALI SANTRI (v4.2 FIXED)   -->
+  <!-- === BATAS TAHAP 2: LANJUT TEMPEL TAHAP 3 (JAVASCRIPT v4.3 VERIFIED) DI BAWAH BARIS INI === -->
+  <!-- ===================================================================== -->
+  <!-- 5. ENGINE API TERPUSAT & JAVASCRIPT PORTAL WALI SANTRI (v4.3 VERIFIED)-->
   <!-- ===================================================================== -->
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
@@ -1047,6 +1079,7 @@
         { key: 'ungu',  label: 'Teladan',    bg: 'bg-violet-50 border-violet-200',   iconBg: 'bg-violet-100 text-violet-600',   text: 'text-violet-700' }
       ];
 
+      // Urutan standar hafalan dari surat pendek ke panjang per Juz
       const JUZ_SURAH_MAP = {
         30: [
           "An-Nas", "Al-Falaq", "Al-Ikhlas", "Al-Lahab", "An-Nasr", "Al-Kafirun",
@@ -1054,7 +1087,7 @@
           "At-Takatsur", "Al-Qari'ah", "Al-Adiyat", "Az-Zalzalah", "Al-Bayyinah",
           "Al-Qadr", "Al-Alaq", "At-Tin", "Al-Insyirah", "Ad-Duha", "Al-Lail",
           "Asy-Syams", "Al-Balad", "Al-Fajr", "Al-Ghasyiyah", "Al-A'la", "At-Tariq",
-          "Al-Buruj", "Al-Insyiqaq", "Al-Mutaffifin", "Al-Infitar", "At-Takwir",
+          "Al-Buruj", "Al-Insyiqaq", "Al-Mutaffifin", "Al-Infitar", "Al-Takwir",
           "Abasa", "An-Nazi'at", "An-Naba'"
         ],
         29: [
@@ -1071,7 +1104,7 @@
       };
 
       /* ------------------------------------------------------------------- */
-      /* B. UTILITAS AMAN (UNWRAP, ESCAPE, FORMAT, TOAST, MODAL)             */
+      /* B. UTILITAS AMAN (UNWRAP, ESCAPE, FORMATTER, TOAST, MODAL)          */
       /* ------------------------------------------------------------------- */
       function esc(str) {
         if (window.AlArbaAPI && typeof AlArbaAPI.escapeHtml === 'function') {
@@ -1113,10 +1146,20 @@
         return [];
       }
 
+      function ensureNewestFirst(list) {
+        if (!Array.isArray(list) || list.length < 2) return list || [];
+        const firstT = Date.parse(pickField(list[0], ['tanggal', 'Tanggal', 'tgl', 'created_at'], ''));
+        const lastT = Date.parse(pickField(list[list.length - 1], ['tanggal', 'Tanggal', 'tgl', 'created_at'], ''));
+        if (!Number.isNaN(firstT) && !Number.isNaN(lastT) && firstT < lastT) {
+          return list.slice().reverse();
+        }
+        return list;
+      }
+
       function fmtDate(val) {
         if (!val) return '-';
         if (window.AlArbaAPI && typeof AlArbaAPI.formatTanggal === 'function') {
-          return AlArbaAPI.formatTanggal(val);
+          return AlArbaAPI.formatTanggal(String(val));
         }
         const d = new Date(val);
         if (Number.isNaN(d.getTime())) return String(val);
@@ -1125,9 +1168,9 @@
 
       function fmtShortDate(val) {
         if (!val) return '-';
-        const d = new Date(val);
+        const s = String(val).trim();
+        const d = new Date(s.includes('T') ? s : (s + 'T00:00:00+07:00'));
         if (Number.isNaN(d.getTime())) {
-          const s = String(val).trim();
           return s.length > 10 ? s.slice(5, 10) : s;
         }
         return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
@@ -1172,7 +1215,7 @@
           return AlArbaAPI.resolveDriveImage(u);
         }
         const m = u.match(/\/d\/([a-zA-Z0-9_-]{10,})/) || u.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
-        return (m && m[1]) ? ('https://lh3.googleusercontent.com/d/' + m[1] + '=w1200') : u;
+        return (m && m[1]) ? ('https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200') : u;
       }
 
       window.openModal = function (id) {
@@ -1191,6 +1234,19 @@
         }
       };
 
+      window.handleLogoutPortal = function () {
+        if (window.AlArbaAPI && typeof AlArbaAPI.logout === 'function') {
+          AlArbaAPI.logout();
+          return;
+        }
+        try {
+          sessionStorage.clear();
+          localStorage.removeItem('alarba_token');
+          localStorage.removeItem('alarba_user');
+        } catch (_) {}
+        window.location.replace('index.html');
+      };
+
       /* ------------------------------------------------------------------- */
       /* C. NAVIGASI 7 TAB (DESKTOP + MOBILE BOTTOM BAR)                     */
       /* ------------------------------------------------------------------- */
@@ -1205,8 +1261,8 @@
           btn.classList.toggle('active', btn.dataset.mobTab === tabId);
         });
 
-        if (tabId === 'rank') loadLeaderboard();
-        if (tabId === 'info') loadPengumuman();
+        if (tabId === 'rank') window.loadLeaderboard();
+        if (tabId === 'info') window.loadPengumuman();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
 
@@ -1223,7 +1279,7 @@
       /* ------------------------------------------------------------------- */
       function normalizeMutabaahItem(m) {
         const tanggal = pickField(m, ['tanggal', 'Tanggal', 'tgl', 'created_at'], '');
-        const jenis = pickField(m, ['jenis_pembelajaran', 'Jenis_Pembelajaran', 'jenis_setoran', 'Jenis_Setoran', 'jenis', 'Jenis', 'kategori'], "Mutaba'ah");
+        const jenis = pickField(m, ['jenis_setoran', 'Jenis_Setoran', 'jenis_pembelajaran', 'Jenis_Pembelajaran', 'jenis', 'Jenis', 'kategori'], "Mutaba'ah");
         const surah = pickField(m, ['surah', 'Surah', 'surat_jilid', 'Surat_Jilid', 'materi', 'Materi'], '');
         const ayat = pickField(m, ['ayat', 'Ayat', 'ayat_halaman', 'Ayat_Halaman', 'halaman'], '');
         const juz = pickField(m, ['juz', 'Juz', 'juz_level'], '');
@@ -1238,12 +1294,11 @@
 
       function normalizePresensiItem(r) {
         const tanggal = pickField(r, ['tanggal', 'Tanggal'], '');
-        // Di sheet Presensi global, status hadir bisa tersimpan di Status_Hadir atau Keterangan
         const status = pickField(r, ['status_hadir', 'Status_Hadir', 'status', 'Status', 'keterangan', 'Keterangan'], 'Hadir');
-        const rawKet = pickField(r, ['catatan', 'Catatan'], '');
-        const fallbackKet = pickField(r, ['keterangan', 'Keterangan'], '');
-        const isKetStatus = /^(hadir|izin|sakit|alpa)$/i.test(String(fallbackKet).trim());
-        const catatan = rawKet || (!isKetStatus ? fallbackKet : '') || '-';
+        const rawCat = pickField(r, ['catatan', 'Catatan'], '');
+        const rawKet = pickField(r, ['keterangan', 'Keterangan'], '');
+        const isKetStatus = /^(hadir|izin|sakit|alpa)$/i.test(String(rawKet).trim());
+        const catatan = rawCat || (!isKetStatus ? rawKet : '') || '-';
         const pengajar = pickField(r, ['input_oleh', 'Input_Oleh', 'diinput_oleh', 'Diinput_Oleh', 'pengajar', 'Pengajar'], '-');
 
         return { tanggal, status, catatan, pengajar };
@@ -1265,7 +1320,7 @@
         ).trim();
         const kelasStr = String(pickField(santri, ['kelompok_kelas', 'Kelompok_Kelas'], '')).toLowerCase();
 
-        // 1. Deteksi Program Iqra' (Jilid 1 - 6)
+        // 1. Deteksi Program Iqra' (Jilid 1 - 6, estimasi 32 halaman per jilid)
         const iqraCombined = [rawCapaian, mutList[0] ? (mutList[0].capaian + ' ' + mutList[0].surah + ' ' + mutList[0].ayat) : ''].join(' ');
         const iqraMatch = iqraCombined.match(/iqr[ao]'?\s*(?:jilid\s*)?(\d)/i);
         if (iqraMatch || (kelasStr.includes('iqra') && !/juz\s*\d/i.test(iqraCombined))) {
@@ -1386,7 +1441,9 @@
       function mapNilaiToScore(rawNilai) {
         const str = String(rawNilai || '').trim();
         const num = Number(str.replace(/[^0-9.]/g, ''));
-        if (!Number.isNaN(num) && num > 0 && num <= 100) return Math.round(num);
+        if (str !== '' && !Number.isNaN(num) && num > 0 && num <= 100 && /\d/.test(str)) {
+          return Math.round(num);
+        }
 
         const low = str.toLowerCase();
         if (low.includes('mumtaz') || low.includes('sangat lancar') || low.includes('sangat baik') || low === 'a') return 95;
@@ -1452,7 +1509,7 @@
 
         const padL = 32, padR = 16, padT = 16, padB = 26;
         const W = 420 - padL - padR;
-        const H = 130 - padT - padB;
+        const H = 132 - padT - padB;
         const minY = 45, maxY = 100;
 
         const coords = points.map(function (p, i) {
@@ -1490,17 +1547,19 @@
         const labelStep = Math.max(1, Math.ceil(coords.length / 5));
         const xLabels = coords.map(function (c, i) {
           if (i !== 0 && i !== coords.length - 1 && i % labelStep !== 0) return '';
-          return '<text x="' + c.x + '" y="122" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">' + esc(c.data.tanggal) + '</text>';
+          return '<text x="' + c.x + '" y="124" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">' + esc(c.data.tanggal) + '</text>';
         }).join('');
 
         const nodes = coords.map(function (c, i) {
           const isLast = i === coords.length - 1;
           return (
-            '<circle class="curve-node" data-curve-idx="' + i + '" cx="' + c.x + '" cy="' + c.y + '" ' +
-            'r="' + (isLast ? '5.2' : '4') + '" ' +
+            '<circle class="curve-node" tabindex="0" role="button" aria-label="Setoran ' + esc(c.data.tanggal) + ': ' + esc(c.data.capaian) + '" ' +
+            'data-curve-idx="' + i + '" cx="' + c.x + '" cy="' + c.y + '" ' +
+            'r="' + (isLast ? '5.4' : '4') + '" ' +
             'fill="' + (isLast ? '#d4a843' : '#ffffff') + '" ' +
             'stroke="#1e304b" stroke-width="2" ' +
-            'onclick="selectCurvePoint(' + i + ')" />'
+            'onclick="selectCurvePoint(' + i + ')" ' +
+            'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();selectCurvePoint(' + i + ');}" />'
           );
         }).join('');
 
@@ -1587,7 +1646,7 @@
           setText('beranda-mut-catatan', 'Catatan setoran terbaru dari ustaz/ustazah akan otomatis tampil di sini.');
         }
 
-        // 2. Laporan Pembelajaran Terakhir (membaca seluruh alias kolom Nilai_Rapor v3.2.3)
+        // 2. Laporan Pembelajaran Terakhir (33 kolom Nilai_Rapor Kode.gs v3.2.3)
         const publishedRapor = getPublishedRaporList();
         const latestRapor = publishedRapor[0] || null;
 
@@ -1645,7 +1704,7 @@
         if (pres.length) {
           const lastP = pres[0];
           setText('beranda-quick-presensi', lastP.status + ' (' + fmtDate(lastP.tanggal) + ')');
-          setText('beranda-quick-presensi-sub', 'Total ' + pres.length + ' catatan presensi tersimpan');
+          setText('beranda-quick-presensi-sub', 'Menampilkan ' + pres.length + ' catatan presensi terbaru');
         } else {
           setText('beranda-quick-presensi', 'Belum ada data');
           setText('beranda-quick-presensi-sub', 'Ketuk untuk lihat riwayat presensi');
@@ -1655,7 +1714,7 @@
         if (infaq.length) {
           const lastI = infaq[0];
           const stInf = pickField(lastI, ['status_pembayaran', 'Status_Pembayaran', 'status', 'Status'], 'Tercatat');
-          const perInf = pickField(lastI, ['bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '-');
+          const perInf = pickField(lastI, ['bulan_tagihan', 'Bulan_Tagihan', 'bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '-');
           const nomInf = pickField(lastI, ['nominal_infaq', 'Nominal_Infaq', 'nominal', 'Nominal'], 0);
           setText('beranda-quick-infaq', stInf + ' • ' + perInf);
           setText('beranda-quick-infaq-sub', fmtRp(nomInf));
@@ -1695,7 +1754,7 @@
           } else {
             const arr = extractArray(res);
             const found = arr.find(function (r) {
-              return String(pickField(r, ['id_santri', 'ID_Santri'], '')).trim() === String(santriId).trim();
+              return String(pickField(r, ['id_santri', 'ID_Santri'], '')).trim().toLowerCase() === String(santriId).trim().toLowerCase();
             });
             if (found) loaded = normalizeStarData(found);
           }
@@ -1704,9 +1763,12 @@
         if (!loaded) {
           STATE.starsSource = 'local';
           try {
-            const rawLocal = JSON.parse(localStorage.getItem('alarba_bintang_santri_v1') || '{}');
-            if (rawLocal && rawLocal[santriId]) {
-              loaded = normalizeStarData(rawLocal[santriId]);
+            const perKey = localStorage.getItem('al-arba:star-v40:' + santriId);
+            if (perKey) {
+              loaded = normalizeStarData(JSON.parse(perKey));
+            } else {
+              const rawMap = JSON.parse(localStorage.getItem('alarba_bintang_santri_v1') || '{}');
+              if (rawMap && rawMap[santriId]) loaded = normalizeStarData(rawMap[santriId]);
             }
           } catch (_) {}
         }
@@ -1765,7 +1827,7 @@
       }
 
       /* ------------------------------------------------------------------- */
-      /* H. RENDER PROFIL, TUGAS, MUTABA'AH, PRESENSI, INFAQ, RAPOR          */
+      /* H. RENDER PROFIL, TUGAS, MUTABA'AH, PRESENSI, INFAQ, RAPOR A4       */
       /* ------------------------------------------------------------------- */
       function renderProfilAndKPI() {
         const s = STATE.detail.santri || {};
@@ -1817,7 +1879,7 @@
           : new Date().toISOString().slice(0, 7);
         setText('kpi-infaq-bulan', curMonth);
         const curInf = (STATE.detail.infaq || []).find(function (r) {
-          return String(pickField(r, ['bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '')).includes(curMonth);
+          return String(pickField(r, ['bulan_tagihan', 'Bulan_Tagihan', 'bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '')).includes(curMonth);
         });
         setText('kpi-infaq-status', curInf ? pickField(curInf, ['status_pembayaran', 'Status_Pembayaran', 'status', 'Status'], 'Lunas') : 'Belum Tercatat');
       }
@@ -1864,7 +1926,7 @@
                 (desc ? '<p class="text-xs text-slate-600 leading-relaxed">' + esc(desc) + '</p>' : '') +
                 '<p class="text-[10px] text-slate-400">Dari: ' + esc(pembuat) + '</p>' +
               '</div>' +
-              '<button type="button" onclick="openConfirmTugas(\'' + esc(id) + '\')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">' +
+              '<button type="button" onclick="openConfirmTugas(\'' + esc(id) + '\')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">' +
                 '<i class="fa-solid fa-circle-check"></i><span>Tandai Selesai</span>' +
               '</button>' +
             '</article>'
@@ -1926,7 +1988,7 @@
         const filterJenis = ((document.getElementById('filter-mut-jenis') || {}).value || '').toLowerCase();
         const list = (STATE.detail.mutabaah || []).map(normalizeMutabaahItem).filter(function (item) {
           if (!filterJenis) return true;
-          return normText(item.jenis).includes(normText(filterJenis));
+          return normText(item.jenis).includes(normText(filterJenis)) || normText(item.capaian).includes(normText(filterJenis));
         });
 
         if (!list.length) {
@@ -1942,7 +2004,7 @@
               ? 'bg-sky-100 text-sky-700'
               : 'bg-amber-100 text-amber-800';
           return (
-            '<article class="rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 space-y-2 transition">' +
+            '<article class="rounded-2xl border border-slate-200 bg-slate-50 hover:bg-white p-4 space-y-2 transition">' +
               '<div class="flex items-center justify-between gap-2 flex-wrap">' +
                 '<div class="flex items-center gap-2">' +
                   '<span class="px-2.5 py-0.5 rounded-full bg-arba-900 text-white text-[10px] font-extrabold">' + esc(m.jenis) + '</span>' +
@@ -2025,9 +2087,11 @@
           return;
         }
         try {
-          const res = await AlArbaAPI.call('getPresensi', { id_santri: STATE.activeSantriId, bulan: bulan }, { method: 'GET', auth: true, redirectOnAuthFail: false });
+          const res = await AlArbaAPI.call('getPresensi', { id_santri: STATE.activeSantriId, bulan: bulan }, {
+            method: 'GET', auth: true, redirectOnAuthFail: false
+          });
           const rows = extractArray(res);
-          renderPresensiTable(rows);
+          renderPresensiTable(ensureNewestFirst(rows));
         } catch (_) {
           const filtered = (STATE.detail.presensi || []).filter(function (r) {
             return String(pickField(r, ['tanggal', 'Tanggal'], '')).startsWith(bulan);
@@ -2053,13 +2117,13 @@
         }
 
         tbody.innerHTML = list.map(function (r) {
-          const periode = pickField(r, ['bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '-');
+          const periode = pickField(r, ['bulan_tagihan', 'Bulan_Tagihan', 'bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '-');
           const nominal = pickField(r, ['nominal_infaq', 'Nominal_Infaq', 'nominal', 'Nominal'], 0);
           const st = pickField(r, ['status_pembayaran', 'Status_Pembayaran', 'status', 'Status'], 'Lunas');
           const lunas = String(st).toLowerCase().includes('lunas');
-          const metode = pickField(r, ['metode_pembayaran', 'Metode_Pembayaran', 'metode', 'Metode'], 'Transfer');
+          const metode = pickField(r, ['metode_bayar', 'Metode_Bayar', 'metode_pembayaran', 'Metode_Pembayaran', 'metode', 'Metode'], 'Transfer');
           const tgl = fmtDate(pickField(r, ['tanggal_bayar', 'Tanggal_Bayar', 'tanggal', 'Tanggal'], ''));
-          const ket = pickField(r, ['keterangan', 'Keterangan'], '-');
+          const ket = pickField(r, ['catatan', 'Catatan', 'keterangan', 'Keterangan'], '-');
           return (
             '<tr class="hover:bg-slate-50">' +
               '<td class="px-4 py-3 font-extrabold text-arba-900 whitespace-nowrap">' + esc(periode) + '</td>' +
@@ -2131,6 +2195,8 @@
         setText('r-semester', pickField(r, ['semester', 'Semester'], '-'));
         setText('r-tahun', pickField(r, ['tahun_pelajaran', 'Tahun_Pelajaran'], '-'));
         setText('r-walikelas', pickField(r, ['wali_kelas', 'Wali_Kelas', 'nama_guru'], '-'));
+        setText('r-target', pickField(r, ['target_capaian', 'Target_Capaian'], '-'));
+        setText('r-pencapaian-real', pickField(r, ['pencapaian_real', 'Pencapaian_Real'], '-'));
 
         setText('r-adab', pickField(r, ['adab_mutu', 'Adab_Mutu', 'mutu_adab', 'Mutu_Adab'], '-'));
         setText('r-murajaah-mutu', pickField(r, ['murajaah_mutu', 'Murajaah_Mutu', 'mutu_murajaah', 'Mutu_Murajaah'], '-'));
@@ -2207,11 +2273,23 @@
       /* ------------------------------------------------------------------- */
       /* I. PENGUMUMAN, LEADERBOARD & UBAH KATA SANDI                        */
       /* ------------------------------------------------------------------- */
-      async function loadPengumuman() {
+      window.loadPengumuman = async function () {
         const wrap = document.getElementById('pengumuman-list');
         if (!wrap) return;
+        wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Memuat pengumuman...</p>';
+
         try {
-          const res = await AlArbaAPI.call('listPengumuman', {}, { method: 'GET', auth: false, redirectOnAuthFail: false });
+          let res;
+          try {
+            res = await AlArbaAPI.call('listPengumumanPublic', {}, {
+              method: 'GET', auth: false, redirectOnAuthFail: false
+            });
+          } catch (_) {
+            res = await AlArbaAPI.call('listPengumuman', {}, {
+              method: 'GET', auth: true, redirectOnAuthFail: false
+            });
+          }
+
           const rows = extractArray(res);
           if (!rows.length) {
             wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada pengumuman terbaru.</p>';
@@ -2224,14 +2302,14 @@
                   '<h4 class="text-xs sm:text-sm font-extrabold text-arba-900">' + esc(pickField(p, ['judul', 'Judul'], "Informasi Ma'had")) + '</h4>' +
                   '<span class="text-[10px] font-bold text-slate-500 shrink-0">' + esc(fmtDate(pickField(p, ['tanggal', 'Tanggal'], ''))) + '</span>' +
                 '</div>' +
-                '<p class="text-xs text-slate-600 leading-relaxed">' + esc(pickField(p, ['isi', 'Isi', 'konten'], '')) + '</p>' +
+                '<p class="text-xs text-slate-600 leading-relaxed">' + esc(pickField(p, ['isi', 'Isi', 'konten', 'Konten'], '')) + '</p>' +
               '</article>'
             );
           }).join('');
         } catch (err) {
           wrap.innerHTML = '<p class="text-xs text-rose-600 text-center py-4">Gagal memuat pengumuman: ' + esc(err.message) + '</p>';
         }
-      }
+      };
 
       window.loadLeaderboard = async function () {
         const wrap = document.getElementById('leaderboard-list');
@@ -2250,10 +2328,10 @@
           }
           const myName = normText(pickField(STATE.detail.santri, ['nama_lengkap', 'Nama_Lengkap'], ''));
           wrap.innerHTML = rows.map(function (r, i) {
-            const nama = pickField(r, ['nama_santri', 'Nama_Santri', 'nama', 'Nama'], 'Santri');
-            const kelas = pickField(r, ['kelompok_kelas', 'Kelompok_Kelas', 'kelas', 'Kelas'], 'Santri');
-            const game = pickField(r, ['kode_game', 'Kode_Game'], 'Kuis');
-            const skor = Number(pickField(r, ['skor', 'Skor', 'skor_akhir', 'Skor_Akhir', 'score'], 0));
+            const nama = pickField(r, ['nama_pemain', 'Nama_Pemain', 'nama_santri', 'Nama_Santri', 'nama', 'Nama'], 'Santri');
+            const kelas = pickField(r, ['kelas', 'Kelas', 'kelompok_kelas', 'Kelompok_Kelas'], 'Santri');
+            const game = pickField(r, ['kode_game', 'Kode_Game', 'jenis_game', 'Jenis_Game'], 'Kuis');
+            const skor = Number(pickField(r, ['skor_akhir', 'Skor_Akhir', 'skor', 'Skor', 'score'], 0));
             const isMe = myName && normText(nama) === myName;
             const medal = i === 0 ? 'bg-amber-400 text-arba-950' : (i === 1 ? 'bg-slate-300 text-arba-950' : (i === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'));
             return (
@@ -2281,6 +2359,10 @@
         const confirmPass = (document.getElementById('pass-confirm') || {}).value || '';
         const btn = document.getElementById('btn-save-pass');
 
+        if (newPass.length < 6) {
+          toast('Kata sandi baru minimal 6 karakter.', 'error');
+          return;
+        }
         if (newPass !== confirmPass) {
           toast('Konfirmasi kata sandi baru tidak cocok.', 'error');
           return;
@@ -2290,7 +2372,12 @@
           btn.textContent = 'Menyimpan...';
         }
         try {
-          await AlArbaAPI.call('changePassword', { old_password: oldPass, new_password: newPass }, { method: 'POST', auth: true });
+          await AlArbaAPI.call('changePassword', {
+            old_password: oldPass,
+            new_password: newPass,
+            password_lama: oldPass,
+            password_baru: newPass
+          }, { method: 'POST', auth: true });
           event.target.reset();
           window.closeModal('modal-password');
           toast('Kata sandi berhasil diperbarui!', 'success');
@@ -2307,31 +2394,36 @@
       /* ------------------------------------------------------------------- */
       /* J. ORKESTRASI LOAD DATA (PENGATURAN, LOGO CMS, DETAIL SANTRI)       */
       /* ------------------------------------------------------------------- */
-      async function loadPublicMeta() {
+      function applyPublicSettings(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        STATE.publicSettings = Object.assign({}, STATE.publicSettings, cfg);
+
+        const namaLembaga = pickField(cfg, ['NAMA_LEMBAGA', 'nama_lembaga'], '');
+        const alamat = pickField(cfg, ['ALAMAT', 'alamat'], '');
+        const rek = pickField(cfg, ['REKENING_INFAQ', 'rekening_infaq'], '');
+        const nom = pickField(cfg, ['NOMINAL_INFAQ_DEFAULT', 'nominal_infaq_default'], '');
+        const mudir = pickField(cfg, ['MUDIR_NAMA', 'mudir_nama'], '');
+        const niy = pickField(cfg, ['MUDIR_NIY', 'mudir_niy'], '');
+
+        if (namaLembaga) {
+          setText('hdr-lembaga-name', namaLembaga);
+          setText('rapor-kop-nama', String(namaLembaga).toUpperCase());
+        }
+        if (alamat) setText('rapor-kop-alamat', alamat);
+        if (rek) setText('infaq-rekening-text', rek);
+        if (nom) setText('infaq-nominal-default', fmtRp(nom) + ' / bulan');
+        if (mudir) setText('r-ttd-mudir', mudir);
+        if (niy) setText('r-ttd-niy', 'NIY. ' + niy);
+      }
+
+      async function loadPublicMeta(initialSettings) {
+        if (initialSettings) applyPublicSettings(initialSettings);
+
         try {
           const res = await AlArbaAPI.call('getPublicSettings', {}, { method: 'GET', auth: false, redirectOnAuthFail: false });
-          const cfg = (res && res.data) ? res.data : (res || {});
-          STATE.publicSettings = cfg;
-
-          const namaLembaga = pickField(cfg, ['NAMA_LEMBAGA', 'nama_lembaga'], '');
-          const alamat = pickField(cfg, ['ALAMAT', 'alamat'], '');
-          const rek = pickField(cfg, ['REKENING_INFAQ', 'rekening_infaq'], '');
-          const nom = pickField(cfg, ['NOMINAL_INFAQ_DEFAULT', 'nominal_infaq_default'], '');
-          const mudir = pickField(cfg, ['MUDIR_NAMA', 'mudir_nama'], '');
-          const niy = pickField(cfg, ['MUDIR_NIY', 'mudir_niy'], '');
-
-          if (namaLembaga) {
-            setText('hdr-lembaga-name', namaLembaga);
-            setText('rapor-kop-nama', String(namaLembaga).toUpperCase());
-          }
-          if (alamat) setText('rapor-kop-alamat', alamat);
-          if (rek) setText('infaq-rekening-text', rek);
-          if (nom) setText('infaq-nominal-default', fmtRp(nom) + ' / bulan');
-          if (mudir) setText('r-ttd-mudir', mudir);
-          if (niy) setText('r-ttd-niy', 'NIY. ' + niy);
+          applyPublicSettings((res && res.data) ? res.data : res);
         } catch (_) {}
 
-        // Sinkronisasi logo resmi bila diperbarui lewat CMS Admin
         try {
           const mediaRes = await AlArbaAPI.call('getHomepageMedia', {}, { method: 'GET', auth: false, redirectOnAuthFail: false });
           const raw = (mediaRes && (mediaRes.media || mediaRes.data)) || {};
@@ -2366,16 +2458,24 @@
         STATE.activeSantriId = String(santriId).trim();
 
         try {
-          const res = await AlArbaAPI.call('getDetailSantri', { id_santri: STATE.activeSantriId }, { method: 'GET', auth: true });
+          const res = await AlArbaAPI.call('getSantriDetail', { id_santri: STATE.activeSantriId }, {
+            method: 'GET', auth: true
+          });
           const d = (res && res.data) ? res.data : (res || {});
 
+          const rawMut = extractArray(d.mutabaah_terbaru || d.mutabaah || d.riwayat_mutabaah);
+          const rawPres = extractArray(d.riwayat_presensi || d.presensi);
+          const rawInf = extractArray(d.riwayat_infaq || d.infaq);
+          const rawRap = extractArray(d.rapor || d.daftar_rapor || d.nilai_rapor || d.riwayat_rapor);
+          const rawTgs = extractArray(d.tugas_aktif || d.tugas || d.daftar_tugas);
+
           STATE.detail = {
-            santri: d.santri || null,
-            mutabaah: extractArray(d.mutabaah),
-            presensi: extractArray(d.presensi),
-            infaq: extractArray(d.infaq),
-            rapor: extractArray(d.rapor),
-            tugas_aktif: extractArray(d.tugas_aktif || d.tugas)
+            santri: d.santri || d.profil || null,
+            mutabaah: ensureNewestFirst(rawMut),
+            presensi: ensureNewestFirst(rawPres),
+            infaq: rawInf,
+            rapor: rawRap,
+            tugas_aktif: rawTgs
           };
 
           renderProfilAndKPI();
@@ -2386,14 +2486,16 @@
           renderInfaqTable();
           renderRaporList();
 
-          if (d.bintang && typeof d.bintang === 'object') {
-            STATE.stars = normalizeStarData(d.bintang);
+          const srvBintang = d.bintang || d.bintang_santri;
+          if (srvBintang && typeof srvBintang === 'object') {
+            STATE.stars = normalizeStarData(srvBintang);
             STATE.starsSource = 'server';
             renderBintangUI();
           } else {
             await loadBintangSantri(STATE.activeSantriId);
           }
         } catch (err) {
+          setText('profil-nama', 'Gagal memuat data santri');
           toast(err.message || 'Gagal memuat data santri.', 'error');
         }
       }
@@ -2405,9 +2507,17 @@
 
       window.refreshAllData = async function () {
         if (!STATE.activeSantriId) return;
-        toast('Menyegarkan data terbaru...', 'info');
-        await loadSantriDetail(STATE.activeSantriId);
-        toast('Data portal berhasil disegarkan.', 'success');
+        const btn = document.getElementById('btn-refresh-portal');
+        const icon = document.getElementById('icon-refresh-portal');
+        if (btn) btn.disabled = true;
+        if (icon) icon.classList.add('fa-spin');
+        try {
+          await loadSantriDetail(STATE.activeSantriId);
+          toast('Data portal berhasil disegarkan.', 'success');
+        } finally {
+          if (btn) btn.disabled = false;
+          if (icon) icon.classList.remove('fa-spin');
+        }
       };
 
       function initModalGuards() {
@@ -2429,27 +2539,17 @@
       async function bootstrap() {
         initModalGuards();
 
-        // Tambahkan opsi filter Game 4 (Tebak Mufrodat) jika belum ada
-        const gameSel = document.getElementById('rank-filter-game');
-        if (gameSel && !gameSel.querySelector('option[value="TEBAK_MUFRODAT"]')) {
-          const opt = document.createElement('option');
-          opt.value = 'TEBAK_MUFRODAT';
-          opt.textContent = 'Tebak Arti & Mufrodat';
-          gameSel.appendChild(opt);
-        }
-
         if (!window.AlArbaAPI || typeof AlArbaAPI.requireAuth !== 'function') {
           alert('File assets/js/api.js belum termuat.');
           return;
         }
 
-        // FIX UTAMA: wajib await karena AlArbaAPI.requireAuth() bersifat async
         const authRes = await AlArbaAPI.requireAuth(['Wali/Santri', 'Admin']);
         if (!authRes) return;
         const user = (authRes && authRes.user) ? authRes.user : authRes;
         STATE.user = user;
 
-        await loadPublicMeta();
+        await loadPublicMeta(authRes && authRes.pengaturan ? authRes.pengaturan : null);
 
         const role = String(pickField(user, ['peran', 'Peran', 'role', 'Role'], '')).toLowerCase();
         if (role.includes('admin')) {
