@@ -1,5 +1,5 @@
 /**
- * assets/js/pwa.js — Instalasi Aplikasi HP (PWA) Rumah Tahfidz Al Arba
+ * assets/js/pwa.js — Instalasi Aplikasi HP (PWA) Rumah Tahfidz Al Arba (v1.1)
  */
 (function (global) {
   'use strict';
@@ -75,6 +75,12 @@
       actionHtml;
 
     document.body.appendChild(wrap);
+
+    // Jika pemutar murottal sedang terbuka, sembunyikan sementara banner PWA agar tidak bertumpuk
+    const murBar = document.getElementById('alarba-murottal-bar');
+    if (murBar && !murBar.classList.contains('hidden')) {
+      wrap.classList.add('hidden');
+    }
 
     const closeBtn = document.getElementById('alarba-pwa-close-btn');
     if (closeBtn) {
