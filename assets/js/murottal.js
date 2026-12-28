@@ -1,6 +1,6 @@
 /**
  * assets/js/murottal.js — Pemutar Audio Murottal Per-Ayat (EveryAyah CDN)
- * Rumah Tahfidz Al Arba — Mendukung 114 Surat, 2 Qari, dan Mode Ulang
+ * Rumah Tahfidz Al Arba — v1.1 Audited (114 Surat, 2 Qari, Mode Ulang & Anti-False-Match)
  */
 (function (global) {
   'use strict';
@@ -17,6 +17,9 @@
       folder: 'Alafasy_128kbps'
     }
   };
+
+  // Kata 3 huruf yang butuh penanda eksplisit (QS/Surat/Juz/Ayat) agar tidak salah cocok pada materi umum
+  const SHORT_SAFE_IGNORE = new Set(['nas', 'tin', 'fil', 'qaf', 'sad', 'rad', 'nur', 'rum', 'asr', 'hud', 'nuh']);
 
   // [nomorSurat, namaTampil, jumlahAyat, daftarAliasTambahan]
   const SURAH_DB = [
@@ -178,13 +181,20 @@
     const text = String(rawText || '').trim();
     if (!text) return null;
 
-    // Abaikan catatan murni Iqra' tanpa nama surat
     const cleaned = cleanSpacing(text);
+    const hasExplicitQuranTag = /\b(qs|surat|surah|juz|ayat)\b/i.test(cleaned);
+
+    // Abaikan catatan murni Iqra' / Pematerian jika tidak mencantumkan penanda QS/Surat
+    if (/\b(iqra|iqro|pematerian)\b/i.test(cleaned) && !hasExplicitQuranTag) {
+      return null;
+    }
+
     let matched = null;
     let matchEndIdx = 0;
 
     for (let i = 0; i < ALIAS_INDEX.length; i++) {
       const item = ALIAS_INDEX[i];
+      if (SHORT_SAFE_IGNORE.has(item.alias) && !hasExplicitQuranTag) continue;
       const m = item.regex.exec(cleaned);
       if (m) {
         matched = item;
@@ -198,7 +208,8 @@
     let startAyah = 1;
     let endAyah = matched.totalAyah <= 20 ? matched.totalAyah : 10;
 
-    const rangeMatch = tail.match(/^(?:ayat\s*)?(\d{1,3})\s*(?:sd|s\s*d|sampai|hingga|to)?\s*(\d{1,3})?/i);
+    // Cegah angka pengulangan seperti "3x" atau "3 kali" terbaca sebagai nomor ayat
+    const rangeMatch = tail.match(/^(?:ayat\s*)?(\d{1,3})(?!\s*(?:x|kali)\b)\b(?:\s*(?:sd|s\s*d|sampai|hingga|to)?\s*(\d{1,3})(?!\s*(?:x|kali)\b)\b)?/i);
     if (rangeMatch) {
       const a1 = Number(rangeMatch[1]);
       const a2 = rangeMatch[2] ? Number(rangeMatch[2]) : a1;
@@ -248,7 +259,7 @@
 
     const bar = document.createElement('div');
     bar.id = 'alarba-murottal-bar';
-    bar.className = 'no-print hidden fixed bottom-20 lg:bottom-5 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg z-40 rounded-2xl bg-[#121f33] text-white border border-white/15 shadow-2xl px-4 py-3 space-y-2.5';
+    bar.className = 'no-print hidden fixed bottom-20 lg:bottom-5 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg z-[45] rounded-2xl bg-[#121f33] text-white border border-white/15 shadow-2xl px-4 py-3 space-y-2.5';
     bar.innerHTML =
       '<div class="flex items-center justify-between gap-3">' +
         '<div class="min-w-0">' +
@@ -302,6 +313,7 @@
     const bar = document.getElementById('alarba-murottal-bar');
     if (!bar || !PLAYER.ref) return;
     bar.classList.remove('hidden');
+    document.getElementById('alarba-pwa-banner')?.classList.add('hidden');
 
     const titleEl = document.getElementById('mur-title');
     const statusEl = document.getElementById('mur-status');
@@ -379,6 +391,7 @@
     PLAYER.ref = null;
     const bar = document.getElementById('alarba-murottal-bar');
     if (bar) bar.classList.add('hidden');
+    document.getElementById('alarba-pwa-banner')?.classList.remove('hidden');
   }
 
   PLAYER.audio.addEventListener('ended', function () {
@@ -403,7 +416,6 @@
 
   PLAYER.audio.addEventListener('error', function () {
     if (!PLAYER.ref) return;
-    // Fallback otomatis ke Mishary Alafasy jika file Muallim gagal muat
     if (!PLAYER.fallbackTried && PLAYER.qari !== 'alafasy') {
       PLAYER.fallbackTried = true;
       PLAYER.audio.src = buildAudioUrl('alafasy', PLAYER.ref.surah, PLAYER.currentAyah);
