@@ -214,7 +214,7 @@
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button type="button" onclick="openKartuSantriModal()" title="Buka Kartu Santri Digital & QR Presensi" aria-label="Kartu Santri Digital"
           class="px-2.5 sm:px-3 py-2 rounded-xl bg-arba-50 hover:bg-arba-100 border border-arba-200 text-arba-900 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
-          <i class="fa-solid fa-qrcode text-arba-700"></i><span class="hidden xs:inline sm:inline">Kartu QR</span>
+          <i class="fa-solid fa-qrcode text-arba-700"></i><span class="hidden sm:inline">Kartu QR</span>
         </button>
         <a href="kuis.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-extrabold transition">
           <i class="fa-solid fa-gamepad text-amber-600"></i><span>Kuis</span>
@@ -647,7 +647,6 @@
       </div>
     </section>
 
-    <!-- === BATAS TAHAP 1 (v4.4): LANJUT TEMPEL TAHAP 2 DI BAWAH BARIS INI === -->
     <!-- =================================================================== -->
     <!-- TAB 2: MUTABA'AH HAFALAN                                            -->
     <!-- =================================================================== -->
@@ -1143,9 +1142,9 @@
     </div>
   </div>
 
-  <!-- === BATAS TAHAP 2 (v4.4): LANJUT TEMPEL TAHAP 3 (JAVASCRIPT v4.4 VERIFIED) DI BAWAH BARIS INI === -->
+  <!-- === BATAS PAKET 2A: LANJUT TEMPEL PAKET 2B (JAVASCRIPT v4.4.1 AUDITED) DI BAWAH BARIS INI === -->
   <!-- ===================================================================== -->
-  <!-- 5. ENGINE API, PWA, AUDIO MUROTTAL & JAVASCRIPT PORTAL WALI (v4.4)    -->
+  <!-- 5. ENGINE API, PWA, AUDIO MUROTTAL & JAVASCRIPT PORTAL WALI (v4.4.1)  -->
   <!-- ===================================================================== -->
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
@@ -1194,7 +1193,7 @@
           "At-Takatsur", "Al-Qari'ah", "Al-Adiyat", "Az-Zalzalah", "Al-Bayyinah",
           "Al-Qadr", "Al-Alaq", "At-Tin", "Al-Insyirah", "Ad-Duha", "Al-Lail",
           "Asy-Syams", "Al-Balad", "Al-Fajr", "Al-Ghasyiyah", "Al-A'la", "At-Tariq",
-          "Al-Buruj", "Al-Insyiqaq", "Al-Mutaffifin", "Al-Infitar", "Al-Takwir",
+          "Al-Buruj", "Al-Insyiqaq", "Al-Mutaffifin", "Al-Infitar", "At-Takwir",
           "Abasa", "An-Nazi'at", "An-Naba'"
         ],
         29: [
@@ -1336,6 +1335,9 @@
       window.closeModal = function (id) {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
+        if (id === 'modal-kartu-santri') {
+          document.body.classList.remove('print-kartu-mode');
+        }
         if (!document.querySelector('[role="dialog"]:not(.hidden)')) {
           document.body.style.overflow = '';
         }
@@ -1358,7 +1360,7 @@
       };
 
       /* ------------------------------------------------------------------- */
-      /* B2. AUDIO MUROTTAL & KARTU SANTRI DIGITAL QR (v4.4)                 */
+      /* B2. AUDIO MUROTTAL & KARTU SANTRI DIGITAL QR (v4.4.1 AUDITED)       */
       /* ------------------------------------------------------------------- */
       function getMurottalRef(rawText) {
         if (!window.AlArbaMurottal || typeof AlArbaMurottal.parseReference !== 'function') return null;
@@ -1419,6 +1421,7 @@
         window.openModal('modal-kartu-santri');
       };
 
+      // Aman untuk iOS Safari, Android Chrome, dan Desktop (tanpa setTimeout prematur)
       window.printKartuSantri = function () {
         document.body.classList.add('print-kartu-mode');
         const cleanup = function () {
@@ -1426,8 +1429,17 @@
           window.removeEventListener('afterprint', cleanup);
         };
         window.addEventListener('afterprint', cleanup);
+        if (window.matchMedia) {
+          const mql = window.matchMedia('print');
+          const onMqlChange = function (e) {
+            if (!e.matches) {
+              cleanup();
+              if (mql.removeEventListener) mql.removeEventListener('change', onMqlChange);
+            }
+          };
+          if (mql.addEventListener) mql.addEventListener('change', onMqlChange);
+        }
         window.print();
-        setTimeout(cleanup, 1500);
       };
 
       window.downloadQrPng = function () {
@@ -2736,6 +2748,9 @@
       }
 
       window.handleAdminSwitchSantri = function () {
+        if (window.AlArbaMurottal && typeof AlArbaMurottal.stop === 'function') {
+          AlArbaMurottal.stop();
+        }
         const sel = document.getElementById('admin-preview-santri');
         if (sel && sel.value) loadSantriDetail(sel.value);
       };
