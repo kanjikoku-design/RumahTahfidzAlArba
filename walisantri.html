@@ -4,7 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Wali Santri — Rumah Tahfidz Al Arba</title>
-  <meta name="description" content="Portal resmi Wali & Santri Rumah Tahfidz Al Arba untuk memantau progres hafalan, kurva mutaba'ah, presensi, bintang apresiasi, infaq, dan rapor semester A4.">
+  <meta name="description" content="Portal resmi Wali & Santri Rumah Tahfidz Al Arba untuk memantau progres hafalan, kurva mutaba'ah, audio murottal, kartu QR presensi, presensi, bintang apresiasi, infaq, dan rapor semester A4.">
+
+  <!-- PWA & Ikon Layar Utama HP -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e304b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Al Arba">
+  <link rel="apple-touch-icon" href="assets/img/logo_lembaga.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +43,9 @@
       }
     };
   </script>
+
+  <!-- QR Code Generator untuk Kartu Santri Digital -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 
   <!-- Fallback Logo Berurutan Anti-Broken Image -->
   <script>
@@ -126,7 +137,7 @@
       outline: none;
     }
 
-    /* Gaya Cetak Rapor A4 Bersih & Anti-Terpotong */
+    /* Cetak Terpisah: Rapor A4 & Kartu Santri Digital QR */
     @page {
       size: A4 portrait;
       margin: 10mm;
@@ -137,26 +148,43 @@
         background: #ffffff !important;
         color: #0f172a !important;
       }
-      .no-print {
-        display: none !important;
-      }
-      main {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .tab-pane {
-        display: none !important;
-      }
-      #tab-rapor {
-        display: block !important;
-      }
+      .no-print { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .tab-pane { display: none !important; }
+      #tab-rapor { display: block !important; }
       #rapor-print-sheet {
         box-shadow: none !important;
         border: none !important;
         padding: 0 !important;
         margin: 0 !important;
         border-radius: 0 !important;
+      }
+      body:not(.print-kartu-mode) #modal-kartu-santri {
+        display: none !important;
+      }
+
+      /* Mode Cetak Khusus Kartu Santri Digital QR */
+      body.print-kartu-mode header,
+      body.print-kartu-mode main,
+      body.print-kartu-mode nav,
+      body.print-kartu-mode #tab-rapor {
+        display: none !important;
+      }
+      body.print-kartu-mode #modal-kartu-santri {
+        display: flex !important;
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      body.print-kartu-mode #kartu-santri-modal-shell {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+      }
+      body.print-kartu-mode #kartu-santri-card {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        margin: 10mm auto;
       }
     }
   </style>
@@ -167,7 +195,7 @@
   <!-- 1. HEADER ATAS STICKY                                                 -->
   <!-- ===================================================================== -->
   <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2.5 sm:gap-3">
       <a href="index.html" class="flex items-center gap-2.5 sm:gap-3 min-w-0 group">
         <span class="brand-logo-box w-10 h-10 sm:w-11 sm:h-11 rounded-xl p-1 shadow-sm group-hover:scale-105 transition">
           <img
@@ -183,7 +211,11 @@
         </div>
       </a>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="openKartuSantriModal()" title="Buka Kartu Santri Digital & QR Presensi" aria-label="Kartu Santri Digital"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-arba-50 hover:bg-arba-100 border border-arba-200 text-arba-900 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
+          <i class="fa-solid fa-qrcode text-arba-700"></i><span class="hidden xs:inline sm:inline">Kartu QR</span>
+        </button>
         <a href="kuis.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-extrabold transition">
           <i class="fa-solid fa-gamepad text-amber-600"></i><span>Kuis</span>
         </a>
@@ -192,7 +224,7 @@
           <i class="fa-solid fa-key text-arba-600"></i><span class="hidden sm:inline">Sandi</span>
         </button>
         <button type="button" onclick="handleLogoutPortal()" title="Keluar Portal" aria-label="Keluar Portal"
-          class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition">
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition">
           <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span>
         </button>
       </div>
@@ -319,7 +351,7 @@
           </span>
           <div>
             <h2 class="text-sm font-extrabold text-arba-900">Tugas &amp; Pengingat dari Pengajar</h2>
-            <p class="text-[11px] text-slate-600">Tandai selesai setelah ananda menuntaskan tugas berikut di rumah.</p>
+            <p class="text-[11px] text-slate-600">Dengarkan audio murottal (bila tersedia), lalu tandai selesai setelah ananda menuntaskannya.</p>
           </div>
         </div>
         <span id="badge-jml-tugas" class="px-3 py-1 rounded-full bg-amber-600 text-white text-[11px] font-extrabold">0 Aktif</span>
@@ -395,7 +427,7 @@
         </div>
       </div>
 
-      <!-- BARIS B: BENTO 2 KOLOM UTAMA (SESUAI REFERENSI TABLET) -->
+      <!-- BARIS B: BENTO 2 KOLOM UTAMA -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
         <!-- KIRI (7 KOLOM): PERKEMBANGAN SANTRI (KURVA + MUTABA'AH TERBARU + BINTANG) -->
@@ -432,7 +464,7 @@
               </div>
             </div>
 
-            <!-- CAPAIAN TERAKHIR PADA MUTABA'AH -->
+            <!-- CAPAIAN TERAKHIR PADA MUTABA'AH + TOMBOL PUTAR MUROTTAL -->
             <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mutaba'ah Terbaru</span>
@@ -448,8 +480,18 @@
               <p id="beranda-mut-catatan" class="text-xs text-slate-600 leading-relaxed">
                 Catatan ustaz/ustazah setelah setoran terbaru akan otomatis tampil di sini.
               </p>
-              <div class="pt-1 flex justify-end">
-                <button type="button" onclick="switchTab('mutabaah')" class="text-[11px] font-extrabold text-arba-700 hover:text-arba-900 inline-flex items-center gap-1 cursor-pointer">
+              <div class="pt-1.5 flex items-center justify-between gap-2 flex-wrap">
+                <button
+                  id="beranda-mut-audio-btn"
+                  type="button"
+                  data-audio-ref=""
+                  onclick="playMurottalFromBtn(this)"
+                  class="hidden px-3 py-1.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition"
+                >
+                  <i class="fa-solid fa-headphones text-amber-300 text-[10px]"></i>
+                  <span>Putar Murottal</span>
+                </button>
+                <button type="button" onclick="switchTab('mutabaah')" class="ml-auto text-[11px] font-extrabold text-arba-700 hover:text-arba-900 inline-flex items-center gap-1 cursor-pointer">
                   <span>Lihat semua riwayat mutaba'ah</span>
                   <i class="fa-solid fa-arrow-right text-[10px]"></i>
                 </button>
@@ -605,7 +647,7 @@
       </div>
     </section>
 
-    <!-- === BATAS TAHAP 1: LANJUT TEMPEL TAHAP 2 DI BAWAH BARIS INI === -->
+    <!-- === BATAS TAHAP 1 (v4.4): LANJUT TEMPEL TAHAP 2 DI BAWAH BARIS INI === -->
     <!-- =================================================================== -->
     <!-- TAB 2: MUTABA'AH HAFALAN                                            -->
     <!-- =================================================================== -->
@@ -614,7 +656,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-arba-900">Riwayat Mutaba'ah Hafalan</h2>
-            <p class="text-xs text-slate-500">Catatan setoran Iqra', Tahsin, Ziyadah, Muraja'ah, Pematerian, dan Tasmi' dari pengajar.</p>
+            <p class="text-xs text-slate-500">Catatan setoran Iqra', Tahsin, Ziyadah, Muraja'ah, Pematerian, dan Tasmi' lengkap dengan pemutar murottal.</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="filter-mut-jenis" class="sr-only">Filter Jenis Pembelajaran</label>
@@ -983,7 +1025,7 @@
   </nav>
 
   <!-- ===================================================================== -->
-  <!-- 4. MODAL KONFIRMASI SELESAI TUGAS & UBAH SANDI                        -->
+  <!-- 4. MODAL 1–3 (SELESAI TUGAS, UBAH SANDI & KARTU SANTRI DIGITAL QR)    -->
   <!-- ===================================================================== -->
   <div id="modal-tugas-selesai" role="dialog" aria-modal="true" aria-labelledby="modal-tugas-title" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
@@ -1038,12 +1080,77 @@
     </div>
   </div>
 
-  <!-- === BATAS TAHAP 2: LANJUT TEMPEL TAHAP 3 (JAVASCRIPT v4.3 VERIFIED) DI BAWAH BARIS INI === -->
+  <!-- MODAL 3: KARTU SANTRI DIGITAL & QR PRESENSI (TERISOLASI SAAT CETAK) -->
+  <div id="modal-kartu-santri" role="dialog" aria-modal="true" aria-labelledby="modal-kartu-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div id="kartu-santri-modal-shell" class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="no-print bg-arba-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="modal-kartu-title" class="text-sm font-extrabold flex items-center gap-2">
+          <i class="fa-solid fa-id-card text-amber-300"></i><span>Kartu Santri Digital</span>
+        </h3>
+        <button type="button" onclick="closeModal('modal-kartu-santri')" aria-label="Tutup Kartu Santri" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="kartu-santri-card" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-arba-950 via-arba-900 to-arba-800 text-white p-5 border border-white/15 shadow-lg space-y-4">
+          <div class="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-amber-400/15 blur-2xl"></div>
+          <div class="pointer-events-none absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-arba-dust/20 blur-2xl"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-3 pb-3 border-b border-white/15">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="brand-logo-box w-9 h-9 rounded-xl p-1">
+                <img src="assets/img/logo_lembaga.png" alt="Logo Al Arba" onerror="handleLogoFallback(this)" class="brand-logo-img">
+              </span>
+              <div class="min-w-0">
+                <p id="kartu-lembaga-nama" class="text-xs font-extrabold text-white truncate">Rumah Tahfidz Al Arba</p>
+                <p class="text-[9px] font-bold uppercase tracking-wider text-amber-300">Kartu Identitas &amp; Presensi</p>
+              </div>
+            </div>
+            <span id="kartu-status-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[9px] font-extrabold shrink-0">Aktif</span>
+          </div>
+
+          <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="space-y-1.5 text-center sm:text-left min-w-0 flex-1">
+              <p class="text-[9px] font-bold uppercase tracking-wider text-arba-dust">Nama Santri</p>
+              <h4 id="kartu-nama" class="text-base font-extrabold text-white leading-tight break-words">-</h4>
+              <div class="pt-1 space-y-0.5 text-[11px] text-arba-100">
+                <p>ID / NIS: <strong id="kartu-nis" class="font-mono text-amber-300">-</strong></p>
+                <p>Kelas: <strong id="kartu-kelas" class="text-white">-</strong></p>
+              </div>
+            </div>
+
+            <div class="bg-white p-2.5 rounded-2xl shadow-md shrink-0 flex flex-col items-center justify-center">
+              <div id="kartu-qr-box" class="w-[128px] h-[128px] flex items-center justify-center"></div>
+              <span id="kartu-qr-code-text" class="mt-1.5 text-[9px] font-mono font-extrabold text-arba-900 tracking-wider">-</span>
+            </div>
+          </div>
+
+          <p class="relative z-10 pt-2.5 border-t border-white/10 text-[10px] text-arba-200 text-center">
+            Tunjukkan QR ini ke pengajar saat hadir halaqah untuk presensi cepat.
+          </p>
+        </div>
+
+        <div class="no-print grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="printKartuSantri()" class="py-2.5 px-3 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-print text-amber-300"></i><span>Cetak Kartu</span>
+          </button>
+          <button type="button" onclick="downloadQrPng()" class="py-2.5 px-3 rounded-xl bg-arba-50 hover:bg-arba-100 border border-arba-200 text-arba-900 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-download text-arba-700"></i><span>Unduh QR PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === BATAS TAHAP 2 (v4.4): LANJUT TEMPEL TAHAP 3 (JAVASCRIPT v4.4 VERIFIED) DI BAWAH BARIS INI === -->
   <!-- ===================================================================== -->
-  <!-- 5. ENGINE API TERPUSAT & JAVASCRIPT PORTAL WALI SANTRI (v4.3 VERIFIED)-->
+  <!-- 5. ENGINE API, PWA, AUDIO MUROTTAL & JAVASCRIPT PORTAL WALI (v4.4)    -->
   <!-- ===================================================================== -->
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/pwa.js"></script>
+  <script src="assets/js/murottal.js"></script>
 
   <script>
     (function () {
@@ -1235,6 +1342,9 @@
       };
 
       window.handleLogoutPortal = function () {
+        if (window.AlArbaMurottal && typeof AlArbaMurottal.stop === 'function') {
+          AlArbaMurottal.stop();
+        }
         if (window.AlArbaAPI && typeof AlArbaAPI.logout === 'function') {
           AlArbaAPI.logout();
           return;
@@ -1245,6 +1355,98 @@
           localStorage.removeItem('alarba_user');
         } catch (_) {}
         window.location.replace('index.html');
+      };
+
+      /* ------------------------------------------------------------------- */
+      /* B2. AUDIO MUROTTAL & KARTU SANTRI DIGITAL QR (v4.4)                 */
+      /* ------------------------------------------------------------------- */
+      function getMurottalRef(rawText) {
+        if (!window.AlArbaMurottal || typeof AlArbaMurottal.parseReference !== 'function') return null;
+        return AlArbaMurottal.parseReference(rawText);
+      }
+
+      window.playMurottalFromBtn = function (btnEl) {
+        if (!btnEl || !window.AlArbaMurottal) {
+          toast('Pemutar murottal belum termuat.', 'error');
+          return;
+        }
+        const refText = btnEl.getAttribute('data-audio-ref') || '';
+        const ok = AlArbaMurottal.playFromText(refText);
+        if (!ok) {
+          toast('Nama surat tidak dikenali untuk pemutar murottal.', 'info');
+        }
+      };
+
+      window.openKartuSantriModal = function () {
+        const s = STATE.detail.santri || {};
+        const santriId = String(
+          pickField(s, ['id_santri', 'ID_Santri', 'nis', 'NIS'], STATE.activeSantriId || '')
+        ).trim();
+        const nama = pickField(s, ['nama_lengkap', 'Nama_Lengkap'], STATE.user ? pickField(STATE.user, ['namaLengkap', 'Nama_Lengkap', 'nama'], 'Santri Al Arba') : 'Santri Al Arba');
+        const kelas = pickField(s, ['kelompok_kelas', 'Kelompok_Kelas'], '-');
+        const status = pickField(s, ['status_santri', 'Status_Santri', 'status', 'Status'], 'Aktif');
+        const lembaga = (document.getElementById('hdr-lembaga-name') || {}).textContent || 'Rumah Tahfidz Al Arba';
+
+        if (!santriId) {
+          toast('Data santri belum termuat. Silakan segarkan halaman.', 'info');
+          return;
+        }
+
+        setText('kartu-lembaga-nama', lembaga);
+        setText('kartu-nama', nama);
+        setText('kartu-nis', santriId);
+        setText('kartu-kelas', kelas);
+        setText('kartu-status-pill', status);
+        setText('kartu-qr-code-text', santriId);
+
+        const qrBox = document.getElementById('kartu-qr-box');
+        if (qrBox) {
+          qrBox.innerHTML = '';
+          if (typeof QRCode === 'function') {
+            new QRCode(qrBox, {
+              text: 'ALARBA:' + santriId,
+              width: 128,
+              height: 128,
+              colorDark: '#121f33',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            qrBox.innerHTML = '<div class="text-center p-2 text-[10px] font-bold text-slate-500">QR tidak dapat dimuat (offline).<br><span class="font-mono text-arba-900 text-xs">' + esc(santriId) + '</span></div>';
+          }
+        }
+
+        window.openModal('modal-kartu-santri');
+      };
+
+      window.printKartuSantri = function () {
+        document.body.classList.add('print-kartu-mode');
+        const cleanup = function () {
+          document.body.classList.remove('print-kartu-mode');
+          window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        window.print();
+        setTimeout(cleanup, 1500);
+      };
+
+      window.downloadQrPng = function () {
+        const qrBox = document.getElementById('kartu-qr-box');
+        if (!qrBox) return;
+        const canvas = qrBox.querySelector('canvas');
+        const img = qrBox.querySelector('img');
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+        if (!dataUrl) {
+          toast('Gambar QR belum siap diunduh.', 'error');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'QR-Santri-' + (STATE.activeSantriId || 'AlArba') + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('QR Code berhasil diunduh!', 'success');
       };
 
       /* ------------------------------------------------------------------- */
@@ -1603,7 +1805,7 @@
       };
 
       /* ------------------------------------------------------------------- */
-      /* F. RENDER BERANDA (MUTABA'AH TERBARU, LAPORAN TERAKHIR, QUICK INFO) */
+      /* F. RENDER BERANDA (MUTABA'AH + MUROTTAL, LAPORAN TERAKHIR, QUICK)   */
       /* ------------------------------------------------------------------- */
       function scoreBarFromGrade(val) {
         const str = String(val == null ? '' : val).trim();
@@ -1629,21 +1831,35 @@
         renderJuzProgressUI();
         renderBerandaCurve();
 
-        // 1. Mutaba'ah Terbaru
+        // 1. Mutaba'ah Terbaru + Tombol Audio Murottal
         const mutList = (STATE.detail.mutabaah || []).map(normalizeMutabaahItem);
         const latestMut = mutList[0];
+        const berandaAudioBtn = document.getElementById('beranda-mut-audio-btn');
+
         if (latestMut) {
           setText('beranda-mut-tanggal', fmtDate(latestMut.tanggal));
           setText('beranda-mut-nilai', latestMut.nilai || 'Lancar');
           setText('beranda-mut-capaian', latestMut.capaian);
           setText('beranda-mut-jenis', latestMut.jenis || 'Setoran');
           setText('beranda-mut-catatan', latestMut.catatan || ('Disimak oleh ' + latestMut.guru + ". Pertahankan kelancaran muraja'ah di rumah."));
+
+          if (berandaAudioBtn) {
+            const refStr = latestMut.capaian || (latestMut.surah + ' ' + latestMut.ayat).trim();
+            if (getMurottalRef(refStr)) {
+              berandaAudioBtn.setAttribute('data-audio-ref', refStr);
+              berandaAudioBtn.classList.remove('hidden');
+            } else {
+              berandaAudioBtn.setAttribute('data-audio-ref', '');
+              berandaAudioBtn.classList.add('hidden');
+            }
+          }
         } else {
           setText('beranda-mut-tanggal', '-');
           setText('beranda-mut-nilai', 'Belum Ada');
           setText('beranda-mut-capaian', "Belum ada catatan mutaba'ah");
           setText('beranda-mut-jenis', '-');
           setText('beranda-mut-catatan', 'Catatan setoran terbaru dari ustaz/ustazah akan otomatis tampil di sini.');
+          if (berandaAudioBtn) berandaAudioBtn.classList.add('hidden');
         }
 
         // 2. Laporan Pembelajaran Terakhir (33 kolom Nilai_Rapor Kode.gs v3.2.3)
@@ -1913,6 +2129,8 @@
           const prioritas = pickField(t, ['prioritas', 'Prioritas'], 'Normal');
           const pembuat = pickField(t, ['dibuat_oleh', 'Dibuat_Oleh', 'input_oleh', 'Input_Oleh'], 'Ustaz/Ustazah');
           const isPenting = String(prioritas).toLowerCase() === 'penting';
+          const refText = (judul + ' ' + desc).trim();
+          const hasAudio = Boolean(getMurottalRef(refText));
 
           return (
             '<article id="card-tugas-' + esc(id) + '" class="p-4 rounded-2xl border ' + (isPenting ? 'border-rose-300 bg-rose-50/75' : 'border-amber-300 bg-white') + ' flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-300">' +
@@ -1926,9 +2144,16 @@
                 (desc ? '<p class="text-xs text-slate-600 leading-relaxed">' + esc(desc) + '</p>' : '') +
                 '<p class="text-[10px] text-slate-400">Dari: ' + esc(pembuat) + '</p>' +
               '</div>' +
-              '<button type="button" onclick="openConfirmTugas(\'' + esc(id) + '\')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition">' +
-                '<i class="fa-solid fa-circle-check"></i><span>Tandai Selesai</span>' +
-              '</button>' +
+              '<div class="flex flex-wrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">' +
+                (hasAudio
+                  ? '<button type="button" data-audio-ref="' + esc(refText) + '" onclick="playMurottalFromBtn(this)" class="px-3.5 py-2 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">' +
+                      '<i class="fa-solid fa-headphones text-amber-300"></i><span>Dengar Murottal</span>' +
+                    '</button>'
+                  : '') +
+                '<button type="button" onclick="openConfirmTugas(\'' + esc(id) + '\')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">' +
+                  '<i class="fa-solid fa-circle-check"></i><span>Tandai Selesai</span>' +
+                '</button>' +
+              '</div>' +
             '</article>'
           );
         }).join('');
@@ -2003,6 +2228,9 @@
             : score >= 75
               ? 'bg-sky-100 text-sky-700'
               : 'bg-amber-100 text-amber-800';
+          const refText = m.capaian || (m.surah + ' ' + m.ayat).trim();
+          const hasAudio = Boolean(getMurottalRef(refText));
+
           return (
             '<article class="rounded-2xl border border-slate-200 bg-slate-50 hover:bg-white p-4 space-y-2 transition">' +
               '<div class="flex items-center justify-between gap-2 flex-wrap">' +
@@ -2015,7 +2243,14 @@
               '</div>' +
               '<h3 class="text-sm font-extrabold text-arba-900">' + esc(m.capaian) + '</h3>' +
               (m.catatan ? '<p class="text-xs text-slate-600 leading-relaxed">' + esc(m.catatan) + '</p>' : '') +
-              '<p class="text-[10px] text-slate-400"><i class="fa-solid fa-user-pen mr-1"></i>Pengajar: ' + esc(m.guru) + '</p>' +
+              '<div class="pt-1 flex items-center justify-between gap-2 flex-wrap">' +
+                '<p class="text-[10px] text-slate-400"><i class="fa-solid fa-user-pen mr-1"></i>Pengajar: ' + esc(m.guru) + '</p>' +
+                (hasAudio
+                  ? '<button type="button" data-audio-ref="' + esc(refText) + '" onclick="playMurottalFromBtn(this)" class="px-3 py-1.5 rounded-xl bg-arba-900 hover:bg-arba-800 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">' +
+                      '<i class="fa-solid fa-headphones text-amber-300 text-[10px]"></i><span>Putar Murottal</span>' +
+                    '</button>'
+                  : '') +
+              '</div>' +
             '</article>'
           );
         }).join('');
@@ -2521,7 +2756,7 @@
       };
 
       function initModalGuards() {
-        ['modal-tugas-selesai', 'modal-password'].forEach(function (id) {
+        ['modal-tugas-selesai', 'modal-password', 'modal-kartu-santri'].forEach(function (id) {
           const modal = document.getElementById(id);
           if (!modal) return;
           modal.addEventListener('click', function (e) {
@@ -2532,6 +2767,7 @@
           if (e.key === 'Escape') {
             window.closeModal('modal-tugas-selesai');
             window.closeModal('modal-password');
+            window.closeModal('modal-kartu-santri');
           }
         });
       }
