@@ -1,5 +1,5 @@
-/* Service Worker — Rumah Tahfidz Al Arba (PWA App Shell v1.0) */
-const CACHE_NAME = 'alarba-shell-v1';
+/* Service Worker — Rumah Tahfidz Al Arba (PWA App Shell v1.1 Audited) */
+const CACHE_NAME = 'alarba-shell-v1.1';
 
 const CORE_SHELL_URLS = [
   './',
