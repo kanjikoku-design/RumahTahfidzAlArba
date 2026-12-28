@@ -1007,9 +1007,8 @@
     </div>
   </div>
 
-  <!-- === BATAS TAHAP 1: LANJUT TEMPEL TAHAP 2 (JAVASCRIPT v4.1) DI BAWAH BARIS INI === -->
-  <!-- ===================================================================== -->
-  <!-- 5. ENGINE API TERPUSAT & JAVASCRIPT PORTAL WALI SANTRI (v4.1)         -->
+   <!-- ===================================================================== -->
+  <!-- 5. ENGINE API TERPUSAT & JAVASCRIPT PORTAL WALI SANTRI (v4.2 FIXED)   -->
   <!-- ===================================================================== -->
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
@@ -1048,7 +1047,6 @@
         { key: 'ungu',  label: 'Teladan',    bg: 'bg-violet-50 border-violet-200',   iconBg: 'bg-violet-100 text-violet-600',   text: 'text-violet-700' }
       ];
 
-      // Urutan standar hafalan dari surat pendek ke panjang per Juz
       const JUZ_SURAH_MAP = {
         30: [
           "An-Nas", "Al-Falaq", "Al-Ikhlas", "Al-Lahab", "An-Nasr", "Al-Kafirun",
@@ -1073,7 +1071,7 @@
       };
 
       /* ------------------------------------------------------------------- */
-      /* B. UTILITAS AMAN (ESCAPE, FORMAT, TOAST, MODAL)                     */
+      /* B. UTILITAS AMAN (UNWRAP, ESCAPE, FORMAT, TOAST, MODAL)             */
       /* ------------------------------------------------------------------- */
       function esc(str) {
         if (window.AlArbaAPI && typeof AlArbaAPI.escapeHtml === 'function') {
@@ -1085,6 +1083,34 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function unwrapVal(v) {
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          if (v.value !== undefined) return v.value;
+          if (v.Value !== undefined) return v.Value;
+        }
+        return v;
+      }
+
+      function pickField(obj, keys, fallback) {
+        if (!obj || typeof obj !== 'object') return fallback !== undefined ? fallback : '';
+        for (let i = 0; i < keys.length; i++) {
+          const raw = unwrapVal(obj[keys[i]]);
+          if (raw !== undefined && raw !== null && String(raw).trim() !== '') return raw;
+        }
+        return fallback !== undefined ? fallback : '';
+      }
+
+      function extractArray(res) {
+        if (Array.isArray(res)) return res;
+        if (!res || typeof res !== 'object') return [];
+        if (Array.isArray(res.data)) return res.data;
+        if (res.data && Array.isArray(res.data.rows)) return res.data.rows;
+        if (res.data && Array.isArray(res.data.records)) return res.data.records;
+        if (Array.isArray(res.rows)) return res.rows;
+        if (Array.isArray(res.records)) return res.records;
+        return [];
       }
 
       function fmtDate(val) {
@@ -1122,15 +1148,6 @@
         }
       }
 
-      function pickField(obj, keys, fallback) {
-        if (!obj || typeof obj !== 'object') return fallback !== undefined ? fallback : '';
-        for (let i = 0; i < keys.length; i++) {
-          const v = obj[keys[i]];
-          if (v !== undefined && v !== null && String(v).trim() !== '') return v;
-        }
-        return fallback !== undefined ? fallback : '';
-      }
-
       function normText(s) {
         return String(s || '')
           .toLowerCase()
@@ -1148,14 +1165,30 @@
         if (el) el.textContent = text;
       }
 
+      function resolveDriveUrl(rawUrl) {
+        const u = String(rawUrl || '').trim();
+        if (!u) return '';
+        if (window.AlArbaAPI && typeof AlArbaAPI.resolveDriveImage === 'function') {
+          return AlArbaAPI.resolveDriveImage(u);
+        }
+        const m = u.match(/\/d\/([a-zA-Z0-9_-]{10,})/) || u.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+        return (m && m[1]) ? ('https://lh3.googleusercontent.com/d/' + m[1] + '=w1200') : u;
+      }
+
       window.openModal = function (id) {
         const el = document.getElementById(id);
-        if (el) el.classList.remove('hidden');
+        if (el) {
+          el.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
       };
 
       window.closeModal = function (id) {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
+        if (!document.querySelector('[role="dialog"]:not(.hidden)')) {
+          document.body.style.overflow = '';
+        }
       };
 
       /* ------------------------------------------------------------------- */
@@ -1165,11 +1198,9 @@
         document.querySelectorAll('.tab-pane').forEach(function (pane) {
           pane.classList.toggle('active', pane.id === 'tab-' + tabId);
         });
-
         document.querySelectorAll('.desk-tab-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.dataset.tab === tabId);
         });
-
         document.querySelectorAll('.mob-tab-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.dataset.mobTab === tabId);
         });
@@ -1182,42 +1213,61 @@
       window.openLatestRaporFromBeranda = function () {
         window.switchTab('rapor');
         const sel = document.getElementById('rapor-selector');
-        if (sel && sel.options.length > 0 && sel.value) {
-          renderSelectedRapor();
+        if (sel && sel.options.length > 0 && sel.value !== '') {
+          window.renderSelectedRapor();
         }
       };
 
       /* ------------------------------------------------------------------- */
-      /* D. MESIN KALKULASI PROGRES KETUNTASAN JUZ / IQRA' (%)               */
+      /* D. NORMALISASI DATA & KALKULASI PROGRES KETUNTASAN JUZ / IQRA' (%)  */
       /* ------------------------------------------------------------------- */
       function normalizeMutabaahItem(m) {
         const tanggal = pickField(m, ['tanggal', 'Tanggal', 'tgl', 'created_at'], '');
-        const jenis = pickField(m, ['jenis', 'Jenis', 'jenis_pembelajaran', 'kategori'], 'Mutaba\'ah');
+        const jenis = pickField(m, ['jenis_pembelajaran', 'Jenis_Pembelajaran', 'jenis_setoran', 'Jenis_Setoran', 'jenis', 'Jenis', 'kategori'], "Mutaba'ah");
         const surah = pickField(m, ['surah', 'Surah', 'surat_jilid', 'Surat_Jilid', 'materi', 'Materi'], '');
         const ayat = pickField(m, ['ayat', 'Ayat', 'ayat_halaman', 'Ayat_Halaman', 'halaman'], '');
         const juz = pickField(m, ['juz', 'Juz', 'juz_level'], '');
         const nilai = pickField(m, ['nilai_kelancaran', 'Nilai_Kelancaran', 'nilai', 'Nilai', 'predikat', 'Predikat'], 'Lancar');
-        const catatan = pickField(m, ['catatan', 'Catatan', 'catatan_guru', 'Catatan_Guru'], '');
-        const guru = pickField(m, ['pengajar', 'Pengajar', 'nama_guru', 'diinput_oleh', 'Diinput_Oleh'], 'Ustaz/Ustazah');
-        const capaian = surah
-          ? (ayat ? (surah + ' : ' + ayat) : surah)
-          : pickField(m, ['capaian', 'Capaian'], 'Setoran Halaqah');
+        const catatan = pickField(m, ['catatan_ustaz', 'Catatan_Ustaz', 'catatan_guru', 'Catatan_Guru', 'catatan', 'Catatan'], '');
+        const guru = pickField(m, ['input_oleh', 'Input_Oleh', 'diinput_oleh', 'Diinput_Oleh', 'pengajar', 'Pengajar', 'nama_guru'], 'Ustaz/Ustazah');
+        const rawCap = pickField(m, ['capaian_hafalan', 'Capaian_Hafalan', 'capaian', 'Capaian'], '');
+        const capaian = rawCap || (surah ? (ayat ? (surah + ' : ' + ayat) : surah) : 'Setoran Halaqah');
 
         return { tanggal, jenis, surah, ayat, juz, nilai, catatan, guru, capaian, raw: m };
+      }
+
+      function normalizePresensiItem(r) {
+        const tanggal = pickField(r, ['tanggal', 'Tanggal'], '');
+        // Di sheet Presensi global, status hadir bisa tersimpan di Status_Hadir atau Keterangan
+        const status = pickField(r, ['status_hadir', 'Status_Hadir', 'status', 'Status', 'keterangan', 'Keterangan'], 'Hadir');
+        const rawKet = pickField(r, ['catatan', 'Catatan'], '');
+        const fallbackKet = pickField(r, ['keterangan', 'Keterangan'], '');
+        const isKetStatus = /^(hadir|izin|sakit|alpa)$/i.test(String(fallbackKet).trim());
+        const catatan = rawKet || (!isKetStatus ? fallbackKet : '') || '-';
+        const pengajar = pickField(r, ['input_oleh', 'Input_Oleh', 'diinput_oleh', 'Diinput_Oleh', 'pengajar', 'Pengajar'], '-');
+
+        return { tanggal, status, catatan, pengajar };
+      }
+
+      function getPublishedRaporList() {
+        return (STATE.detail.rapor || []).filter(function (r) {
+          const st = String(pickField(r, ['status_rapor', 'Status_Rapor', 'status', 'Status'], 'Terbit')).toLowerCase();
+          return st !== 'draft';
+        });
       }
 
       function computeJuzProgress() {
         const santri = STATE.detail.santri || {};
         const mutList = (STATE.detail.mutabaah || []).map(normalizeMutabaahItem);
         const rawCapaian = String(
-          pickField(santri, ['capaian_terakhir', 'Capaian_Terakhir'], '') ||
+          pickField(santri, ['capaian_saat_ini', 'Capaian_Saat_Ini', 'Capaian Saat ini', 'capaian_terakhir', 'Capaian_Terakhir'], '') ||
           (mutList[0] ? mutList[0].capaian : '')
         ).trim();
         const kelasStr = String(pickField(santri, ['kelompok_kelas', 'Kelompok_Kelas'], '')).toLowerCase();
 
-        // 1. Deteksi Program Iqra' (Jilid 1 - 6, estimasi 32 halaman / jilid)
-        const iqraCombined = [rawCapaian, mutList[0] ? (mutList[0].surah + ' ' + mutList[0].ayat) : ''].join(' ');
-        const iqraMatch = iqraCombined.match(/iqr[ao]'?\s*(\d)/i);
+        // 1. Deteksi Program Iqra' (Jilid 1 - 6)
+        const iqraCombined = [rawCapaian, mutList[0] ? (mutList[0].capaian + ' ' + mutList[0].surah + ' ' + mutList[0].ayat) : ''].join(' ');
+        const iqraMatch = iqraCombined.match(/iqr[ao]'?\s*(?:jilid\s*)?(\d)/i);
         if (iqraMatch || (kelasStr.includes('iqra') && !/juz\s*\d/i.test(iqraCombined))) {
           const jilid = iqraMatch ? Math.min(6, Math.max(1, Number(iqraMatch[1]))) : 1;
           const halMatch = iqraCombined.match(/(?:hal(?:aman)?\.?\s*|:|\s-\s*)(\d{1,2})/i);
@@ -1227,9 +1277,9 @@
             shortLabel: "Iqra' " + jilid,
             title: "Iqra' Jilid " + jilid,
             percent: pctJilid,
-            currentText: "Iqra' Jilid " + jilid + " • Halaman " + hal,
+            currentText: "Posisi terakhir: Iqra' Jilid " + jilid + ' • Halaman ' + hal,
             fractionText: hal + ' / 32 halaman (Jilid ' + jilid + ' dari 6)',
-            nextTarget: hal >= 30 ? (jilid < 6 ? "Ujian naik Iqra' Jilid " + (jilid + 1) : 'Ujian naik Mushaf Al-Qur\'an') : ("Lanjut Halaman " + (hal + 1)),
+            nextTarget: hal >= 30 ? (jilid < 6 ? "Ujian naik Iqra' Jilid " + (jilid + 1) : "Ujian naik Mushaf Al-Qur'an") : ('Lanjut Halaman ' + (hal + 1)),
             desc: "Estimasi ketuntasan Iqra' Jilid " + jilid + " berdasarkan catatan halaman terakhir di Buku Mutaba'ah."
           };
         }
@@ -1239,11 +1289,8 @@
         const explicitJuz = (
           (mutList[0] && String(mutList[0].juz || '')) + ' ' + rawCapaian + ' ' + kelasStr
         ).match(/juz\s*(30|29|28|27)/i);
-        if (explicitJuz) {
-          detectedJuz = Number(explicitJuz[1]);
-        }
+        if (explicitJuz) detectedJuz = Number(explicitJuz[1]);
 
-        // Cek kecocokan nama surat pada semua riwayat mutaba'ah & capaian terakhir
         const allTextItems = [rawCapaian].concat(mutList.map(function (x) { return x.surah + ' ' + x.capaian; }));
         let matchedJuz = detectedJuz;
         let maxIdx = -1;
@@ -1280,10 +1327,8 @@
 
         const surahs = JUZ_SURAH_MAP[matchedJuz] || JUZ_SURAH_MAP[30];
         const totalSurah = surahs.length;
-
-        // Jika surat terdeteksi, hitung progres progresif (posisi surat tertinggi / jumlah surat)
         let doneCount = 0;
-        let currentPosText = rawCapaian || 'Tahap Awal Juz ' + matchedJuz;
+        let currentPosText = rawCapaian || ('Tahap Awal Juz ' + matchedJuz);
         let nextSurahText = 'QS. ' + surahs[0];
 
         if (maxIdx >= 0) {
@@ -1291,9 +1336,8 @@
           currentPosText = 'QS. ' + surahs[maxIdx] + (mutList[0] && mutList[0].ayat ? ' : ' + mutList[0].ayat : '');
           nextSurahText = maxIdx + 1 < totalSurah
             ? 'QS. ' + surahs[maxIdx + 1]
-            : 'Tasmi\' Ketuntasan Juz ' + matchedJuz;
+            : "Tasmi' Ketuntasan Juz " + matchedJuz;
         } else if (mutList.length > 0) {
-          // Fallback ramah jika surat tidak tertulis standar: gunakan rasio setoran aktif terhadap 24 sesi target
           doneCount = Math.min(totalSurah, Math.max(1, Math.round((mutList.length / 24) * totalSurah)));
           nextSurahText = 'Lanjutkan setoran rutin Juz ' + matchedJuz;
         }
@@ -1301,14 +1345,14 @@
         const pct = totalSurah > 0 ? Math.min(100, Math.round((doneCount / totalSurah) * 100)) : 0;
         return {
           shortLabel: 'Juz ' + matchedJuz,
-          title: 'Juz ' + matchedJuz + ' Al-Qur\'an',
+          title: 'Juz ' + matchedJuz + " Al-Qur'an",
           percent: pct,
           currentText: 'Posisi terakhir: ' + currentPosText,
           fractionText: doneCount + ' / ' + totalSurah + ' surat (Juz ' + matchedJuz + ')',
           nextTarget: nextSurahText,
           desc: pct >= 100
-            ? 'MasyaAllah! Seluruh rangkaian surat Juz ' + matchedJuz + ' telah tersentuh, siap untuk Tasmi\' dan lanjut ke Juz berikutnya.'
-            : 'Status ketuntasan ' + pct + '% untuk menuntaskan Juz ' + matchedJuz + ' berdasarkan riwayat setoran dan capaian mutaba\'ah terakhir.'
+            ? 'MasyaAllah! Seluruh rangkaian surat Juz ' + matchedJuz + " telah tersentuh, siap untuk Tasmi' dan lanjut ke Juz berikutnya."
+            : 'Status ketuntasan ' + pct + '% untuk menuntaskan Juz ' + matchedJuz + " berdasarkan riwayat setoran dan capaian mutaba'ah terakhir."
         };
       }
 
@@ -1337,7 +1381,7 @@
       }
 
       /* ------------------------------------------------------------------- */
-      /* E. MESIN KURVA CAPAIAN SANTRI (SVG AREA CHART INTERAKTIF)           */
+      /* E. KURVA CAPAIAN SANTRI (SVG AREA CHART INTERAKTIF)                 */
       /* ------------------------------------------------------------------- */
       function mapNilaiToScore(rawNilai) {
         const str = String(rawNilai || '').trim();
@@ -1361,7 +1405,6 @@
         if (!svg) return;
 
         const normalized = (STATE.detail.mutabaah || []).map(normalizeMutabaahItem);
-        // Ambil maks 10 setoran terakhir, urut kronologis (lama -> terbaru di kanan)
         const recent = normalized.slice(0, 10).reverse();
 
         if (!recent.length) {
@@ -1390,7 +1433,6 @@
         });
         STATE.curvePoints = points;
 
-        // Hitung rata-rata & arah tren
         const avg = Math.round(points.reduce(function (acc, p) { return acc + p.score; }, 0) / points.length);
         if (avgEl) avgEl.textContent = 'Rata-rata: ' + avg + ' / 100 (' + points.length + ' setoran)';
 
@@ -1408,15 +1450,10 @@
           }
         }
 
-        // Koordinat SVG (420 x 130)
-        const padL = 32;
-        const padR = 16;
-        const padT = 16;
-        const padB = 26;
+        const padL = 32, padR = 16, padT = 16, padB = 26;
         const W = 420 - padL - padR;
         const H = 130 - padT - padB;
-        const minY = 45;
-        const maxY = 100;
+        const minY = 45, maxY = 100;
 
         const coords = points.map(function (p, i) {
           const x = points.length === 1 ? (padL + W / 2) : (padL + (W * i) / (points.length - 1));
@@ -1425,7 +1462,6 @@
           return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), data: p };
         });
 
-        // Bangun kurva halus (Catmull-Rom / Cubic Bezier)
         let linePath = 'M ' + coords[0].x + ' ' + coords[0].y;
         if (coords.length === 1) {
           linePath = 'M ' + padL + ' ' + coords[0].y + ' L ' + coords[0].x + ' ' + coords[0].y;
@@ -1443,7 +1479,6 @@
         const baseY = padT + H;
         const areaPath = linePath + ' L ' + lastX + ' ' + baseY + ' L ' + firstX + ' ' + baseY + ' Z';
 
-        // Garis bantu horizontal (100, 80, 60)
         const guides = [100, 80, 60].map(function (val) {
           const gy = (padT + H - ((val - minY) / (maxY - minY)) * H).toFixed(1);
           return (
@@ -1452,14 +1487,12 @@
           );
         }).join('');
 
-        // Label sumbu X (maks 5 label agar rapi di HP)
         const labelStep = Math.max(1, Math.ceil(coords.length / 5));
         const xLabels = coords.map(function (c, i) {
           if (i !== 0 && i !== coords.length - 1 && i % labelStep !== 0) return '';
           return '<text x="' + c.x + '" y="122" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">' + esc(c.data.tanggal) + '</text>';
         }).join('');
 
-        // Titik interaktif
         const nodes = coords.map(function (c, i) {
           const isLast = i === coords.length - 1;
           return (
@@ -1514,14 +1547,23 @@
       /* F. RENDER BERANDA (MUTABA'AH TERBARU, LAPORAN TERAKHIR, QUICK INFO) */
       /* ------------------------------------------------------------------- */
       function scoreBarFromGrade(val) {
-        const str = String(val || '').trim();
+        const str = String(val == null ? '' : val).trim();
         const num = Number(str.replace(/[^0-9.]/g, ''));
-        if (!Number.isNaN(num) && num > 0 && num <= 100) return { pct: Math.round(num), text: String(Math.round(num)) };
+        if (str !== '' && !Number.isNaN(num) && num >= 0 && num <= 100 && /\d/.test(str)) {
+          return { pct: Math.round(num), text: String(Math.round(num)) };
+        }
         const low = str.toLowerCase();
-        if (low.includes('sangat baik') || low === 'a' || low.includes('mumtaz')) return { pct: 95, text: str || 'Sangat Baik (A)' };
-        if (low.includes('baik') || low === 'b' || low.includes('jayyid')) return { pct: 84, text: str || 'Baik (B)' };
-        if (low.includes('cukup') || low === 'c') return { pct: 72, text: str || 'Cukup (C)' };
+        if (low.includes('sangat baik') || low === 'a' || low === 'a+' || low.includes('mumtaz')) return { pct: 95, text: str || 'Sangat Baik (A)' };
+        if (low === 'a-') return { pct: 90, text: str };
+        if (low.includes('baik') || low === 'b' || low === 'b+' || low.includes('jayyid')) return { pct: 84, text: str || 'Baik (B)' };
+        if (low.includes('cukup') || low === 'c' || low.includes('maqbul')) return { pct: 72, text: str || 'Cukup (C)' };
         return { pct: 0, text: str || '-' };
+      }
+
+      function setBar(barId, obj) {
+        const bar = document.getElementById(barId);
+        if (bar) bar.style.width = Math.max(0, Math.min(100, obj.pct || 0)) + '%';
+        setText(barId + '-val', obj.text || '-');
       }
 
       function renderBerandaSummary() {
@@ -1536,7 +1578,7 @@
           setText('beranda-mut-nilai', latestMut.nilai || 'Lancar');
           setText('beranda-mut-capaian', latestMut.capaian);
           setText('beranda-mut-jenis', latestMut.jenis || 'Setoran');
-          setText('beranda-mut-catatan', latestMut.catatan || ('Disimak oleh ' + latestMut.guru + '. Pertahankan kelancaran muraja\'ah di rumah.'));
+          setText('beranda-mut-catatan', latestMut.catatan || ('Disimak oleh ' + latestMut.guru + ". Pertahankan kelancaran muraja'ah di rumah."));
         } else {
           setText('beranda-mut-tanggal', '-');
           setText('beranda-mut-nilai', 'Belum Ada');
@@ -1545,11 +1587,8 @@
           setText('beranda-mut-catatan', 'Catatan setoran terbaru dari ustaz/ustazah akan otomatis tampil di sini.');
         }
 
-        // 2. Laporan Pembelajaran Terakhir (ambil rapor terbit terbaru; bila belum ada, estimasi dari mutaba'ah)
-        const publishedRapor = (STATE.detail.rapor || []).filter(function (r) {
-          const st = String(pickField(r, ['status_rapor', 'Status_Rapor', 'status'], 'Terbit')).toLowerCase();
-          return st !== 'draft';
-        });
+        // 2. Laporan Pembelajaran Terakhir (membaca seluruh alias kolom Nilai_Rapor v3.2.3)
+        const publishedRapor = getPublishedRaporList();
         const latestRapor = publishedRapor[0] || null;
 
         if (latestRapor) {
@@ -1558,10 +1597,20 @@
           setText('beranda-lap-periode', sem + (thn ? ' • ' + thn : ''));
           setText('beranda-lap-status', 'Rapor Terbit');
 
-          const tahsin = scoreBarFromGrade(pickField(latestRapor, ['nilai_tahsin', 'Nilai_Tahsin', 'nilai_iqra', 'Nilai_Iqra', 'nilai_pelafalan'], ''));
-          const ziyadah = scoreBarFromGrade(pickField(latestRapor, ['nilai_hafalan', 'Nilai_Hafalan', 'nilai_ziyadah', 'Nilai_Ziyadah'], ''));
-          const murajaah = scoreBarFromGrade(pickField(latestRapor, ['nilai_murajaah', 'Nilai_Murajaah', 'mutu_murajaah', 'Mutu_Murajaah'], ''));
-          const adab = scoreBarFromGrade(pickField(latestRapor, ['mutu_adab', 'Mutu_Adab', 'nilai_adab', 'Nilai_Adab'], 'Sangat Baik'));
+          const tahsin = scoreBarFromGrade(pickField(latestRapor, [
+            'iqra_ujian_nilai', 'Iqra_Ujian_Nilai', 'iqra_harian_nilai', 'Iqra_Harian_Nilai',
+            'nilai_tahsin', 'Nilai_Tahsin', 'nilai_iqra', 'Nilai_Iqra', 'pelafalan_mutu', 'Pelafalan_Mutu'
+          ], ''));
+          const ziyadah = scoreBarFromGrade(pickField(latestRapor, [
+            'ziyadah_nilai', 'Ziyadah_Nilai', 'nilai_hafalan', 'Nilai_Hafalan', 'nilai_ziyadah', 'Nilai_Ziyadah'
+          ], ''));
+          const murajaah = scoreBarFromGrade(pickField(latestRapor, [
+            'murojaah_nilai', 'Murojaah_Nilai', 'nilai_murajaah', 'Nilai_Murajaah', 'murajaah_mutu', 'Murajaah_Mutu', 'mutu_murajaah', 'Mutu_Murajaah'
+          ], ''));
+          const adabRaw = pickField(latestRapor, [
+            'adab_mutu', 'Adab_Mutu', 'mutu_adab', 'Mutu_Adab', 'nilai_tauhid', 'Nilai_Tauhid', 'nilai_adab', 'Nilai_Adab'
+          ], 'Sangat Baik');
+          const adab = scoreBarFromGrade(adabRaw);
 
           setBar('beranda-bar-tahsin', tahsin);
           setBar('beranda-bar-ziyadah', ziyadah);
@@ -1569,10 +1618,10 @@
           setBar('beranda-bar-adab', adab);
 
           const nilaiAkhir = pickField(latestRapor, ['nilai_akhir', 'Nilai_Akhir'], '-');
-          const predikat = pickField(latestRapor, ['predikat', 'Predikat'], 'Mumtaz');
+          const predikat = pickField(latestRapor, ['predikat_akhir', 'Predikat_Akhir', 'predikat', 'Predikat'], 'Mumtaz');
           setText('beranda-lap-akhir', nilaiAkhir + ' • ' + predikat);
           setText('kpi-rapor-akhir', String(nilaiAkhir));
-          setText('beranda-lap-catatan', pickField(latestRapor, ['catatan_guru', 'Catatan_Guru', 'catatan'], 'Alhamdulillah ananda menunjukkan perkembangan yang baik.'));
+          setText('beranda-lap-catatan', pickField(latestRapor, ['catatan_guru', 'Catatan_Guru', 'catatan', 'Catatan'], 'Alhamdulillah ananda menunjukkan perkembangan yang baik.'));
         } else {
           setText('beranda-lap-periode', 'Ringkasan evaluasi berjalan');
           setText('beranda-lap-status', 'Proses Belajar');
@@ -1580,24 +1629,22 @@
           const avgMut = STATE.curvePoints.length
             ? Math.round(STATE.curvePoints.reduce(function (a, b) { return a + b.score; }, 0) / STATE.curvePoints.length)
             : 0;
-          const fallbackVal = avgMut > 0 ? { pct: avgMut, text: avgMut + ' (Est.)' } : { pct: 0, text: 'Belum ada' };
-          setBar('beranda-bar-tahsin', fallbackVal);
-          setBar('beranda-bar-ziyadah', fallbackVal);
+          const est = avgMut > 0 ? { pct: avgMut, text: avgMut + ' (Est.)' } : { pct: 0, text: 'Belum ada' };
+          setBar('beranda-bar-tahsin', est);
+          setBar('beranda-bar-ziyadah', est);
           setBar('beranda-bar-murajaah', avgMut > 0 ? { pct: Math.max(60, avgMut - 2), text: Math.max(60, avgMut - 2) + ' (Est.)' } : { pct: 0, text: 'Belum ada' });
           setBar('beranda-bar-adab', { pct: 90, text: 'Dalam Pemantauan' });
 
           setText('beranda-lap-akhir', avgMut > 0 ? (avgMut + ' • Estimasi Berjalan') : 'Menunggu Rapor Terbit');
           setText('kpi-rapor-akhir', avgMut > 0 ? String(avgMut) : '-');
-          setText('beranda-lap-catatan', 'Rapor resmi semester belum diterbitkan. Angka di atas mencerminkan estimasi perkembangan harian dari mutaba\'ah.');
+          setText('beranda-lap-catatan', "Rapor resmi semester belum diterbitkan. Angka di atas mencerminkan estimasi perkembangan harian dari mutaba'ah.");
         }
 
         // 3. Quick Cards Presensi & Infaq
-        const pres = STATE.detail.presensi || [];
+        const pres = (STATE.detail.presensi || []).map(normalizePresensiItem);
         if (pres.length) {
           const lastP = pres[0];
-          const pStatus = pickField(lastP, ['status', 'Status'], 'Hadir');
-          const pTgl = fmtDate(pickField(lastP, ['tanggal', 'Tanggal'], ''));
-          setText('beranda-quick-presensi', pStatus + ' (' + pTgl + ')');
+          setText('beranda-quick-presensi', lastP.status + ' (' + fmtDate(lastP.tanggal) + ')');
           setText('beranda-quick-presensi-sub', 'Total ' + pres.length + ' catatan presensi tersimpan');
         } else {
           setText('beranda-quick-presensi', 'Belum ada data');
@@ -1607,18 +1654,15 @@
         const infaq = STATE.detail.infaq || [];
         if (infaq.length) {
           const lastI = infaq[0];
-          setText('beranda-quick-infaq', pickField(lastI, ['status', 'Status'], 'Tercatat') + ' • ' + pickField(lastI, ['bulan_tahun', 'Bulan_Tahun', 'periode'], '-'));
-          setText('beranda-quick-infaq-sub', fmtRp(pickField(lastI, ['nominal', 'Nominal'], 0)));
+          const stInf = pickField(lastI, ['status_pembayaran', 'Status_Pembayaran', 'status', 'Status'], 'Tercatat');
+          const perInf = pickField(lastI, ['bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '-');
+          const nomInf = pickField(lastI, ['nominal_infaq', 'Nominal_Infaq', 'nominal', 'Nominal'], 0);
+          setText('beranda-quick-infaq', stInf + ' • ' + perInf);
+          setText('beranda-quick-infaq-sub', fmtRp(nomInf));
         } else {
           setText('beranda-quick-infaq', 'Belum tercatat');
           setText('beranda-quick-infaq-sub', 'Ketuk untuk lihat rekening resmi lembaga');
         }
-      }
-
-      function setBar(barId, obj) {
-        const bar = document.getElementById(barId);
-        if (bar) bar.style.width = Math.max(0, Math.min(100, obj.pct || 0)) + '%';
-        setText(barId + '-val', obj.text || '-');
       }
 
       /* ------------------------------------------------------------------- */
@@ -1630,10 +1674,10 @@
           biru:  Number(d.biru  || d.Biru  || 0),
           merah: Number(d.merah || d.Merah || 0),
           pink:  Number(d.pink  || d.Pink  || 0),
-          oren:  Number(d.oren  || d.Oren  || d.orange || 0),
+          oren:  Number(d.oren  || d.Oren  || d.orange || d.Orange || 0),
           hijau: Number(d.hijau || d.Hijau || 0),
-          ungu:  Number(d.ungu  || d.Ungu  || d.unggu  || 0),
-          updatedAt: String(d.updated_at || d.Updated_At || d.terakhir_diubah || '')
+          ungu:  Number(d.ungu  || d.Ungu  || d.unggu  || d.Unggu  || 0),
+          updatedAt: String(d.updated_at || d.Updated_At || d.terakhir_diubah || d.Terakhir_Diubah || '')
         };
       }
 
@@ -1648,8 +1692,9 @@
           const data = (res && res.data) ? res.data : res;
           if (data && typeof data === 'object' && !Array.isArray(data)) {
             loaded = normalizeStarData(data);
-          } else if (Array.isArray(data) && data.length) {
-            const found = data.find(function (r) {
+          } else {
+            const arr = extractArray(res);
+            const found = arr.find(function (r) {
               return String(pickField(r, ['id_santri', 'ID_Santri'], '')).trim() === String(santriId).trim();
             });
             if (found) loaded = normalizeStarData(found);
@@ -1689,7 +1734,6 @@
               : 'Terus semangat mengaji dan menjaga adab untuk mengumpulkan bintang apresiasi dari pengajar!';
         }
 
-        // Strip kompak di dalam kartu Perkembangan Santri (Beranda)
         const strip = document.getElementById('beranda-bintang-strip');
         if (strip) {
           strip.innerHTML = STAR_META.map(function (m) {
@@ -1703,7 +1747,6 @@
           }).join('');
         }
 
-        // Grid detail 6 warna di bawah Beranda
         const grid = document.getElementById('bintang-grid-colors');
         if (grid) {
           grid.innerHTML = STAR_META.map(function (m) {
@@ -1726,11 +1769,12 @@
       /* ------------------------------------------------------------------- */
       function renderProfilAndKPI() {
         const s = STATE.detail.santri || {};
-        const nama = pickField(s, ['nama_lengkap', 'Nama_Lengkap'], STATE.user ? STATE.user.namaLengkap : 'Santri Al Arba');
+        const nama = pickField(s, ['nama_lengkap', 'Nama_Lengkap'], STATE.user ? pickField(STATE.user, ['namaLengkap', 'Nama_Lengkap', 'nama'], 'Santri Al Arba') : 'Santri Al Arba');
         const nis = pickField(s, ['nis', 'NIS', 'id_santri', 'ID_Santri'], STATE.activeSantriId || '-');
         const kelas = pickField(s, ['kelompok_kelas', 'Kelompok_Kelas'], '-');
-        const status = pickField(s, ['status', 'Status'], 'Aktif');
-        const capaian = pickField(s, ['capaian_terakhir', 'Capaian_Terakhir'], (STATE.detail.mutabaah[0] ? normalizeMutabaahItem(STATE.detail.mutabaah[0]).capaian : 'Tahap Pembinaan'));
+        const status = pickField(s, ['status_santri', 'Status_Santri', 'status', 'Status'], 'Aktif');
+        const latestMut = STATE.detail.mutabaah[0] ? normalizeMutabaahItem(STATE.detail.mutabaah[0]).capaian : '';
+        const capaian = pickField(s, ['capaian_saat_ini', 'Capaian_Saat_Ini', 'Capaian Saat ini', 'capaian_terakhir', 'Capaian_Terakhir'], latestMut || 'Tahap Pembinaan');
         const foto = pickField(s, ['foto_url', 'Foto_URL'], '');
 
         setText('profil-nama', nama);
@@ -1749,37 +1793,33 @@
 
         const av = document.getElementById('profil-avatar');
         if (av) {
-          const initials = nama.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('') || 'AA';
-          if (foto && window.AlArbaAPI && typeof AlArbaAPI.resolveDriveImage === 'function') {
-            av.innerHTML = '<img src="' + esc(AlArbaAPI.resolveDriveImage(foto)) + '" alt="' + esc(nama) + '" class="w-full h-full object-cover" onerror="this.parentNode.textContent=\'' + esc(initials) + '\'">';
+          const initials = String(nama).split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('') || 'AA';
+          if (foto) {
+            av.innerHTML = '<img src="' + esc(resolveDriveUrl(foto)) + '" alt="' + esc(nama) + '" class="w-full h-full object-cover" onerror="this.parentNode.textContent=\'' + esc(initials) + '\'">';
           } else {
             av.textContent = initials;
           }
         }
 
-        // KPI Setoran
-        const mutCount = (STATE.detail.mutabaah || []).length;
-        setText('kpi-setoran', mutCount + 'x');
+        setText('kpi-setoran', (STATE.detail.mutabaah || []).length + 'x');
 
-        // KPI Presensi
-        const pres = STATE.detail.presensi || [];
+        const pres = (STATE.detail.presensi || []).map(normalizePresensiItem);
         let cH = 0;
         pres.forEach(function (p) {
-          if (String(pickField(p, ['status', 'Status'], '')).toLowerCase() === 'hadir') cH++;
+          if (String(p.status).toLowerCase() === 'hadir') cH++;
         });
         const pctHadir = pres.length ? Math.round((cH / pres.length) * 100) : 0;
         setText('kpi-hadir-pct', pctHadir + '%');
         setText('kpi-hadir-badge', cH + '/' + pres.length + ' sesi hadir');
 
-        // KPI Infaq bulan berjalan
         const curMonth = (window.AlArbaAPI && typeof AlArbaAPI.currentMonthISO === 'function')
           ? AlArbaAPI.currentMonthISO()
           : new Date().toISOString().slice(0, 7);
         setText('kpi-infaq-bulan', curMonth);
         const curInf = (STATE.detail.infaq || []).find(function (r) {
-          return String(pickField(r, ['bulan_tahun', 'Bulan_Tahun', 'periode'], '')).includes(curMonth);
+          return String(pickField(r, ['bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '')).includes(curMonth);
         });
-        setText('kpi-infaq-status', curInf ? pickField(curInf, ['status', 'Status'], 'Lunas') : 'Belum Tercatat');
+        setText('kpi-infaq-status', curInf ? pickField(curInf, ['status_pembayaran', 'Status_Pembayaran', 'status', 'Status'], 'Lunas') : 'Belum Tercatat');
       }
 
       function renderTugasAktif() {
@@ -1788,7 +1828,11 @@
         const badge = document.getElementById('badge-jml-tugas');
         if (!wrapper || !listEl) return;
 
-        const tugas = STATE.detail.tugas_aktif || [];
+        const tugas = (STATE.detail.tugas_aktif || []).filter(function (t) {
+          const st = String(pickField(t, ['status_tugas', 'Status_Tugas', 'status', 'Status'], 'Aktif')).toLowerCase();
+          return st !== 'selesai' && st !== 'tuntas' && st !== 'done';
+        });
+
         if (!tugas.length) {
           wrapper.classList.add('hidden');
           listEl.innerHTML = '';
@@ -1801,11 +1845,11 @@
         listEl.innerHTML = tugas.map(function (t) {
           const id = pickField(t, ['id_tugas', 'ID_Tugas'], '');
           const tipe = pickField(t, ['tipe_tugas', 'Tipe_Tugas'], 'Tugas');
-          const judul = pickField(t, ['judul_tugas', 'Judul_Tugas'], 'Tugas Muraja\'ah');
+          const judul = pickField(t, ['judul_tugas', 'Judul_Tugas'], "Tugas Muraja'ah");
           const desc = pickField(t, ['deskripsi', 'Deskripsi'], '');
           const tenggat = pickField(t, ['tenggat', 'Tenggat'], '');
           const prioritas = pickField(t, ['prioritas', 'Prioritas'], 'Normal');
-          const pembuat = pickField(t, ['dibuat_oleh', 'Dibuat_Oleh'], 'Ustaz/Ustazah');
+          const pembuat = pickField(t, ['dibuat_oleh', 'Dibuat_Oleh', 'input_oleh', 'Input_Oleh'], 'Ustaz/Ustazah');
           const isPenting = String(prioritas).toLowerCase() === 'penting';
 
           return (
@@ -1820,7 +1864,7 @@
                 (desc ? '<p class="text-xs text-slate-600 leading-relaxed">' + esc(desc) + '</p>' : '') +
                 '<p class="text-[10px] text-slate-400">Dari: ' + esc(pembuat) + '</p>' +
               '</div>' +
-              '<button type="button" onclick="openConfirmTugas(\'' + esc(id) + '\', \'' + esc(judul).replace(/'/g, "\\'") + '\')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">' +
+              '<button type="button" onclick="openConfirmTugas(\'' + esc(id) + '\')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">' +
                 '<i class="fa-solid fa-circle-check"></i><span>Tandai Selesai</span>' +
               '</button>' +
             '</article>'
@@ -1828,7 +1872,11 @@
         }).join('');
       }
 
-      window.openConfirmTugas = function (idTugas, judul) {
+      window.openConfirmTugas = function (idTugas) {
+        const found = (STATE.detail.tugas_aktif || []).find(function (t) {
+          return String(pickField(t, ['id_tugas', 'ID_Tugas'], '')) === String(idTugas);
+        });
+        const judul = found ? pickField(found, ['judul_tugas', 'Judul_Tugas'], "Tugas Muraja'ah") : 'Tugas Santri';
         const idEl = document.getElementById('modal-tugas-id');
         const judulEl = document.getElementById('modal-tugas-judul');
         const catEl = document.getElementById('modal-tugas-catatan');
@@ -1852,12 +1900,13 @@
         try {
           await AlArbaAPI.call('completeTugas', {
             id_tugas: idTugas,
+            id_santri: STATE.activeSantriId,
             catatan_wali: catatan || 'Alhamdulillah sudah diselesaikan'
           }, { method: 'POST', auth: true });
 
           window.closeModal('modal-tugas-selesai');
           STATE.detail.tugas_aktif = (STATE.detail.tugas_aktif || []).filter(function (x) {
-            return pickField(x, ['id_tugas', 'ID_Tugas'], '') !== idTugas;
+            return String(pickField(x, ['id_tugas', 'ID_Tugas'], '')) !== String(idTugas);
           });
           renderTugasAktif();
           toast('Alhamdulillah, tugas telah ditandai selesai!', 'success');
@@ -1910,12 +1959,13 @@
         }).join('');
       };
 
-      function renderPresensiTable(list) {
+      function renderPresensiTable(rawList) {
         const tbody = document.getElementById('presensi-tbody');
+        const list = (rawList || []).map(normalizePresensiItem);
         let h = 0, iz = 0, sk = 0, al = 0;
 
-        (list || []).forEach(function (r) {
-          const st = String(pickField(r, ['status', 'Status'], '')).toLowerCase();
+        list.forEach(function (r) {
+          const st = String(r.status).toLowerCase();
           if (st === 'hadir') h++;
           else if (st === 'izin') iz++;
           else if (st === 'sakit') sk++;
@@ -1927,7 +1977,7 @@
         setText('pres-sakit', String(sk));
         setText('pres-alpa', String(al));
 
-        const total = (list || []).length;
+        const total = list.length;
         const pct = total ? Math.round((h / total) * 100) : 0;
         const lbl = document.getElementById('pres-pct-label');
         const bar = document.getElementById('pres-pct-bar');
@@ -1952,18 +2002,17 @@
         }
 
         tbody.innerHTML = list.map(function (r) {
-          const st = pickField(r, ['status', 'Status'], '-');
-          const low = String(st).toLowerCase();
+          const low = String(r.status).toLowerCase();
           const stCls = low === 'hadir' ? 'bg-emerald-100 text-emerald-700'
             : low === 'izin' ? 'bg-amber-100 text-amber-700'
               : low === 'sakit' ? 'bg-sky-100 text-sky-700'
                 : 'bg-rose-100 text-rose-700';
           return (
             '<tr class="hover:bg-slate-50">' +
-              '<td class="px-4 py-3 font-bold text-arba-900 whitespace-nowrap">' + esc(fmtDate(pickField(r, ['tanggal', 'Tanggal'], ''))) + '</td>' +
-              '<td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ' + stCls + '">' + esc(st) + '</span></td>' +
-              '<td class="px-4 py-3 text-slate-600">' + esc(pickField(r, ['catatan', 'Catatan', 'keterangan'], '-')) + '</td>' +
-              '<td class="px-4 py-3 text-slate-500 whitespace-nowrap">' + esc(pickField(r, ['diinput_oleh', 'Diinput_Oleh', 'pengajar'], '-')) + '</td>' +
+              '<td class="px-4 py-3 font-bold text-arba-900 whitespace-nowrap">' + esc(fmtDate(r.tanggal)) + '</td>' +
+              '<td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ' + stCls + '">' + esc(r.status) + '</span></td>' +
+              '<td class="px-4 py-3 text-slate-600">' + esc(r.catatan) + '</td>' +
+              '<td class="px-4 py-3 text-slate-500 whitespace-nowrap">' + esc(r.pengajar) + '</td>' +
             '</tr>'
           );
         }).join('');
@@ -1976,8 +2025,8 @@
           return;
         }
         try {
-          const res = await AlArbaAPI.call('getPresensi', { id_santri: STATE.activeSantriId, bulan: bulan }, { method: 'GET', auth: true });
-          const rows = Array.isArray(res && res.data) ? res.data : [];
+          const res = await AlArbaAPI.call('getPresensi', { id_santri: STATE.activeSantriId, bulan: bulan }, { method: 'GET', auth: true, redirectOnAuthFail: false });
+          const rows = extractArray(res);
           renderPresensiTable(rows);
         } catch (_) {
           const filtered = (STATE.detail.presensi || []).filter(function (r) {
@@ -2004,17 +2053,20 @@
         }
 
         tbody.innerHTML = list.map(function (r) {
-          const st = pickField(r, ['status', 'Status'], 'Lunas');
+          const periode = pickField(r, ['bulan_tahun', 'Bulan_Tahun', 'periode', 'Periode'], '-');
+          const nominal = pickField(r, ['nominal_infaq', 'Nominal_Infaq', 'nominal', 'Nominal'], 0);
+          const st = pickField(r, ['status_pembayaran', 'Status_Pembayaran', 'status', 'Status'], 'Lunas');
           const lunas = String(st).toLowerCase().includes('lunas');
-          const metode = pickField(r, ['metode', 'Metode'], 'Transfer');
-          const tgl = fmtDate(pickField(r, ['tanggal_bayar', 'Tanggal_Bayar', 'tanggal'], ''));
+          const metode = pickField(r, ['metode_pembayaran', 'Metode_Pembayaran', 'metode', 'Metode'], 'Transfer');
+          const tgl = fmtDate(pickField(r, ['tanggal_bayar', 'Tanggal_Bayar', 'tanggal', 'Tanggal'], ''));
+          const ket = pickField(r, ['keterangan', 'Keterangan'], '-');
           return (
             '<tr class="hover:bg-slate-50">' +
-              '<td class="px-4 py-3 font-extrabold text-arba-900 whitespace-nowrap">' + esc(pickField(r, ['bulan_tahun', 'Bulan_Tahun', 'periode'], '-')) + '</td>' +
-              '<td class="px-4 py-3 font-bold text-slate-700 whitespace-nowrap">' + esc(fmtRp(pickField(r, ['nominal', 'Nominal'], 0))) + '</td>' +
+              '<td class="px-4 py-3 font-extrabold text-arba-900 whitespace-nowrap">' + esc(periode) + '</td>' +
+              '<td class="px-4 py-3 font-bold text-slate-700 whitespace-nowrap">' + esc(fmtRp(nominal)) + '</td>' +
               '<td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ' + (lunas ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800') + '">' + esc(st) + '</span></td>' +
               '<td class="px-4 py-3 text-slate-600 whitespace-nowrap">' + esc(tgl) + ' &bull; ' + esc(metode) + '</td>' +
-              '<td class="px-4 py-3 text-slate-500">' + esc(pickField(r, ['keterangan', 'Keterangan'], '-')) + '</td>' +
+              '<td class="px-4 py-3 text-slate-500">' + esc(ket) + '</td>' +
             '</tr>'
           );
         }).join('');
@@ -2037,10 +2089,7 @@
       function renderRaporList() {
         const sel = document.getElementById('rapor-selector');
         const btnPrint = document.getElementById('btn-print-rapor');
-        const list = (STATE.detail.rapor || []).filter(function (r) {
-          const st = String(pickField(r, ['status_rapor', 'Status_Rapor', 'status'], 'Terbit')).toLowerCase();
-          return st !== 'draft';
-        });
+        const list = getPublishedRaporList();
 
         if (!sel) return;
         if (!list.length) {
@@ -2062,10 +2111,7 @@
 
       window.renderSelectedRapor = function () {
         const sel = document.getElementById('rapor-selector');
-        const list = (STATE.detail.rapor || []).filter(function (r) {
-          const st = String(pickField(r, ['status_rapor', 'Status_Rapor', 'status'], 'Terbit')).toLowerCase();
-          return st !== 'draft';
-        });
+        const list = getPublishedRaporList();
         const idx = Number(sel ? sel.value : 0);
         const r = list[idx];
 
@@ -2086,16 +2132,48 @@
         setText('r-tahun', pickField(r, ['tahun_pelajaran', 'Tahun_Pelajaran'], '-'));
         setText('r-walikelas', pickField(r, ['wali_kelas', 'Wali_Kelas', 'nama_guru'], '-'));
 
-        setText('r-adab', pickField(r, ['mutu_adab', 'Mutu_Adab'], '-'));
-        setText('r-murajaah-mutu', pickField(r, ['mutu_murajaah', 'Mutu_Murajaah'], '-'));
-        setText('r-pelafalan', pickField(r, ['mutu_pelafalan', 'Mutu_Pelafalan'], '-'));
-        setText('r-tajwid-mutu', pickField(r, ['mutu_tajwid', 'Mutu_Tajwid'], '-'));
+        setText('r-adab', pickField(r, ['adab_mutu', 'Adab_Mutu', 'mutu_adab', 'Mutu_Adab'], '-'));
+        setText('r-murajaah-mutu', pickField(r, ['murajaah_mutu', 'Murajaah_Mutu', 'mutu_murajaah', 'Mutu_Murajaah'], '-'));
+        setText('r-pelafalan', pickField(r, ['pelafalan_mutu', 'Pelafalan_Mutu', 'mutu_pelafalan', 'Mutu_Pelafalan'], '-'));
+        setText('r-tajwid-mutu', pickField(r, ['pengamalan_tajwid_mutu', 'Pengamalan_Tajwid_Mutu', 'mutu_tajwid', 'Mutu_Tajwid'], '-'));
+
+        const doaNilai = pickField(r, ['nilai_doa', 'Nilai_Doa'], '');
+        const tauhidNilai = pickField(r, ['nilai_tauhid', 'Nilai_Tauhid'], '');
+        const diniyyahVal = (doaNilai !== '' || tauhidNilai !== '')
+          ? [doaNilai !== '' ? ('Doa: ' + doaNilai) : '', tauhidNilai !== '' ? ('Tauhid: ' + tauhidNilai) : ''].filter(Boolean).join(' / ')
+          : pickField(r, ['nilai_diniyyah', 'Nilai_Diniyyah', 'nilai_tajwid', 'Nilai_Tajwid'], '-');
 
         const rows = [
-          { bidang: "Iqra' / Tahsin Tilawah", materi: pickField(r, ['capaian_tahsin', 'Capaian_Tahsin', 'materi_tahsin'], '-'), nilai: pickField(r, ['nilai_tahsin', 'Nilai_Tahsin', 'nilai_iqra'], '-'), ket: pickField(r, ['ket_tahsin', 'Ket_Tahsin'], 'Baik') },
-          { bidang: "Hafalan Al-Qur'an (Ziyadah)", materi: pickField(r, ['capaian_hafalan', 'Capaian_Hafalan', 'surat_hafalan'], '-'), nilai: pickField(r, ['nilai_hafalan', 'Nilai_Hafalan', 'nilai_ziyadah'], '-'), ket: pickField(r, ['ket_hafalan', 'Ket_Hafalan'], 'Baik') },
-          { bidang: "Muraja'ah & Kelancaran", materi: pickField(r, ['capaian_murajaah', 'Capaian_Murajaah'], '-'), nilai: pickField(r, ['nilai_murajaah', 'Nilai_Murajaah'], '-'), ket: pickField(r, ['ket_murajaah', 'Ket_Murajaah'], 'Baik') },
-          { bidang: 'Tajwid, Doa & Diniyyah', materi: pickField(r, ['capaian_diniyyah', 'Capaian_Diniyyah', 'materi_doa'], '-'), nilai: pickField(r, ['nilai_diniyyah', 'Nilai_Diniyyah', 'nilai_tajwid'], '-'), ket: pickField(r, ['ket_diniyyah', 'Ket_Diniyyah'], 'Baik') }
+          {
+            bidang: "Iqra' / Tahsin Harian",
+            materi: pickField(r, ['iqra_harian_capaian', 'Iqra_Harian_Capaian', 'capaian_tahsin', 'Capaian_Tahsin'], '-'),
+            nilai: pickField(r, ['iqra_harian_nilai', 'Iqra_Harian_Nilai', 'nilai_tahsin', 'Nilai_Tahsin'], '-'),
+            ket: pickField(r, ['iqra_harian_catatan', 'Iqra_Harian_Catatan', 'ket_tahsin', 'Ket_Tahsin'], '-')
+          },
+          {
+            bidang: "Iqra' / Tahsin Ujian",
+            materi: pickField(r, ['iqra_ujian_capaian', 'Iqra_Ujian_Capaian'], '-'),
+            nilai: pickField(r, ['iqra_ujian_nilai', 'Iqra_Ujian_Nilai'], '-'),
+            ket: pickField(r, ['iqra_ujian_catatan', 'Iqra_Ujian_Catatan'], '-')
+          },
+          {
+            bidang: "Hafalan Al-Qur'an (Ziyadah)",
+            materi: pickField(r, ['ziyadah_capaian', 'Ziyadah_Capaian', 'pencapaian_real', 'Pencapaian_Real', 'capaian_hafalan', 'Capaian_Hafalan'], '-'),
+            nilai: pickField(r, ['ziyadah_nilai', 'Ziyadah_Nilai', 'nilai_hafalan', 'Nilai_Hafalan'], '-'),
+            ket: pickField(r, ['ziyadah_catatan', 'Ziyadah_Catatan', 'ket_hafalan', 'Ket_Hafalan'], '-')
+          },
+          {
+            bidang: "Muraja'ah & Kelancaran",
+            materi: pickField(r, ['target_capaian', 'Target_Capaian', 'capaian_murajaah', 'Capaian_Murajaah'], '-'),
+            nilai: pickField(r, ['murojaah_nilai', 'Murojaah_Nilai', 'nilai_murajaah', 'Nilai_Murajaah'], '-'),
+            ket: pickField(r, ['murojaah_catatan', 'Murojaah_Catatan', 'ket_murajaah', 'Ket_Murajaah'], '-')
+          },
+          {
+            bidang: 'Doa Harian & Tauhid',
+            materi: pickField(r, ['capaian_diniyyah', 'Capaian_Diniyyah', 'materi_doa'], 'Hafalan Doa & Akidah Dasar'),
+            nilai: diniyyahVal,
+            ket: pickField(r, ['ket_diniyyah', 'Ket_Diniyyah'], 'Evaluasi Semester')
+          }
         ];
 
         const tbody = document.getElementById('r-nilai-tbody');
@@ -2112,13 +2190,18 @@
           }).join('');
         }
 
-        setText('r-sakit', String(pickField(r, ['jml_sakit', 'Sakit', 'sakit'], 0)));
-        setText('r-izin', String(pickField(r, ['jml_izin', 'Izin', 'izin'], 0)));
-        setText('r-alpa', String(pickField(r, ['jml_alpa', 'Alpa', 'alpa'], 0)));
+        setText('r-sakit', String(pickField(r, ['sakit', 'Sakit', 'jml_sakit'], 0)));
+        setText('r-izin', String(pickField(r, ['izin', 'Izin', 'jml_izin'], 0)));
+        setText('r-alpa', String(pickField(r, ['alpa', 'Alpa', 'jml_alpa'], 0)));
         setText('r-nilai-akhir', String(pickField(r, ['nilai_akhir', 'Nilai_Akhir'], '-')));
-        setText('r-predikat', pickField(r, ['predikat', 'Predikat'], '-'));
-        setText('r-catatan-guru', pickField(r, ['catatan_guru', 'Catatan_Guru', 'catatan'], '-'));
+        setText('r-predikat', pickField(r, ['predikat_akhir', 'Predikat_Akhir', 'predikat', 'Predikat'], '-'));
+        setText('r-catatan-guru', pickField(r, ['catatan_guru', 'Catatan_Guru', 'catatan', 'Catatan'], '-'));
         setText('r-ttd-walikelas', pickField(r, ['wali_kelas', 'Wali_Kelas', 'nama_guru'], 'Ustaz/Ustazah Pembimbing'));
+
+        const mudirRapor = pickField(r, ['mudir_nama', 'Mudir_Nama'], '');
+        const niyRapor = pickField(r, ['mudir_niy', 'Mudir_NIY'], '');
+        if (mudirRapor) setText('r-ttd-mudir', mudirRapor);
+        if (niyRapor) setText('r-ttd-niy', 'NIY. ' + niyRapor);
       };
 
       /* ------------------------------------------------------------------- */
@@ -2129,7 +2212,7 @@
         if (!wrap) return;
         try {
           const res = await AlArbaAPI.call('listPengumuman', {}, { method: 'GET', auth: false, redirectOnAuthFail: false });
-          const rows = Array.isArray(res && res.data) ? res.data : [];
+          const rows = extractArray(res);
           if (!rows.length) {
             wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada pengumuman terbaru.</p>';
             return;
@@ -2138,7 +2221,7 @@
             return (
               '<article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<h4 class="text-xs sm:text-sm font-extrabold text-arba-900">' + esc(pickField(p, ['judul', 'Judul'], 'Informasi Ma\'had')) + '</h4>' +
+                  '<h4 class="text-xs sm:text-sm font-extrabold text-arba-900">' + esc(pickField(p, ['judul', 'Judul'], "Informasi Ma'had")) + '</h4>' +
                   '<span class="text-[10px] font-bold text-slate-500 shrink-0">' + esc(fmtDate(pickField(p, ['tanggal', 'Tanggal'], ''))) + '</span>' +
                 '</div>' +
                 '<p class="text-xs text-slate-600 leading-relaxed">' + esc(pickField(p, ['isi', 'Isi', 'konten'], '')) + '</p>' +
@@ -2160,17 +2243,17 @@
           const res = await AlArbaAPI.call('getLeaderboardGame', { kode_game: kodeGame, limit: 15 }, {
             method: 'GET', auth: false, redirectOnAuthFail: false
           });
-          const rows = Array.isArray(res && res.data) ? res.data : [];
+          const rows = extractArray(res);
           if (!rows.length) {
             wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada skor pada kategori ini.</p>';
             return;
           }
           const myName = normText(pickField(STATE.detail.santri, ['nama_lengkap', 'Nama_Lengkap'], ''));
           wrap.innerHTML = rows.map(function (r, i) {
-            const nama = pickField(r, ['nama_santri', 'Nama_Santri', 'nama'], 'Santri');
-            const kelas = pickField(r, ['kelompok_kelas', 'Kelompok_Kelas', 'kelas'], 'Santri');
+            const nama = pickField(r, ['nama_santri', 'Nama_Santri', 'nama', 'Nama'], 'Santri');
+            const kelas = pickField(r, ['kelompok_kelas', 'Kelompok_Kelas', 'kelas', 'Kelas'], 'Santri');
             const game = pickField(r, ['kode_game', 'Kode_Game'], 'Kuis');
-            const skor = Number(pickField(r, ['skor', 'Skor', 'score'], 0));
+            const skor = Number(pickField(r, ['skor', 'Skor', 'skor_akhir', 'Skor_Akhir', 'score'], 0));
             const isMe = myName && normText(nama) === myName;
             const medal = i === 0 ? 'bg-amber-400 text-arba-950' : (i === 1 ? 'bg-slate-300 text-arba-950' : (i === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'));
             return (
@@ -2222,12 +2305,12 @@
       };
 
       /* ------------------------------------------------------------------- */
-      /* J. ORKESTRASI LOAD DATA (PENGATURAN, DETAIL SANTRI, ADMIN PREVIEW)  */
+      /* J. ORKESTRASI LOAD DATA (PENGATURAN, LOGO CMS, DETAIL SANTRI)       */
       /* ------------------------------------------------------------------- */
       async function loadPublicMeta() {
         try {
           const res = await AlArbaAPI.call('getPublicSettings', {}, { method: 'GET', auth: false, redirectOnAuthFail: false });
-          const cfg = (res && res.data) ? res.data : {};
+          const cfg = (res && res.data) ? res.data : (res || {});
           STATE.publicSettings = cfg;
 
           const namaLembaga = pickField(cfg, ['NAMA_LEMBAGA', 'nama_lembaga'], '');
@@ -2247,23 +2330,52 @@
           if (mudir) setText('r-ttd-mudir', mudir);
           if (niy) setText('r-ttd-niy', 'NIY. ' + niy);
         } catch (_) {}
+
+        // Sinkronisasi logo resmi bila diperbarui lewat CMS Admin
+        try {
+          const mediaRes = await AlArbaAPI.call('getHomepageMedia', {}, { method: 'GET', auth: false, redirectOnAuthFail: false });
+          const raw = (mediaRes && (mediaRes.media || mediaRes.data)) || {};
+          let logoUrl = '';
+          if (Array.isArray(raw)) {
+            const row = raw.find(function (x) {
+              return String(pickField(x, ['Kunci_Slot', 'kunci_slot', 'Key', 'key'], '')).trim() === 'logo_lembaga';
+            });
+            if (row) logoUrl = pickField(row, ['Link_Foto', 'link_foto', 'Value', 'value'], '');
+          } else if (raw && raw.logo_lembaga) {
+            logoUrl = String(raw.logo_lembaga);
+          }
+          if (logoUrl) {
+            const resolved = resolveDriveUrl(logoUrl);
+            const pre = new Image();
+            pre.onload = function () {
+              document.querySelectorAll('.brand-logo-img').forEach(function (img) {
+                img.src = resolved;
+              });
+            };
+            pre.src = resolved;
+          }
+        } catch (_) {}
       }
 
       async function loadSantriDetail(santriId) {
-        if (!santriId) return;
-        STATE.activeSantriId = santriId;
+        if (!santriId) {
+          setText('profil-nama', 'ID Santri belum tertaut pada akun ini');
+          toast('Relasi_ID santri kosong. Hubungi Admin untuk menautkan akun ke Data_Santri.', 'error');
+          return;
+        }
+        STATE.activeSantriId = String(santriId).trim();
 
         try {
-          const res = await AlArbaAPI.call('getDetailSantri', { id_santri: santriId }, { method: 'GET', auth: true });
-          const d = (res && res.data) ? res.data : {};
+          const res = await AlArbaAPI.call('getDetailSantri', { id_santri: STATE.activeSantriId }, { method: 'GET', auth: true });
+          const d = (res && res.data) ? res.data : (res || {});
 
           STATE.detail = {
             santri: d.santri || null,
-            mutabaah: Array.isArray(d.mutabaah) ? d.mutabaah : [],
-            presensi: Array.isArray(d.presensi) ? d.presensi : [],
-            infaq: Array.isArray(d.infaq) ? d.infaq : [],
-            rapor: Array.isArray(d.rapor) ? d.rapor : [],
-            tugas_aktif: Array.isArray(d.tugas_aktif) ? d.tugas_aktif : []
+            mutabaah: extractArray(d.mutabaah),
+            presensi: extractArray(d.presensi),
+            infaq: extractArray(d.infaq),
+            rapor: extractArray(d.rapor),
+            tugas_aktif: extractArray(d.tugas_aktif || d.tugas)
           };
 
           renderProfilAndKPI();
@@ -2279,7 +2391,7 @@
             STATE.starsSource = 'server';
             renderBintangUI();
           } else {
-            await loadBintangSantri(santriId);
+            await loadBintangSantri(STATE.activeSantriId);
           }
         } catch (err) {
           toast(err.message || 'Gagal memuat data santri.', 'error');
@@ -2288,35 +2400,63 @@
 
       window.handleAdminSwitchSantri = function () {
         const sel = document.getElementById('admin-preview-santri');
-        if (sel && sel.value) {
-          loadSantriDetail(sel.value);
-        }
+        if (sel && sel.value) loadSantriDetail(sel.value);
       };
 
       window.refreshAllData = async function () {
+        if (!STATE.activeSantriId) return;
         toast('Menyegarkan data terbaru...', 'info');
         await loadSantriDetail(STATE.activeSantriId);
         toast('Data portal berhasil disegarkan.', 'success');
       };
 
+      function initModalGuards() {
+        ['modal-tugas-selesai', 'modal-password'].forEach(function (id) {
+          const modal = document.getElementById(id);
+          if (!modal) return;
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) window.closeModal(id);
+          });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            window.closeModal('modal-tugas-selesai');
+            window.closeModal('modal-password');
+          }
+        });
+      }
+
       async function bootstrap() {
+        initModalGuards();
+
+        // Tambahkan opsi filter Game 4 (Tebak Mufrodat) jika belum ada
+        const gameSel = document.getElementById('rank-filter-game');
+        if (gameSel && !gameSel.querySelector('option[value="TEBAK_MUFRODAT"]')) {
+          const opt = document.createElement('option');
+          opt.value = 'TEBAK_MUFRODAT';
+          opt.textContent = 'Tebak Arti & Mufrodat';
+          gameSel.appendChild(opt);
+        }
+
         if (!window.AlArbaAPI || typeof AlArbaAPI.requireAuth !== 'function') {
           alert('File assets/js/api.js belum termuat.');
           return;
         }
 
-        const user = AlArbaAPI.requireAuth(['Wali/Santri', 'Admin']);
-        if (!user) return;
+        // FIX UTAMA: wajib await karena AlArbaAPI.requireAuth() bersifat async
+        const authRes = await AlArbaAPI.requireAuth(['Wali/Santri', 'Admin']);
+        if (!authRes) return;
+        const user = (authRes && authRes.user) ? authRes.user : authRes;
         STATE.user = user;
 
         await loadPublicMeta();
 
-        const role = String(user.peran || user.role || '');
-        if (role === 'Admin') {
+        const role = String(pickField(user, ['peran', 'Peran', 'role', 'Role'], '')).toLowerCase();
+        if (role.includes('admin')) {
           const sel = document.getElementById('admin-preview-santri');
           try {
             const res = await AlArbaAPI.call('listSantri', { status: 'Aktif' }, { method: 'GET', auth: true });
-            const santriList = Array.isArray(res && res.data) ? res.data : [];
+            const santriList = extractArray(res);
             if (sel && santriList.length) {
               sel.innerHTML = santriList.map(function (s) {
                 const id = pickField(s, ['id_santri', 'ID_Santri'], '');
@@ -2331,7 +2471,7 @@
           } catch (_) {}
         }
 
-        const targetId = user.relasiId || user.id_santri || user.idPengguna || '';
+        const targetId = pickField(user, ['relasiId', 'Relasi_ID', 'relasi_id', 'id_santri', 'ID_Santri', 'idPengguna', 'ID_Pengguna'], '');
         await loadSantriDetail(targetId);
       }
 
